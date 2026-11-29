@@ -28,7 +28,7 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 - Descripción: 2 frases sin desvelar el final + "¿En tu país también la cuentan? Dime de dónde eres 👇" + `\n\n#leyendas #terror #leyendasurbanas #miedo #<país sin tildes> #creepy #animacion #shorts`.
 
 ## Técnica
-- Archivos: `stick/guionleyendaK.py` y `stick/escenasleyendaK.py`. `TITULO = "LEYENDAS"`, `PARTE = None`, `ESTILO = "ps2_3d"`, `MUSICA` según el tono (no la misma que el episodio anterior).
+- Prefijo de archivos y de EP: `leyenda` · serie en `cola_youtube.json`: `leyendas`. Archivos: `stick/guionleyendaK.py` y `stick/escenasleyendaK.py`. `TITULO = "LEYENDAS"`, `PARTE = None`, `ESTILO = "ps2_3d"`, `MUSICA` según el tono (no la misma que el episodio anterior).
 - Reutiliza el kit 3D de Reglas (`escenarios3d.py`: escena, exteriores, luces, niebla; `turno3d.py`: aclarar, figuras, etiquetas). Las criaturas nuevas (sombrero enorme, figura alta y delgada, mujer de blanco, perro negro de ojos rojos, jinete…) añádelas como funciones reutilizables en `escenarios3d.py` (`criatura_<nombre>(...)`). Para la bandera, una función `bandera(img, pais, x, y, w)` con las franjas de colores.
 - Sonido: bloque `if os.environ.get("EP") == "leyendaK": ... continue` en `stick/sonido.py`, con efectos de exterior (viento, grillos, río, cascos, silbido) además de las variantes de susto.
 - `bash hacer_episodio.sh leyendaK` → `videos/leyendas/Leyenda_K.mp4`.
