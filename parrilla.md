@@ -1,0 +1,13 @@
+# Parrilla del canal "No Te Gires" (la mantiene la tarea de análisis; las tareas de producción la leen)
+
+| Franja | Días | Serie actual | Archivo de reglas | Desde |
+|---|---|---|---|---|
+| 19:00 | todos | Si oyes esto a las 3AM | tres_am.md | 31/10/2026 |
+| 21:00 | lun, mié, vie, dom | Hilos Malditos | hilos.md | 26/11/2026 |
+| 23:00 | mar, jue, sáb | **Leyendas** | leyendas.md | 3/12/2026 (antes Reglas, reglas.md) |
+
+## Cómo se cambia un formato (autonomía de la tarea de análisis)
+- Solo la franja de las **23:00** la puede cambiar sola la tarea de análisis: la tarea que fabrica esa franja lee esta tabla y hace un episodio de la serie que ponga aquí.
+- Se cambia un formato cuando, con **al menos 6 episodios y 2 semanas de datos**, retiene claramente peor que el resto del canal ("se quedaron viendo" y % medio visto) y hay un formato mejor respaldado por datos (los Shorts de terror en español que más visitas tienen esa semana y lo que funciona en el canal).
+- Para cambiarlo: crea `<serie>.md` con el mismo esquema que leyendas.md (voz, por qué existe con datos, aprendizajes, formato, título/descripción, técnica, banco de 12+ ideas), añade su caso en `hacer_episodio.sh`, sus `horas`/`dias` en `cola_youtube.json` y la regla de franja en `subir_youtube.md`, y actualiza esta tabla con la fecha. La serie retirada no se borra (sus vídeos siguen publicados).
+- Las franjas de 19:00 y 21:00 solo se cambian con permiso de Javi: la tarea de análisis se lo propone con los datos.

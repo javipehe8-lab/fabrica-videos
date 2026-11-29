@@ -4,7 +4,8 @@
     "3am": "19:00",
     "turno": "23:00",
     "reglas": "23:00",
-    "hilos": "21:00"
+    "hilos": "21:00",
+    "leyendas": "23:00"
   },
   "videos": [
     {
@@ -407,6 +408,11 @@
       "mie",
       "vie",
       "dom"
+    ],
+    "leyendas": [
+      "mar",
+      "jue",
+      "sab"
     ]
   }
 }
