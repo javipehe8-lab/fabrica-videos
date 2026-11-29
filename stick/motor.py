@@ -451,7 +451,8 @@ EN = {"LLAMADAS · PLANTA 4": "CALLS · 4TH FLOOR", "FICHA": "FILE", "Visto por 
       "HACE UN MES": "A MONTH AGO", "ESA PALABRA SOLO": "WE ONLY SAID", "LA DIJIMOS UNA VEZ.": "THAT WORD ONCE.",
       "SI A LAS 3 ALGUIEN": "IF AT 3AM SOMEONE", "SABE VUESTRA PALABRA…": "KNOWS YOUR SECRET WORD…",
       "ALARMA DESACTIVADA": "ALARM DISARMED", "GRABACIÓN · 3:00": "RECORDING · 3:00", "EL ALTAVOZ": "THE SPEAKER",
-      "SI A LAS 3 TU ALTAVOZ": "IF AT 3AM YOUR SPEAKER", "OBEDECE A ALGUIEN…": "OBEYS SOMEONE…", "NO PREGUNTES": "DON'T ASK", "A QUIÉN": "WHO", "¿TÚ?": "YOU?"}
+      "SI A LAS 3 TU ALTAVOZ": "IF AT 3AM YOUR SPEAKER", "OBEDECE A ALGUIEN…": "OBEYS SOMEONE…", "NO PREGUNTES": "DON'T ASK", "A QUIÉN": "WHO", "¿TÚ?": "YOU?",
+      "UBICACIÓN COMPARTIDA": "SHARED LOCATION", "SU CALLE": "HER STREET", "TU CASA": "YOUR HOUSE", "Tú": "You", "En su casa · ahora": "At her place · now", "En su calle · ahora": "On her street · now", "Llamando…": "Calling…", "SIN RESPUESTA": "NO ANSWER", "nota de voz": "voice note", "estoy en mi cama": "i'm in my bed", "¿qué haces\nen mi portal?": "why are you\nat my door?", "escribiendo…": "typing…", "TU NOVIA": "YOUR GIRLFRIEND", "SI A LAS 3 TU UBICACIÓN": "IF AT 3AM YOUR LOCATION", "ESTÁ DONDE NO ESTÁS…": "IS WHERE YOU ARE NOT…", "AVISA A QUIEN": "WARN WHOEVER", "VIVA ALLÍ": "LIVES THERE"}
 def tr(s):
     """traduce textos fijos de pantalla al idioma activo"""
     if IDIOMA != "en": return s
