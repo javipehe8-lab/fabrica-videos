@@ -565,6 +565,30 @@ def main(voz, out):
                 put(sfx, boom(2.0, 45), a + 0.1, 1.2)
                 for i in range(3): put(sfx, impact() * 0.5, a + D * 0.35 + i * 0.35, 0.7)             # alguien golpea la puerta de la 0
             continue
+        # ---- Hilos Malditos · 2 (el padre que llama a las 3:07) ----
+        if os.environ.get("EP") == "hilo2":
+            ring_ = lambda: (np.sin(2 * np.pi * 440 * T(1.0)) + np.sin(2 * np.pi * 480 * T(1.0))) * (np.sin(2 * np.pi * 20 * T(1.0)) > 0) * 0.12   # timbre del fijo
+            ronq_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 220) * np.maximum(0, np.sin(2 * np.pi * 0.4 * T(d))) ** 3 * 1.2
+            zumbido_ = lambda d: np.sin(2 * np.pi * 50 * T(d)) * 0.03 + np.sin(2 * np.pi * 100 * T(d)) * 0.02       # fluorescentes del pasillo
+            put(sfx, zumbido_(D), a, 0.8)
+            if n == "titulo": put(sfx, inverso(1.4), a, 1.0); put(sfx, ring_(), a + 0.1, 0.6); put(sfx, boom(1.8, 55), a + 1.4, 0.9)
+            if n == "regla":
+                for i in range(int(D * 0.45 / 2.0) + 1): put(sfx, ring_(), a + 0.1 + i * 2.0, 0.8)
+                put(sfx, beep(0.08, 900), a + D * 0.45, 0.6)
+            if n == "ronca": put(sfx, ronq_(D * 0.8), a + D * 0.2, 0.9)
+            if n == "numero":
+                for i in range(int(D / 2.0)): put(sfx, ring_(), a + 0.1 + i * 2.0, 0.8)
+                put(sfx, violines(1.4) * 0.6, a + D * 0.62, 0.8)
+            if n == "contesto": put(sfx, static(D) * 0.3, a, 0.6); put(sfx, susurro(1.6), a + D * 0.5, 0.9); put(sfx, sting(1.4) * 0.6, a + D * 0.72, 0.8)
+            if n == "llave": put(sfx, golpe_metal(1.2) * 0.7, a + D * 0.55, 0.8); put(sfx, heartbeat(4, 70), a + D * 0.65, 0.6)
+            if n == "anoche":
+                for i in range(int(D / 1.0)): put(sfx, beep(0.04, 1500) * 0.5, a + 0.2 + i * 1.0, 0.5)      # tic del reloj
+                put(sfx, parada_cinta(1.6), a + D * 0.6, 1.0)
+            if n == "puerta":
+                for i in range(int(D * 0.5 / 0.35)): put(sfx, step(), a + 0.1 + i * 0.35, 0.9)
+                put(sfx, portazo(1.4), a + D * 0.55, 1.0); put(sfx, riser(D * 0.4), a + D * 0.5, 0.4)
+            if n == "final": put(sfx, coro(1.8), a + 0.1, 0.9); put(sfx, ring_(), a + D * 0.62, 0.9); put(sfx, ring_(), a + D * 0.62 + 2.0, 0.8)
+            continue
         # ---- Reglas · 1 ----
         if os.environ.get("EP") == "hilo1":
             put(sfx, lp(rng.normal(0, 1, int(SR * D)), 160) * 0.5, a, 0.35)          # rodadura del coche, de fondo

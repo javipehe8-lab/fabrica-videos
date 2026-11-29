@@ -5,7 +5,8 @@ El foro es ficticio y del canal ("h/relatos", logo HM): no imita a Reddit ni a n
     tarjeta_post(img, POST, p, t)             -> el post completo (arranque)
     cabecera_post(img, POST)                  -> mini cabecera arriba durante la historia
     tarjeta_edit(img, texto, POST, p, t, dur) -> "EDIT:" final escrito poco a poco
-    movil_2d(img, nombre, t, sonando, segundos) -> móvil con llamada entrante / en curso
+    movil_2d(img, nombre, t, sonando, segundos, hora) -> móvil con llamada entrante / en curso
+    telefono_fijo(img, t, hora, numero, sonando, en_llamada) -> teléfono fijo inalámbrico con pantalla verde (identificador)
     sigueme(img, t, D)                        -> botón final "SÍGUEME PARA MÁS HILOS"
 """
 import math, random
@@ -87,8 +88,9 @@ def tunel(T, figura=None, faros=1.0, vel=17.0):
     L += [Luz((1.8 + dx, 0.7, -0.5), (255, 244, 220), 30.0, dir=(0, -0.1, -1), cono=30, fuerza=1.1 * faros) for dx in (-0.65, 0.65)]
     return aclarar(esc.render(cam, L), 1.2, 0.88)
 
-def pasillo_infinito(T, figura=None, faros=1.0, vel=1.6):
-    """pasillo de hotel que no acaba: puertas con números que suben, apliques que parpadean a veces."""
+def pasillo_infinito(T, figura=None, faros=1.0, vel=1.6, numeros=True, abierta=None):
+    """pasillo de hotel que no acaba: puertas con números que suben, apliques que parpadean a veces.
+    numeros=False -> pasillo de casa (sin números). abierta=fn(n, z) -> 0-1: abre la puerta n (p. ej. la del cuarto del padre)."""
     from escenarios3d import puerta, fluorescente, MOQUETA, MADERA
     dist = T * vel; per = 3.0; off = dist % per; idx0 = int(dist // per)
     esc = Escena(niebla=((14, 8, 8), 4.0, 22.0), amb=0.10); esc.etiquetas = []; hw = 1.3; alto = 2.7; L = []
@@ -102,7 +104,7 @@ def pasillo_infinito(T, figura=None, faros=1.0, vel=1.6):
     for k in range(-1, 8):
         z = -(k * per) + off - 1.5; n = idx0 + k
         lado = -1 if n % 2 else 1
-        puerta(esc, lado * hw * 0.995, z, lado, 400 + n, 0.0)
+        puerta(esc, lado * hw * 0.995, z, lado, (400 + n) if numeros else None, abierta(n, z) if abierta else 0.0)
         r = random.Random(n * 31); on = 1.0 if r.random() > 0.15 else (0.25 if (int(T * 12) + n) % 3 else 1.0)
         esc.add(caja(0.4, 0.1, 0.4, (255, 220, 160) if on > 0.5 else (90, 80, 60)), mover(0, alto - 0.06, z - 1.0), emite=True)
         if on > 0.3 and z > -16: L.append(Luz((0, alto - 0.3, z - 1.0), (255, 205, 150), 5.0, fuerza=0.8 * on))
@@ -216,14 +218,14 @@ def sigueme(img, t, D):
     d.text((540, 1430), "SÍGUEME PARA MÁS HILOS", font=fnt(max(8, int(50 * s)), "Black"), fill=(255, 255, 255), anchor="mm")
     return img
 
-def movil_2d(img, nombre, t, sonando=True, segundos=0, cy=1500):
+def movil_2d(img, nombre, t, sonando=True, segundos=0, cy=1500, hora="03:00"):
     img = img.convert("RGB"); d = ImageDraw.Draw(img)
     vx = 10 * math.sin(t * 55) if sonando and (t % 1.2) < 0.8 else 0
     x0, x1, y0, y1 = 320 + vx, 760 + vx, cy - 330, cy + 520
     d.rounded_rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), 64, fill=(10, 10, 12), outline=(80, 80, 86), width=4)
     d.rounded_rectangle((x0, y0, x1, y1), 52, fill=(26, 30, 40))
     cx = (x0 + x1) / 2
-    d.text((cx, y0 + 50), "03:00", font=fnt(30, "SemiBold"), fill=(230, 230, 236), anchor="mm")
+    d.text((cx, y0 + 50), hora, font=fnt(30, "SemiBold"), fill=(230, 230, 236), anchor="mm")
     d.text((cx, y0 + 120), "Llamada entrante" if sonando else f"00:{segundos:02d}", font=fnt(32, "Regular"), fill=(170, 176, 190), anchor="mm")
     d.text((cx, y0 + 185), nombre, font=fnt(68, "Bold"), fill=(255, 255, 255), anchor="mm")
     r = 74 + (8 * math.sin(t * 6) if sonando else 0)
@@ -234,4 +236,41 @@ def movil_2d(img, nombre, t, sonando=True, segundos=0, cy=1500):
             d.ellipse((bx - 52, y0 + 500 - 52, bx + 52, y0 + 500 + 52), fill=col)
     else:
         d.ellipse((cx - 52, y0 + 500 - 52, cx + 52, y0 + 500 + 52), fill=(220, 40, 50))
+    return img
+
+def telefono_fijo(img, t, hora="03:07", numero=None, sonando=False, en_llamada=False, segundos=0, cy=1560, rotulo="LLAMADA ENTRANTE"):
+    """teléfono fijo inalámbrico de casa en su base: pantalla LCD verde con hora e identificador de llamadas.
+    sonando -> vibra y parpadea la luz roja de la base; en_llamada -> contador de la llamada."""
+    img = img.convert("RGB"); d = ImageDraw.Draw(img)
+    vx = 8 * math.sin(t * 60) if sonando and (t % 1.0) < 0.55 else 0
+    # base
+    d.rounded_rectangle((300, cy + 240, 780, cy + 345), 40, fill=(22, 22, 24), outline=(70, 70, 74), width=3)
+    led = (255, 40, 40) if (sonando and (t * 4) % 1 < 0.5) else ((120, 20, 20) if not en_llamada else (40, 200, 80))
+    d.ellipse((710, cy + 275, 746, cy + 311), fill=led)
+    # auricular
+    x0, x1, y0, y1 = 370 + vx, 710 + vx, cy - 420, cy + 280
+    d.rounded_rectangle((x0, y0, x1, y1), 60, fill=(36, 36, 40), outline=(90, 90, 96), width=4)
+    for i in range(6): d.ellipse((546 + vx - 70 + i * 26, y0 + 40, 540 + vx - 58 + i * 26, y0 + 52), fill=(12, 12, 14))
+    lx0, lx1, ly0, ly1 = x0 + 22, x1 - 22, y0 + 90, y0 + 320
+    brillo = 1.0 if not sonando else (1.0 if (t * 3) % 1 < 0.6 else 0.75)
+    d.rounded_rectangle((lx0, ly0, lx1, ly1), 14, fill=tuple(int(v * brillo) for v in (150, 196, 120)), outline=(20, 30, 16), width=4)
+    tinta = (22, 36, 18); cx = (lx0 + lx1) / 2
+    d.text((cx, ly0 + 58), hora, font=fnt(78, "Black"), fill=tinta, anchor="mm")
+    if en_llamada: linea2 = f"EN LLAMADA 00:{segundos:02d}"
+    elif sonando: linea2 = rotulo
+    else: linea2 = "SIN LLAMADAS"
+    d.text((cx, ly0 + 130), linea2, font=fnt(26, "Bold"), fill=tinta, anchor="mm")
+    if numero: d.text((cx, ly0 + 186), numero, font=fnt(34, "Bold"), fill=tinta, anchor="mm")
+    # teclado
+    for fila in range(4):
+        for col in range(3):
+            bx = x0 + 100 + col * 70; by = ly1 + 50 + fila * 58
+            d.rounded_rectangle((bx - 26, by - 20, bx + 26, by + 20), 10, fill=(64, 64, 70))
+            d.text((bx, by), "123456789*0#"[fila * 3 + col], font=fnt(26, "Bold"), fill=(210, 210, 216), anchor="mm")
+    if sonando:                                                    # ondas de timbre
+        for k in range(3):
+            r = 40 + ((t * 2.2 + k / 3) % 1) * 90; a = int(255 * (1 - ((t * 2.2 + k / 3) % 1)))
+            for sx in (-1, 1):
+                xc = 540 + sx * 230 + vx
+                d.arc((xc - r, y0 + 140 - r, xc + r, y0 + 140 + r), -50 if sx > 0 else 130, 50 if sx > 0 else 230, fill=(a, a, a), width=6)
     return img
