@@ -4,6 +4,9 @@
 
 Historias de terror contadas como un post de un **foro propio del canal** (ficción: "h/relatos", logo HM). NO imitamos Reddit ni ninguna web real, NO usamos posts ni usuarios reales y NO usamos gameplay ni vídeos de otros: el fondo en bucle lo hace nuestro motor 3D. Así no hay reclamaciones de copyright ni "contenido reutilizado".
 
+## Aprendizajes de los datos (se actualiza solo; el último manda)
+- **29/11/2026**: Hilos 1 (72 s) tiene la MEJOR tasa de me gusta del canal (19 por cada 1.000 visitas) pero solo un 40 % medio visto: la gente ve ~29 s, igual que en un 3AM de 45 s. Por eso la duración baja a **45-60 s** (~8 escenas): misma historia, menos relleno, el EDIT llega antes de que se vayan.
+
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 - Retorcida y **creíble**: algo que podría haber pasado de verdad o que suena a leyenda de pueblo/familia. Nada de monstruos genéricos. Ej.: "Mi abuela desapareció tres días. La que volvió me reconoce."
 - Primera persona, tono de alguien que lo cuenta en internet, frases cortas (máx. ~14 palabras).
@@ -17,7 +20,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 - **Fondo distinto en cada vídeo** (OBLIGATORIO): `hilos.FONDOS` = carretera (de noche entre pinos), tunel (autovía con luces de sodio), pasillo (hotel infinito, números de puerta que suben), escalera (hueco de escalera visto desde arriba, girando y bajando). Ponlo en el guion como `FONDO = "<nombre>"` y NUNCA repitas el del episodio anterior; ve rotando y, cuando se hayan usado todos, crea uno nuevo en hilos.py (metro vacío, ascensor que no para, bosque con linterna, aparcamiento subterráneo…). Movimiento constante y simétrico, sin cortes: tiene que ser hipnótico. Llama al fondo con el tiempo GLOBAL (fi / FPS) para que el bucle no salte entre escenas.
 - Pieza nueva (hilo 2): `telefono_fijo()` (fijo inalámbrico con pantalla verde e identificador) y `pasillo_infinito(numeros=False, abierta=fn)` para un pasillo de casa con una puerta que se abre.
 - Sonidos: `sting()` y `boom()` largos eligen solos una variante distinta en cada vídeo (violines, sonido al revés, metal, glitch, susurro, coro, portazo, caída, campana, golpe metálico, cinta que se para). Además usa directamente las variantes que peguen con la historia (p. ej. `campana` en una historia de pueblo, `susurro` cuando alguien habla cerca).
-- Duración 60-80 s, ~10 escenas. `bash hacer_episodio.sh hiloK` → `videos/hilos/Hilos_Malditos_K.mp4`.
+- Duración 45-60 s, ~8 escenas (desde el 29/11; antes 60-80 s). `bash hacer_episodio.sh hiloK` → `videos/hilos/Hilos_Malditos_K.mp4`.
 - Título de YouTube: "<gancho corto> 😨 #shorts". Hashtags: #hilosmalditos #terror #historiasdeterror #historiasreales #miedo #creepy #shorts.
 
 ## Banco de ideas

@@ -4,6 +4,9 @@
 
 Historias de terror **autoconclusivas** (cada vídeo empieza y acaba), en el mismo canal que El Sonriente. Se publica a las **19:00** (Europe/Madrid); El Sonriente sale a las 23:00.
 
+## Aprendizajes de los datos (se actualiza solo; el último manda)
+- **29/11/2026** (28 días): es la serie que mejor funciona: 55-80 % medio visto, ~11 me gusta por cada 1.000 visitas. Top: GPS que insiste en que gires (2.320 visitas), la abuela que llama (1.768), el niño solo (1.767), golpes en la pared (1.684). Patrón ganador: **algo cotidiano y tecnológico o familiar (GPS, llamada, pared del cuarto) que se vuelve amenaza**, con regla de 2-4 palabras. Peor: timbre con cámara (736; 37,6 % se quedaron viendo): el primer plano no enseñaba nada inquietante. Sigue con el formato; prioriza ideas de tecnología cotidiana y familia.
+
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 1. **Una situación concreta y cotidiana a las 3 de la mañana**: un ruido, una llamada, un mensaje, alguien en la puerta… Nada abstracto ni "porque sí".
 2. **Una lógica que se entienda a la primera**: el espectador tiene que poder explicar la historia en una frase. Si el giro necesita explicación, no vale.
