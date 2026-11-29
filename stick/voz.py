@@ -84,7 +84,12 @@ def piper(texto, vel):
 EDGE = {"em_alex": "es-MX-JorgeNeural", "em_santa": "es-CO-GonzaloNeural", "ef_dora": "es-MX-DaliaNeural"}
 EDGE_NARRADOR = os.environ.get("EDGE_NARRADOR", "es-MX-JorgeNeural")  # 28/11: ~75 % de la audiencia es de Latinoamérica
 
+LATINA = {"es-ES-AlvaroNeural": "es-MX-JorgeNeural", "es-ES-ElviraNeural": "es-MX-DaliaNeural", "es-ES-XimenaNeural": "es-MX-DaliaNeural"}
+
 def edge(texto, vel, voz, hz=0):
+    # 29/11/2026, Javi: TODAS las voces latinas. Una voz de España se cambia sola por su equivalente latina.
+    if voz.startswith("es-ES"):
+        voz = LATINA.get(voz, "es-MX-JorgeNeural")
     import asyncio, subprocess, tempfile, certifi
     ca = os.path.expanduser("~/.ccr/ca-bundle.crt")      # proxy de la nube: certificado propio
     if os.path.exists(ca): certifi.where = lambda: ca
