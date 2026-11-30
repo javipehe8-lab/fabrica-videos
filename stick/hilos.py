@@ -113,9 +113,10 @@ def pasillo_infinito(T, figura=None, faros=1.0, vel=1.6, numeros=True, abierta=N
     cam = Camara(ojo=(0.0, 1.62 + bob, 0.0), mira=(0.0, 1.5, -10), fov=66, roll=0.006 * math.sin(T * 1.2))
     return aclarar(etiquetas(esc.render(cam, L), esc, cam), 1.3, 0.85)
 
-def escalera(T, figura=None, faros=1.0, vel=1.1):
-    """mirar hacia abajo por el hueco de una escalera que no acaba mientras gira despacio (espiral hipnótica)."""
-    H = 3.0; R = 2.4; r = 0.85; caida = (T * vel) % H; giro = T * 0.22
+def escalera(T, figura=None, faros=1.0, vel=1.1, hueco=0.85, luces=()):
+    """mirar hacia abajo por el hueco de una escalera que no acaba mientras gira despacio (espiral hipnótica).
+    hueco: radio del hueco central; luces: luces extra (p. ej. para iluminar algo al fondo)."""
+    H = 3.0; R = 2.4; r = hueco; caida = (T * vel) % H; giro = T * 0.22
     esc = Escena(niebla=((4, 4, 6), 1.5, 17.0), amb=0.05); G = rot_y(giro); L = []
     for piso in range(0, 7):
         y0 = 1.0 - piso * H + caida
@@ -130,6 +131,7 @@ def escalera(T, figura=None, faros=1.0, vel=1.1):
         esc.add(caja(0.25, 0.25, 0.08, (255, 230, 170) if piso % 3 else (255, 120, 90)), cadena(G, mover(0, y0 - 0.4, -R + 0.05)), emite=True)
         L.append(Luz((0, y0 - 0.6, -R + 0.4), (255, 215, 160), 4.5, fuerza=1.1))
     if figura: figura(esc)
+    L += list(luces)
     cam = Camara(ojo=(0.0, 1.6, 0.0), mira=(0.0, -10.0, -0.9), fov=70)
     return aclarar(esc.render(cam, L), 1.25, 0.85)
 
@@ -274,3 +276,104 @@ def telefono_fijo(img, t, hora="03:07", numero=None, sonando=False, en_llamada=F
                 xc = 540 + sx * 230 + vx
                 d.arc((xc - r, y0 + 140 - r, xc + r, y0 + 140 + r), -50 if sx > 0 else 130, 50 if sx > 0 else 230, fill=(a, a, a), width=6)
     return img
+
+# ---------------- piezas del hilo 3 (fotos en el ático): fotos 3D, polaroids, cama de matrimonio, anuncio, caja ----------------
+def foto_3d(dibuja, ojo, mira, fov=50, luces=None, niebla=((20, 18, 16), 3.0, 14.0), amb=0.35, ancho=480, alto=480, flash=True):
+    """foto hecha con el motor 3D: dibuja(esc) coloca la escena; devuelve una imagen PIL ancho x alto (recorte central).
+    flash=True: luz dura desde la cámara (foto de noche con flash) y viñeta."""
+    esc = Escena(niebla=niebla, amb=amb); esc.etiquetas = []
+    dibuja(esc)
+    L = list(luces or [])
+    if flash: L.append(Luz(ojo, (255, 248, 236), 7.0, fuerza=0.8))
+    img = esc.render(Camara(ojo=ojo, mira=mira, fov=fov), L)
+    iw, ih = img.size; w = iw * 0.9; h = w * alto / ancho
+    img = img.crop((int(iw / 2 - w / 2), int(ih / 2 - h / 2), int(iw / 2 + w / 2), int(ih / 2 + h / 2))).resize((ancho, alto))
+    if flash:
+        v = Image.new("L", (ancho, alto), 0); dv = ImageDraw.Draw(v)
+        for k in range(12):
+            a = 12 - k; dv.ellipse((-ancho * 0.25 + k * ancho * 0.03, -alto * 0.25 + k * alto * 0.03,
+                                     ancho * 1.25 - k * ancho * 0.03, alto * 1.25 - k * alto * 0.03), fill=int(255 * (1 - a / 14)))
+        img = Image.composite(img, Image.new("RGB", img.size, (0, 0, 0)), v)
+    return img
+
+def polaroid(img, foto, fecha="", cx=540, cy=700, ang=0.0, p=1.0, ancho=520, resalta=0.0, t=0.0):
+    """foto instantánea con marco blanco y fecha escrita a boli abajo; ang en grados; p = 0-1 entrada (escala)."""
+    if p <= 0.01: return img
+    fw = ancho; fh = int(ancho * foto.size[1] / foto.size[0]); m = int(ancho * 0.06)
+    capa = Image.new("RGBA", (fw + 2 * m, fh + m + int(ancho * 0.24)), (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    d.rectangle((0, 0, capa.size[0] - 1, capa.size[1] - 1), fill=(236, 232, 220, 255), outline=(170, 166, 150, 255), width=2)
+    capa.paste(foto.resize((fw, fh)).convert("RGB"), (m, m))
+    if fecha:
+        d.text((capa.size[0] / 2, fh + m + int(ancho * 0.12)), fecha, font=fnt(int(ancho * 0.085), "Bold"), fill=(30, 40, 110), anchor="mm")
+    if resalta > 0:
+        rr = 1 + 0.03 * math.sin(t * 8)
+        d.ellipse((capa.size[0] / 2 - fw * 0.42 * rr, fh + m + int(ancho * 0.12) - ancho * 0.09 * rr,
+                   capa.size[0] / 2 + fw * 0.42 * rr, fh + m + int(ancho * 0.12) + ancho * 0.09 * rr), outline=(220, 30, 30, 255), width=int(8 * min(1, resalta * 2)))
+    s = 0.6 + 0.4 * ease_out(p)
+    capa = capa.resize((max(1, int(capa.size[0] * s)), max(1, int(capa.size[1] * s))))
+    sombra = Image.new("RGBA", capa.size, (0, 0, 0, 150))
+    capa = capa.rotate(ang, expand=True, resample=Image.BICUBIC); sombra = sombra.rotate(ang, expand=True)
+    img = img.convert("RGB")
+    img.paste(sombra, (int(cx - capa.size[0] / 2 + 14), int(cy - capa.size[1] / 2 + 18)), sombra)
+    img.paste(capa, (int(cx - capa.size[0] / 2), int(cy - capa.size[1] / 2)), capa)
+    return img
+
+def cama_doble(esc, x, y, z, yaw=0.0, sabana=(150, 160, 186), ocupantes=(), cara="neutral"):
+    """cama de matrimonio (cabecero hacia -z si yaw=0) con gente tumbada boca arriba y tapada hasta el pecho.
+    ocupantes = [(dx, ropa, pelo, alto)]."""
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    esc.add(caja(1.7, 0.42, 2.1, (92, 66, 48), base=True), M)
+    esc.add(caja(1.7, 0.9, 0.08, (80, 56, 40), base=True), cadena(M, mover(0, 0, -1.07)))
+    esc.add(caja(1.6, 0.14, 2.0, (226, 226, 220), base=True), cadena(M, mover(0, 0.42, 0)))
+    for dx, ropa, pelo, alto in ocupantes:
+        largo = 1.75 * alto
+        esc.add(caja(0.42 * alto + 0.1, 0.1, 0.34, (240, 240, 236), base=True), cadena(M, mover(dx, 0.44, -0.8)))      # almohada
+        cab = transformado_tumbado(esc, cadena(M, mover(dx, 0.5, -0.86 + largo)), ropa, pelo, alto, cara)
+        esc.add(caja(0.5 * alto + 0.08, 0.16, largo * 0.72, sabana, base=True), cadena(M, mover(dx, 0.52, -0.86 + largo * 0.64)))
+    return M
+
+def transformado_tumbado(esc, M, ropa, pelo, alto, cara):
+    """humano tumbado boca arriba con los pies en el origen de M y la cabeza hacia -z."""
+    from escenarios3d import transformado
+    if not hasattr(esc, "etiquetas"): esc.etiquetas = []
+    return transformado(esc, cadena(M, rot_x(-math.pi / 2)),
+                        lambda e: humano(e, STAND, ropa=ropa, pelo=pelo, alto=alto, piel=(206, 190, 176), pantalon=ropa, cara=cara))
+
+FAMILIA = [(-0.45, (120, 60, 70), (40, 30, 26), 1.0), (0.0, (230, 190, 90), (90, 60, 30), 0.74), (0.45, (70, 90, 120), (30, 28, 26), 1.0)]
+
+def anuncio_venta(img, antes, ahora, t=0.0, p=1.0, cy=1480, linea="3 RECÁMARAS · JARDÍN · ÁTICO"):
+    """cartel de SE VENDE colgado; el precio de antes tachado y el nuevo en rojo."""
+    if p <= 0.01: return img
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    sw = 2.0 * math.sin(t * 1.6); x0, x1, y0, y1 = 170, 910, cy - 250, cy + 250
+    for sx in (260, 820): d.line((sx, y0 - 140, sx, y0), fill=(40, 40, 40), width=6)
+    d.rounded_rectangle((x0, y0, x1, y1), 20, fill=(240, 236, 224), outline=(30, 30, 30), width=8)
+    d.rectangle((x0 + 8, y0 + 8, x1 - 8, y0 + 130), fill=(196, 22, 40))
+    d.text((540, y0 + 70), "SE VENDE", font=fnt(92, "Black"), fill=(255, 255, 255), anchor="mm")
+    d.text((540, y0 + 190), linea, font=fnt(34, "Bold"), fill=(40, 40, 46), anchor="mm")
+    d.text((540, y0 + 285), antes, font=fnt(64, "Bold"), fill=(110, 110, 116), anchor="mm")
+    tw = d.textlength(antes, font=fnt(64, "Bold"))
+    k = seg(t, 0.4, 1.0)
+    if k > 0: d.line((540 - tw / 2 - 10, y0 + 290, 540 - tw / 2 - 10 + (tw + 20) * k, y0 + 280), fill=(196, 22, 40), width=10)
+    k2 = ease_back(seg(t, 0.9, 1.3))
+    if k2 > 0: d.text((540, y0 + 400), ahora, font=fnt(int(96 * k2) + 1, "Black"), fill=(196, 22, 40), anchor="mm")
+    capa = capa.rotate(sw, center=(540, y0 - 140), resample=Image.BICUBIC)
+    return _capa_escalada(img, capa, ease_out(p), cy)
+
+def caja_zapatos(img, n_fotos=32, t=0.0, cy=1450, p=1.0, abierta=1.0):
+    """caja de zapatos vista desde arriba, llena de polaroids de canto; la tapa se aparta con 'abierta'."""
+    if p <= 0.01: return img
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    x0, x1, y0, y1 = 150, 930, cy - 300, cy + 300
+    d.rectangle((x0 + 20, y0 + 24, x1 + 20, y1 + 24), fill=(0, 0, 0, 160))
+    d.rectangle((x0, y0, x1, y1), fill=(150, 110, 70), outline=(80, 56, 34), width=8)
+    d.rectangle((x0 + 30, y0 + 30, x1 - 30, y1 - 30), fill=(60, 42, 28))
+    r = random.Random(7)
+    for i in range(min(n_fotos, 26)):
+        yy = y0 + 60 + i * 18; xx = x0 + 60 + r.randint(-14, 14)
+        d.rectangle((xx, yy, xx + 660, yy + 30), fill=(232 - r.randint(0, 25),) * 3, outline=(150, 146, 136))
+    if abierta < 1:
+        dx = ease(abierta) * 900
+        d.rectangle((x0 - 14 + dx, y0 - 14, x1 + 14 + dx, y1 + 14), fill=(170, 126, 80), outline=(80, 56, 34), width=8)
+        d.text((540 + dx, cy), "TALLA 27", font=fnt(54, "Black"), fill=(90, 60, 36), anchor="mm")
+    return _capa_escalada(img, capa, ease_out(p), cy)

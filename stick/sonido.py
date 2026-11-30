@@ -595,6 +595,25 @@ def main(voz, out):
                 put(sfx, boom(2.0, 45), a + 0.1, 1.2)
                 for i in range(3): put(sfx, impact() * 0.5, a + D * 0.35 + i * 0.35, 0.7)             # alguien golpea la puerta de la 0
             continue
+        # ---- Hilos Malditos · 3 (las fotos del ático) ----
+        if os.environ.get("EP") == "hilo3":
+            obturador_ = lambda: np.concatenate([hp(rng.normal(0, 1, int(SR * 0.03)), 2500) * 0.5, np.zeros(int(SR * 0.05)),
+                                                 hp(rng.normal(0, 1, int(SR * 0.04)), 1800) * 0.4]) * 0.8    # clic de cámara instantánea
+            crujido_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 300, 1200) * (rng.random(int(SR * d)) > 0.97) * 0.6   # madera del ático
+            put(sfx, lp(rng.normal(0, 1, int(SR * D)), 120) * 0.25, a, 0.5)               # aire del hueco de la escalera
+            if n == "titulo": put(sfx, obturador_(), a + 0.05, 1.0); put(sfx, caida(1.8), a + 0.1, 1.0); put(sfx, metal(1.4) * 0.6, a + 1.6, 0.7)
+            if n == "barata": put(sfx, whoosh(0.4) * 0.5, a + 0.1, 0.6); put(sfx, campana(2.4) * 0.5, a + D * 0.62, 0.7)
+            if n == "trampilla": put(sfx, crujido_(D), a, 0.8); put(sfx, metal(1.4) * 0.5, a + D * 0.6, 0.7)
+            if n == "zapatos":
+                for i in range(4): put(sfx, step() * 0.7, a + 0.1 + i * 0.4, 0.7)
+                put(sfx, whoosh(0.5) * 0.6, a + D * 0.4, 0.7); put(sfx, heartbeat(4, 72), a + D * 0.6, 0.6)
+            if n == "fechas": put(sfx, obturador_(), a + 0.1, 0.9); put(sfx, obturador_(), a + D * 0.32, 0.9); put(sfx, glitch(1.2) * 0.6, a + D * 0.78, 0.7)
+            if n == "ultima": put(sfx, riser(D * 0.6), a, 0.4); put(sfx, obturador_(), a + 0.1, 0.9); put(sfx, sting(1.5) * 0.8, a + D * 0.75, 0.9)
+            if n == "angulo": put(sfx, crujido_(D), a, 1.0); put(sfx, heartbeat(5, 64), a + D * 0.35, 0.6); put(sfx, caida(1.8), a + D * 0.7, 1.0)
+            if n == "final":
+                put(sfx, boom(2.0, 45), a + 0.1, 1.1); put(sfx, metal(1.2) * 0.5, a + 0.3, 0.6)     # el candado
+                put(sfx, obturador_(), a + D * 0.72, 1.1); put(sfx, glitch(1.2) * 0.7, a + D * 0.74, 0.8)
+            continue
         # ---- Hilos Malditos · 2 (el padre que llama a las 3:07) ----
         if os.environ.get("EP") == "hilo2":
             ring_ = lambda: (np.sin(2 * np.pi * 440 * T(1.0)) + np.sin(2 * np.pi * 480 * T(1.0))) * (np.sin(2 * np.pi * 20 * T(1.0)) > 0) * 0.12   # timbre del fijo

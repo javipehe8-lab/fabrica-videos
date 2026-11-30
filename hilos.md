@@ -18,6 +18,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 ## Formato técnico
 - `stick/guionhiloK.py` (TITULO "HILOS MALDITOS", ESTILO "ps2_3d", SUBS_Y = 1060, SIN_SUBS = ("titulo",), POST = dict(...), EDIT, EDGE_NARRADOR según quien narra) + `stick/escenashiloK.py` con las piezas de `stick/hilos.py`.
 - **Fondo distinto en cada vídeo** (OBLIGATORIO): `hilos.FONDOS` = carretera (de noche entre pinos), tunel (autovía con luces de sodio), pasillo (hotel infinito, números de puerta que suben), escalera (hueco de escalera visto desde arriba, girando y bajando). Ponlo en el guion como `FONDO = "<nombre>"` y NUNCA repitas el del episodio anterior; ve rotando y, cuando se hayan usado todos, crea uno nuevo en hilos.py (metro vacío, ascensor que no para, bosque con linterna, aparcamiento subterráneo…). Movimiento constante y simétrico, sin cortes: tiene que ser hipnótico. Llama al fondo con el tiempo GLOBAL (fi / FPS) para que el bucle no salte entre escenas.
+- Piezas nuevas (hilo 3): `foto_3d()` (foto hecha con el motor 3D, con flash y viñeta), `polaroid()` (foto instantánea con fecha a boli y círculo rojo), `cama_doble()` con `FAMILIA` tumbada, `anuncio_venta()` (SE VENDE con precio tachado), `caja_zapatos()`. `escalera()` acepta `hueco=` (radio del hueco) y `luces=` para iluminar algo al fondo.
 - Pieza nueva (hilo 2): `telefono_fijo()` (fijo inalámbrico con pantalla verde e identificador) y `pasillo_infinito(numeros=False, abierta=fn)` para un pasillo de casa con una puerta que se abre.
 - Sonidos: `sting()` y `boom()` largos eligen solos una variante distinta en cada vídeo (violines, sonido al revés, metal, glitch, susurro, coro, portazo, caída, campana, golpe metálico, cinta que se para). Además usa directamente las variantes que peguen con la historia (p. ej. `campana` en una historia de pueblo, `susurro` cuando alguien habla cerca).
 - Duración 45-60 s, ~8 escenas (desde el 29/11; antes 60-80 s). `bash hacer_episodio.sh hiloK` → `videos/hilos/Hilos_Malditos_K.mp4`.
@@ -26,7 +27,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 ## Banco de ideas
 1. [HECHA] La abuela que volvió del pinar.
 2. [HECHA] Mi padre lleva 20 años llamando a casa a las 3:07 aunque vive con nosotros. Hoy no ha llamado.
-3. Compramos una casa barata. En el desván hay fotos nuestras… de antes de que la viéramos.
+3. [HECHA] Compramos una casa barata. En el desván hay fotos nuestras… de antes de que la viéramos.
 4. Mi hermano gemelo murió al nacer. Mi madre sigue poniendo dos cepillos de dientes. Uno siempre está mojado.
 5. El vigilabebés capta otra casa. Hoy, en esa casa, alguien ha dicho el nombre de mi hija.
 6. En el pueblo de mi madre nadie sale el día de difuntos. Este año yo sí salí.
@@ -39,3 +40,4 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 ## Emitidos
 - 1 · 26/11 21:00 · fondo carretera · «Mi abuela desapareció 3 días… y volvió DIFERENTE» (youtube.com/shorts/mSFDuuLoDZc)
 - 2 · 29/11 · fondo pasillo · «Mi papá llama a casa todas las noches a las 3:07. Y vive con nosotros.»
+- 3 · 30/11 · fondo escalera · «En el ático de nuestra casa nueva había fotos de nosotros. De antes de comprarla.»
