@@ -248,6 +248,36 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 1 (El Silbón) ----
+        if os.environ.get("EP") == "leyenda1":
+            def silbido_(lejos=False):                      # do-re-mi… silbado, con vibrato (lejos: flojo, apagado y con eco)
+                out_ = []
+                for f0 in (1046.5, 1174.7, 1318.5, 1396.9, 1568.0, 1760.0):
+                    tt = T(0.36); f = f0 * (1 + 0.012 * np.sin(2 * np.pi * 6 * tt)) * (0.97 + 0.03 * np.minimum(1, tt * 20))
+                    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(tt), 0.03) * np.minimum(1, (0.36 - tt) * 12)
+                    x += bp(rng.normal(0, 1, len(tt)), 900, 2500) * 0.08
+                    out_.append(x)
+                x = np.concatenate(out_) * 0.32
+                return _cola(lp(x, 1400) * 0.35, 0.6) if lejos else x
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.25 * T(d))) * 0.16
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.9 * T(d)) > -0.2) * 0.05
+            huesos_ = lambda: sum(np.roll(bp(rng.normal(0, 1, int(SR * 0.9)), 1500, 5000) * (np.exp(-T(0.9) * 40)) * 0.5, int(SR * k_ * 0.11)) for k_ in range(6))
+            if n not in ("final",): put(sfx, viento_(D), a, 0.9); put(sfx, grillos_(D), a, 0.8)
+            if n == "arranque": put(sfx, silbido_(True), a + 0.1, 1.0); put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8)
+            if n == "llano": put(sfx, huesos_(), a + D * 0.5, 0.5)
+            if n == "arriero":
+                for i in range(int(D / 0.55)): put(sfx, step() * 0.6, a + 0.1 + i * 0.55, 0.6)
+            if n == "cerca": put(sfx, silbido_(), a + 0.15, 1.1); put(sfx, susurro(1.2), a + 0.2, 0.4)
+            if n == "lejos":
+                put(sfx, silbido_(True), a + 0.2, 0.8); put(sfx, heartbeat(5, 90), a + D * 0.3, 0.7)
+                put(sfx, sting(1.3), a + D * 0.55, 0.9); put(sfx, boom(1.4, 55), a + D * 0.55, 0.8)
+            if n == "detras":
+                put(sfx, impact(), a + D * 0.35, 1.3); put(sfx, violines(1.4), a + D * 0.35, 0.8)
+                put(sfx, huesos_(), a + D * 0.5, 0.9); put(sfx, boom(1.5, 50), a + D * 0.85, 1.1)
+            if n == "sombrero":
+                put(sfx, silbido_(True), a + 0.2, 0.6); put(sfx, huesos_(), a + D * 0.6, 1.0); put(sfx, caida(1.8), a + D * 0.6, 0.7)
+            if n == "final": put(sfx, boom(2.0, 45), a + 0.2, 1.1); put(sfx, silbido_(True), a + 0.6, 0.5)
+            continue
         # ---- Turno de noche · 12 (final de temporada) ----
         if os.environ.get("EP") == "noche12":
             def zumbido_(d): t_ = T(d); return np.sin(2 * np.pi * 100 * t_) * 0.03 + hp(rng.normal(0, 1, len(t_)), 6000) * 0.02   # fluorescentes

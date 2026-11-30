@@ -34,7 +34,7 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 - `bash hacer_episodio.sh leyendaK` → `videos/leyendas/Leyenda_K.mp4`.
 
 ## Banco de leyendas (usa la primera sin [HECHA]; marca [HECHA] al usarla; alterna países)
-1. **El Silbón 🇻🇪🇨🇴** — silba la escala do-re-mi…; cerca = lejos y lejos = cerca. Carga un saco con los huesos de su padre. Regla: si oyes el silbido lejos, no te quedes quieto.
+1. [HECHA] **El Silbón 🇻🇪🇨🇴** — silba la escala do-re-mi…; cerca = lejos y lejos = cerca. Carga un saco con los huesos de su padre. Regla: si oyes el silbido lejos, no te quedes quieto.
 2. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
 3. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
 4. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
@@ -52,3 +52,4 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 16. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
 
 ## Emitidas
+- Leyenda 1 (30/11/2026): **El Silbón** 🇻🇪🇨🇴 — Ramiro, arriero, oye el silbido cerca y se calma; luego lo oye lejos y se queda quieto. Al amanecer solo queda su sombrero. Música "tension". Piezas nuevas en escenarios3d.py: llano(), luna(), palma(), criatura_silbon(), llanero(), bandera()/banderas(), rotulo_leyenda(), tarjeta_leyenda(), notas().

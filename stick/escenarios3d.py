@@ -661,3 +661,265 @@ def etiqueta_envio(img, nombre, lineas, cy=820, p_resalta=0.0, t=0.0, remite="RE
     hoja = hoja.rotate(rot + 0.6 * math.sin(t * 1.3), expand=True, resample=Image.BICUBIC)
     img.paste(hoja, (int(W / 2 - hoja.width / 2), int(cy - hoja.height / 2)), hoja)
     return img
+
+
+# =====================================================================================================
+# ---------- LEYENDAS (desde el 3/12/2026): exteriores de noche, criaturas del folclore y banderas ----------
+# Coordenadas: camino de tierra a lo largo de z en x=0 (de z=+12 a z=-110); el llano alrededor.
+#     esc = noche_llano(); L = llano(esc, luna_pos=(7, 17, -56))
+#     criatura_silbon(esc, x, z, yaw, t=t); llanero(esc, pose, x, z, yaw)
+#     img = esc.render(cam, L + [linterna_luz(...)]); img = rotulo_leyenda(aclarar(img), "EL SILBÓN", ("VE", "CO"))
+# =====================================================================================================
+CIELO_NOCHE = (26, 32, 54)
+PASTO = (46, 58, 38)
+TIERRA = (88, 74, 54)
+SILUETA = (16, 20, 18)
+
+def noche_llano(niebla=(CIELO_NOCHE, 9.0, 55.0), amb=0.16):
+    return escena(niebla=niebla, amb=amb)
+
+def luna(esc, x, y, z, r=3.0, col=(240, 236, 210), halo=True):
+    """luna llena sin niebla (emite="cielo"), con halo y unas estrellas alrededor"""
+    esc.add(esfera(r, col, 2), mover(x, y, z), emite="cielo")
+    if halo:
+        for k, (f, c) in enumerate(((1.9, (40, 48, 76)), (1.4, (66, 72, 98)))):
+            esc.add(esfera(r * f, c, 1), mover(x, y, z), emite="cielo", sesgo=-(30 - 10 * k))
+
+def estrellas(esc, centro, n=40, radio=60.0, semilla=4):
+    import random as _r
+    rr = _r.Random(semilla); cx, cy, cz = centro
+    for _ in range(n):
+        a = rr.uniform(-1.3, 1.3); h = rr.uniform(0.12, 0.9)
+        p = (cx + math.sin(a) * radio, cy + h * radio * 0.6, cz - math.cos(a) * radio * 0.3)
+        s = rr.uniform(0.12, 0.28)
+        esc.add(caja(s, s, s, (200, 204, 220)), mover(*p), emite="cielo")
+
+def palma(esc, x, z, alto=7.0, semilla=0, col=SILUETA):
+    """palma de moriche en silueta: tronco y penacho de hojas caídas"""
+    inc = 0.06 * math.sin(semilla * 2.1)
+    M = cadena(mover(x, 0, z), rot_z(inc))
+    esc.add(prisma(0.16, 0.22, alto, col, n=5), cadena(M, mover(0, alto, 0)))
+    for k in range(9):
+        a = 2 * math.pi * k / 9 + semilla
+        cae = 0.45 + 0.35 * ((k * 7 + semilla) % 3) / 2
+        esc.add(caja(0.32, 0.04, 2.2, col), cadena(M, mover(0, alto + 0.1, 0), rot_y(a), rot_x(cae), mover(0, 0, 1.05)), sesgo=0.2)
+
+def mata(esc, x, z, r=0.6, col=(28, 36, 26)):
+    esc.add(esfera(r, col, 1), cadena(mover(x, r * 0.45, z), escala(1.3, 0.7, 1.1)))
+
+def cerca(esc, x, z0, z1, paso=2.5, col=(60, 50, 38)):
+    """postes de madera con dos alambres a lo largo de z"""
+    z = z0
+    while z >= z1:
+        _caja_en(esc, x - 0.06, 0, z - 0.06, x + 0.06, 1.2, z + 0.06, col); z -= paso
+    for y in (0.6, 1.0):
+        n = max(1, int((z0 - z1) / 6))
+        for i in range(n):
+            za, zb = z0 - (z0 - z1) * i / n, z0 - (z0 - z1) * (i + 1) / n
+            _caja_en(esc, x - 0.012, y - 0.012, zb, x + 0.012, y + 0.012, za, (90, 90, 86))
+
+def llano(esc, luna_pos=(7.0, 17.0, -56.0), luna_r=3.0, camino=True, palmas=True, con_cerca=True, semilla=1):
+    """los llanos de noche: pasto, camino de tierra, palmas en el horizonte, cerca y luna. Devuelve las luces (luz de luna)."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(160, 160, PASTO), 32), mover(0, 0, -40), fondo=True)
+    if camino:
+        for i in range(60):                       # el camino en tramos (se ordena bien con el pasto)
+            z = 12 - i * 2.0
+            esc.add(plano(2.6 + 0.25 * math.sin(i * 1.3), 2.02, TIERRA), mover(0.15 * math.sin(i * 0.4), 0.01, z - 1.0), fondo=True, sesgo=6.0)
+    if palmas:
+        for k in range(14):
+            lado = -1 if k % 2 else 1
+            palma(esc, lado * rr.uniform(9, 30), rr.uniform(-80, -14), alto=rr.uniform(6, 9), semilla=k)
+    for k in range(18):
+        lado = -1 if k % 2 else 1
+        mata(esc, lado * rr.uniform(2.5, 14), rr.uniform(-40, 8), r=rr.uniform(0.3, 0.8))
+    if con_cerca: cerca(esc, -2.3, 10.0, -40.0)
+    if luna_pos:
+        luna(esc, *luna_pos, r=luna_r); estrellas(esc, luna_pos, semilla=semilla)
+        lp_ = np.array(luna_pos, float)
+        return [Luz(tuple(lp_ * 0.5), (150, 170, 230), 90.0, fuerza=0.75)]
+    return [Luz((0, 40, -20), (150, 170, 230), 90.0, fuerza=0.6)]
+
+def criatura_silbon(esc, x, z, yaw=0.0, alto=3.3, t=0.0, saco=True, ojos=1.0, inclina=0.0, brazo=0.0, paso=0.0, emite_sil=False):
+    """El Silbón: altísimo y flaco, sombrero de ala ancha, harapos y el saco de huesos al hombro.
+    inclina: se encorva hacia delante (0-1). brazo: el brazo libre se alarga hacia delante (0-1). paso: fase de caminar."""
+    u = alto / 3.3
+    ROPA, PIEL, SOMB = (20, 19, 18), (62, 62, 58), (24, 21, 18)
+    base = cadena(mover(x, 0, z), rot_y(yaw))
+    cad = 1.75 * u
+    sw = math.sin(paso * 2 * math.pi) * 0.35
+    for lado, fase in ((-1, 1), (1, -1)):                                     # piernas largas
+        P = cadena(base, mover(lado * 0.13 * u, cad, 0), rot_x(-fase * sw))
+        esc.add(prisma(0.075 * u, 0.05 * u, cad, ROPA, n=5), P, emite=emite_sil)
+        esc.add(caja(0.12 * u, 0.06 * u, 0.3 * u, (20, 18, 16)), cadena(P, mover(0, -cad + 0.03, 0.08 * u)), emite=emite_sil)
+    T_ = cadena(base, mover(0, cad, 0), rot_x(0.25 + 0.6 * inclina))       # torso encorvado
+    esc.add(caja(0.42 * u, 0.95 * u, 0.22 * u, ROPA, base=True), T_, emite=emite_sil)
+    for k in range(5):                                                       # harapos que cuelgan del torso
+        h = (0.25 + 0.12 * (k % 2)) * u
+        esc.add(caja(0.07 * u, h, 0.02 * u, (24, 22, 20)), cadena(T_, mover((-0.18 + 0.09 * k) * u, -h / 2 + 0.02, 0.115 * u), rot_x(0.15 * math.sin(t * 3 + k))), emite=emite_sil)
+    C = cadena(T_, mover(0, 0.95 * u, 0), rot_x(-0.3 - 0.3 * inclina))     # cuello y cabeza (mira al frente)
+    esc.add(prisma(0.05 * u, 0.05 * u, 0.14 * u, PIEL, n=4), cadena(C, mover(0, 0.14 * u, 0)), emite=emite_sil)
+    H_ = cadena(C, mover(0, 0.27 * u, 0))
+    esc.add(esfera(0.15 * u, PIEL, 1), cadena(H_, escala(0.85, 1.15, 0.9)), emite=emite_sil)
+    if ojos > 0:                                                             # dos puntos pálidos bajo el ala
+        for dx in (-1, 1):
+            esc.add(caja(0.055 * u, 0.03 * u, 0.02 * u, tuple(int(v * ojos) for v in (250, 246, 215))), cadena(H_, mover(dx * 0.058 * u, 0.0, 0.135 * u)), emite=True, sesgo=0.3)
+    esc.add(prisma(0.55 * u, 0.55 * u, 0.04 * u, SOMB, n=12), cadena(H_, mover(0, 0.11 * u, 0)), emite=emite_sil, sesgo=0.15)   # ala
+    esc.add(prisma(0.17 * u, 0.2 * u, 0.24 * u, SOMB, n=8), cadena(H_, mover(0, 0.34 * u, 0)), emite=emite_sil, sesgo=0.2)      # copa
+    S_ = cadena(T_, mover(0, 0.88 * u, 0))
+    for lado in (-1, 1):                                                     # brazos larguísimos hasta las rodillas
+        sube = lado == -1 and saco
+        if sube: ang = (2.75, 0.0)                                           # brazo izquierdo: agarra el saco por encima del hombro
+        elif lado == 1: ang = (0.1 - 1.25 * brazo + 0.08 * math.sin(t * 2), 0.0 - 0.4 * brazo)
+        else: ang = (0.1 + 0.06 * math.sin(t * 2 + 1), 0.0)
+        A = cadena(S_, mover(lado * 0.25 * u, 0, 0), rot_x(-ang[0]), rot_z(lado * 0.08))
+        la = 0.75 * u
+        esc.add(prisma(0.05 * u, 0.04 * u, la, ROPA, n=5), A, emite=emite_sil)
+        B = cadena(A, mover(0, -la, 0), rot_x(-ang[1] - (-2.3 if sube else 0.15)))
+        esc.add(prisma(0.04 * u, 0.03 * u, la * (1.0 + 0.3 * brazo * (lado == 1)), PIEL, n=4), B, emite=emite_sil)
+        mano = cadena(B, mover(0, -la * (1.0 + 0.3 * brazo * (lado == 1)), 0))
+        for f in range(3):                                                   # dedos largos
+            esc.add(prisma(0.012 * u, 0.008 * u, 0.2 * u, PIEL, n=3), cadena(mano, rot_z((f - 1) * 0.25)), emite=emite_sil)
+    if saco:                                                                 # saco de huesos a la espalda, sobre el hombro izquierdo
+        esc.add(esfera(0.5 * u, (92, 76, 54), 1), cadena(T_, mover(-0.42 * u, 0.85 * u, -0.42 * u), rot_z(0.5), escala(0.85, 1.2, 0.8)), emite=emite_sil, sesgo=-0.1)
+        esc.add(prisma(0.07 * u, 0.11 * u, 0.24 * u, (84, 70, 50), n=5), cadena(T_, mover(-0.62 * u, 1.45 * u, -0.35 * u), rot_z(0.7)), emite=emite_sil)
+    return H_
+
+def saco_huesos(esc, x, z, t=0.0, abierto=0.0, temblor=0.0):
+    """el saco en el suelo; abierto: asoman huesos (cajitas blanquecinas)"""
+    j = 0.03 * temblor * math.sin(t * 40)
+    esc.add(esfera(0.42, (112, 92, 64), 1), cadena(mover(x + j, 0.36, z), escala(1.0, 0.85, 0.9)))
+    esc.add(prisma(0.08, 0.14, 0.22, (100, 82, 56), n=5), mover(x + j, 0.92, z))
+    for k in range(int(5 * abierto)):
+        a = k * 1.3
+        esc.add(caja(0.05, 0.05, 0.42, (214, 206, 182)), cadena(mover(x + 0.12 * math.cos(a), 0.78, z + 0.1 * math.sin(a)), rot_y(a), rot_x(0.7)), sesgo=0.3)
+
+def sombrero_llanero(col=(150, 120, 80)):
+    """extra_cabeza para humano(): sombrero de ala ancha"""
+    def f(e, cab, u):
+        e.add(prisma(u(42), u(42), u(3), col, n=10), cadena(cab, mover(0, u(14), 0)), sesgo=0.1)
+        e.add(prisma(u(17), u(19), u(16), col, n=8), cadena(cab, mover(0, u(30), 0)), sesgo=0.15)
+    return f
+
+def llanero(esc, p, x, z, yaw=0.0, cara="neutral", camisa=(196, 186, 160), pantalon=(74, 64, 52), sombrero=True, farol=1.0):
+    """arriero de los llanos con sombrero y un farol en la mano derecha. Devuelve (cabeza, luz del farol o None)"""
+    cab = humano(esc, p, x=x, z=z, yaw=yaw, ropa=camisa, piel=(176, 128, 92), pantalon=pantalon, cara=cara, pelo=(30, 24, 20),
+                 extra_cabeza=sombrero_llanero() if sombrero else None)
+    if farol is None: return cab, None
+    s = 1.75 / 3.06; u = lambda v: v / 100 * s
+    # mano derecha aproximada (brazo "a2"): lado +x del cuerpo, a la altura de la cadera
+    a = math.radians(p.get("a2u", 0))
+    hx, hy, hz = u(26), 0.98 - 0.5 * (1 - math.cos(a)) * 0.6, 0.55 * math.sin(a) * 0.6
+    px = x + hx * math.cos(yaw) + hz * math.sin(yaw); pz = z - hx * math.sin(yaw) + hz * math.cos(yaw)
+    esc.add(caja(0.1, 0.16, 0.1, (40, 36, 30)), mover(px, hy - 0.12, pz))
+    esc.add(caja(0.075, 0.1, 0.075, tuple(int(v * max(0.15, farol)) for v in (255, 214, 130))), mover(px, hy - 0.12, pz), emite=True, sesgo=0.05)
+    luz = Luz((px, hy, pz), (255, 196, 120), 7.0, fuerza=0.95 * farol) if farol > 0.05 else None
+    return cab, luz
+
+# ---------- banderas (2D) ----------
+BANDERAS = {   # franjas: ("h"|"v", [colores], [pesos]); escudo: color de un círculo central opcional
+    "VE": ("h", [(255, 204, 0), (0, 36, 125), (207, 20, 43)], [1, 1, 1]),
+    "CO": ("h", [(252, 209, 22), (0, 56, 147), (206, 17, 38)], [2, 1, 1]),
+    "MX": ("v", [(0, 104, 71), (255, 255, 255), (206, 17, 38)], [1, 1, 1]),
+    "AR": ("h", [(116, 172, 223), (255, 255, 255), (116, 172, 223)], [1, 1, 1]),
+    "PE": ("v", [(217, 16, 35), (255, 255, 255), (217, 16, 35)], [1, 1, 1]),
+    "ES": ("h", [(170, 21, 27), (241, 191, 0), (170, 21, 27)], [1, 2, 1]),
+    "CL": ("h", [(255, 255, 255), (213, 43, 30)], [1, 1]),
+    "EC": ("h", [(255, 209, 0), (3, 78, 162), (237, 28, 36)], [2, 1, 1]),
+    "PY": ("h", [(213, 43, 30), (255, 255, 255), (0, 56, 168)], [1, 1, 1]),
+    "GT": ("v", [(73, 151, 208), (255, 255, 255), (73, 151, 208)], [1, 1, 1]),
+    "SV": ("h", [(0, 71, 171), (255, 255, 255), (0, 71, 171)], [1, 1, 1]),
+    "HN": ("h", [(0, 115, 207), (255, 255, 255), (0, 115, 207)], [1, 1, 1]),
+    "NI": ("h", [(0, 103, 198), (255, 255, 255), (0, 103, 198)], [1, 1, 1]),
+}
+ESCUDO = {"MX": (140, 100, 50), "AR": (246, 180, 14), "PE": (190, 150, 90), "GT": (120, 160, 90), "SV": (200, 170, 60),
+          "NI": (60, 150, 200)}
+
+def bandera(img, pais, x, y, w, ondea=0.0, t=0.0):
+    """bandera de franjas sencillas con el borde negro; (x, y) = esquina superior izquierda. Devuelve el alto."""
+    h = int(w * 2 / 3)
+    from PIL import Image as _I
+    fl = _I.new("RGB", (w, h)); d = ImageDraw.Draw(fl)
+    ori, cols, pesos = BANDERAS[pais]
+    tot = sum(pesos); acc = 0
+    for c, p_ in zip(cols, pesos):
+        if ori == "h": d.rectangle((0, int(acc / tot * h), w, int((acc + p_) / tot * h)), fill=c)
+        else: d.rectangle((int(acc / tot * w), 0, int((acc + p_) / tot * w), h), fill=c)
+        acc += p_
+    if pais == "VE":                                    # arco de 8 estrellas blancas
+        for k in range(8):
+            a = math.pi * (0.18 + 0.64 * k / 7)
+            sx, sy, r = w / 2 - math.cos(a) * w * 0.17, h * 0.62 - math.sin(a) * h * 0.2, max(2, w // 45)
+            d.ellipse((sx - r, sy - r, sx + r, sy + r), fill=(255, 255, 255))
+    if pais == "CL":
+        d.rectangle((0, 0, h // 2, h // 2), fill=(0, 57, 166)); r = h // 9
+        d.ellipse((h // 4 - r, h // 4 - r, h // 4 + r, h // 4 + r), fill=(255, 255, 255))
+    if pais in ESCUDO:
+        r = h // 7; d.ellipse((w // 2 - r, h // 2 - r, w // 2 + r, h // 2 + r), fill=ESCUDO[pais])
+    if ondea:                                           # ondulación vertical suave
+        import numpy as _np
+        a = _np.asarray(fl).copy(); out = _np.zeros_like(a)
+        for i in range(w):
+            dy = int(ondea * h * 0.06 * math.sin(i / w * 2 * math.pi + t * 4))
+            out[:, i] = _np.roll(a[:, i], dy, axis=0)
+        fl = _I.fromarray(out)
+    img.paste(fl, (int(x), int(y)))
+    ImageDraw.Draw(img).rectangle((x - 3, y - 3, x + w + 3, y + h + 3), outline=(0, 0, 0), width=6)
+    return h
+
+def banderas(img, paises, cx, y, w=150, sep=26, t=0.0):
+    """varias banderas en fila centradas en cx"""
+    tot = len(paises) * w + (len(paises) - 1) * sep
+    for i, p in enumerate(paises): bandera(img, p, cx - tot / 2 + i * (w + sep), y, w, ondea=1.0, t=t + i)
+    return int(w * 2 / 3)
+
+def rotulo_leyenda(img, nombre, paises, p=1.0, y=330, t=0.0, sub="LA LEYENDA DE"):
+    """'LA LEYENDA DE' + NOMBRE en grande + banderas debajo (zona alta: lejos de los subtítulos)"""
+    if p <= 0: return img
+    d = ImageDraw.Draw(img)
+    s = 0.6 + 0.4 * min(1.0, p)
+    d.text((W / 2, y - 105 * s), tr(sub), font=font(int(58 * s)), fill=(255, 255, 255), anchor="mm", stroke_width=7, stroke_fill=(0, 0, 0))
+    fs = 150
+    while fs > 70 and d.textlength(tr(nombre), font=font(int(fs * s))) > W - 90: fs -= 4
+    d.text((W / 2, y + 10 * s), tr(nombre), font=font(int(fs * s)), fill=(235, 36, 36), anchor="mm", stroke_width=12, stroke_fill=(0, 0, 0))
+    banderas(img, paises, W / 2, y + 100 * s, w=int(150 * s), t=t)
+    return img
+
+def tarjeta_leyenda(img, nombre, paises, t, pregunta=("¿EN TU PAÍS", "CÓMO LA CUENTAN?"), cta="COMENTA DE DÓNDE ERES"):
+    """escena final: nombre + banderas + pregunta para comentar + SÍGUEME PARA MÁS"""
+    import numpy as _np
+    a = _np.asarray(img).astype(_np.float32) * 0.55
+    img = Image.fromarray(a.astype(_np.uint8)); d = ImageDraw.Draw(img)
+    p = ease_back(seg(t, 0.0, 0.35))
+    img = rotulo_leyenda(img, nombre, paises, p=p, y=360, t=t); d = ImageDraw.Draw(img)
+    q = ease_back(seg(t, 0.4, 0.75))
+    if q > 0:
+        for i, ln in enumerate(pregunta):
+            d.text((W / 2, 820 + i * 112), tr(ln), font=font(int(96 * q) + 1), fill=(255, 255, 255), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
+    c = ease_back(seg(t, 0.9, 1.2)) * (1 + 0.04 * math.sin(t * 9))
+    if c > 0:
+        fs = 74
+        while d.textlength(tr(cta) + " ↓", font=font(int(fs * c) + 1)) > W - 100 and fs > 40: fs -= 2
+        d.text((W / 2, 1100), tr(cta) + " ↓", font=font(int(fs * c) + 1), fill=(255, 214, 0), anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
+    b = ease_back(seg(t, 1.3, 1.6))
+    if b > 0:
+        hw, hh = 330 * b, 66 * b
+        d.rounded_rectangle((W / 2 - hw, 1330 - hh, W / 2 + hw, 1330 + hh), 34, fill=(230, 30, 50), outline=(255, 255, 255), width=5)
+        d.text((W / 2, 1330), tr("SÍGUEME PARA MÁS"), font=font(int(58 * b) + 1), fill=(255, 255, 255), anchor="mm")
+    return img
+
+def notas(img, pts, t, p=1.0, col=(230, 236, 255), tam=1.0):
+    """notas musicales 2D (el silbido): pts = [(x, y), …] en píxeles; flotan y tiemblan"""
+    if p <= 0: return img
+    d = ImageDraw.Draw(img)
+    for i, (x, y) in enumerate(pts):
+        k = seg(p, i * 0.15, i * 0.15 + 0.4)
+        if k <= 0: continue
+        s = 46 * tam * ease_back(k); yy = y - 30 * math.sin(t * 2 + i) * tam; xx = x + 8 * math.sin(t * 5 + i * 2) * tam
+        c = tuple(int(v * min(1, k * 1.5)) for v in col)
+        d.ellipse((xx - s * 0.6, yy - s * 0.42, xx + s * 0.6, yy + s * 0.42), fill=c, outline=(0, 0, 0), width=max(2, int(5 * tam)))
+        d.line((xx + s * 0.52, yy, xx + s * 0.52, yy - s * 2.1), fill=(0, 0, 0), width=max(3, int(12 * tam)))
+        d.line((xx + s * 0.52, yy, xx + s * 0.52, yy - s * 2.1), fill=c, width=max(2, int(6 * tam)))
+        d.line((xx + s * 0.52, yy - s * 2.1, xx + s * 1.2, yy - s * 1.6), fill=c, width=max(2, int(7 * tam)))
+    return img

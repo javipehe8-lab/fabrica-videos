@@ -211,7 +211,7 @@ class Escena:
                 if len(poly) < 3: continue
                 depth = -sum(p[2] for p in poly) / len(poly)
                 fz = min(1.0, max(0.0, (depth - f0) / (f1 - f0)))
-                sh2 = sh * (1 - fz) + fog_c * fz
+                sh2 = sh if emite == "cielo" else sh * (1 - fz) + fog_c * fz       # emite="cielo": luna y estrellas sin niebla
                 pts = []
                 for x, y, z in poly:
                     px = (x * f / asp / -z * 0.5 + 0.5) * RW; py = (-y * f / -z * 0.5 + 0.5) * RH
