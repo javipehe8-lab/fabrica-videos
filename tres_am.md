@@ -6,6 +6,7 @@ Historias de terror **autoconclusivas** (cada vídeo empieza y acaba), en el mis
 
 ## Aprendizajes de los datos (se actualiza solo; el último manda)
 - **29/11/2026** (28 días): es la serie que mejor funciona: 55-80 % medio visto, ~11 me gusta por cada 1.000 visitas. Top: GPS que insiste en que gires (2.320 visitas), la abuela que llama (1.768), el niño solo (1.767), golpes en la pared (1.684). Patrón ganador: **algo cotidiano y tecnológico o familiar (GPS, llamada, pared del cuarto) que se vuelve amenaza**, con regla de 2-4 palabras. Peor: timbre con cámara (736; 37,6 % se quedaron viendo): el primer plano no enseñaba nada inquietante. Sigue con el formato; prioriza ideas de tecnología cotidiana y familia.
+- **30/11/2026**: "Si a las 3AM alguien sabe tu palabra secreta… no abras" es el mejor vídeo reciente: 1.949 visitas en 1 día, **62,8 % se quedaron viendo** (récord del canal), 73 % medio visto, 15 me gusta por cada 1.000. Confirma el patrón: **familia + algo que debería protegerte (contraseña, cámara, GPS, ubicación) que se vuelve contra ti**. Prioriza ideas así.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 1. **Una situación concreta y cotidiana a las 3 de la mañana**: un ruido, una llamada, un mensaje, alguien en la puerta… Nada abstracto ni "porque sí".

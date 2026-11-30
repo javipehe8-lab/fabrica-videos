@@ -6,6 +6,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 
 ## Aprendizajes de los datos (se actualiza solo; el último manda)
 - **29/11/2026**: Hilos 1 (72 s) tiene la MEJOR tasa de me gusta del canal (19 por cada 1.000 visitas) pero solo un 40 % medio visto: la gente ve ~29 s, igual que en un 3AM de 45 s. Por eso la duración baja a **45-60 s** (~8 escenas): misma historia, menos relleno, el EDIT llega antes de que se vayan.
+- **30/11/2026**: Hilos 2 (77 s, hecho antes de la regla de 45-60 s) se quedó en 552 visitas: 54 % se quedaron viendo (el gancho funciona), pero solo 40,8 % medio visto y YouTube dejó de enseñarlo. Confirma: **nunca más de 60 s**. Hilos 3 dura 59 s; compararlo con el 2.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 - Retorcida y **creíble**: algo que podría haber pasado de verdad o que suena a leyenda de pueblo/familia. Nada de monstruos genéricos. Ej.: "Mi abuela desapareció tres días. La que volvió me reconoce."
