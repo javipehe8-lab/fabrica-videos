@@ -699,6 +699,26 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am31":
+            pop_ = lambda: np.concatenate([beep(0.05, 1200), beep(0.07, 1800)]) * 0.7                                    # el filtro se pone
+            conecta_ = lambda: np.concatenate([beep(0.09, 660), beep(0.09, 990), beep(0.12, 1320)]) * 0.6                 # videollamada
+            risa_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 400, 1800) * np.maximum(0, np.sin(2 * np.pi * 4.5 * T(d))) ** 2 * 0.25
+            if n == "llamada":
+                put(sfx, sting(1.2) * 0.6, a, 1.0); put(sfx, glitch(0.8) * 0.5, a + 0.05, 0.7)
+                put(sfx, conecta_(), a + D * 0.5, 0.7); put(sfx, pop_(), a + D * 0.63, 0.9)
+            if n == "risa": put(sfx, risa_(D * 0.6), a + D * 0.4, 0.8)
+            if n == "armario": put(sfx, lp(rng.normal(0, 1, int(SR * D)), 200) * 0.3, a, 0.6); put(sfx, riser(D), a, 0.4)
+            if n == "otras": put(sfx, pop_(), a + D * 0.4, 1.0); put(sfx, boom(1.6, 55), a + D * 0.42, 1.1); put(sfx, sting(1.2) * 0.7, a + D * 0.43, 0.8)
+            if n == "calla": put(sfx, heartbeat(4, 90), a + D * 0.2, 0.7)
+            if n == "susurra": put(sfx, static(D) * 0.12, a, 0.5); put(sfx, heartbeat(4, 120), a, 0.6)
+            if n == "parpadea":
+                put(sfx, riser(D * 0.7), a, 0.5); put(sfx, susurro(1.2), a + D * 0.5, 0.8)
+                put(sfx, boom(1.8, 50), a + D * 0.73, 1.2); put(sfx, sting(1.4), a + D * 0.73, 1.0)
+            if n == "negro":
+                put(sfx, glitch(1.2) * 0.7, a + D * 0.15, 0.8); put(sfx, beep(0.3, 420) * 0.6, a + D * 0.28, 0.8)
+                put(sfx, boom(2.0, 45), a + D * 0.62, 1.3); put(sfx, scream(1.0) * 0.35, a + D * 0.63, 0.5); put(sfx, susurro(1.4), a + D * 0.66, 0.9)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am30":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9   # móvil vibrando
             tono_ = lambda: np.concatenate([beep(1.0, 425), np.zeros(int(SR * 0.6))]) * 0.35                               # tono de llamada
