@@ -699,6 +699,30 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am32":
+            rasga_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 900, 5000) * (rng.random(int(SR * d)) > 0.55) * np.linspace(1, 0.3, int(SR * d)) * 1.1   # cartón rasgándose
+            carton_ = lambda: lp(rng.normal(0, 1, int(SR * 0.12)), 900) * np.linspace(1, 0, int(SR * 0.12)) * 0.9                                     # solapa que se abre
+            click_ = lambda: np.concatenate([bp(rng.normal(0, 1, int(SR * 0.03)), 1500, 6000), np.zeros(int(SR * 0.05)), bp(rng.normal(0, 1, int(SR * 0.04)), 800, 4000)]) * 0.8  # obturador
+            if n == "calendario": put(sfx, sting(1.2) * 0.6, a, 1.0); put(sfx, rasga_(0.5), a + 0.1, 0.8); put(sfx, carton_(), a + 0.15, 0.8)
+            if n == "cosas": put(sfx, riser(D) * 0.6, a, 0.5); put(sfx, heartbeat(3, 80) * 0.5, a + D * 0.5, 0.5)
+            if n == "pelo":
+                for f_ in (0.0, 0.3, 0.55): put(sfx, carton_(), a + D * f_ + 0.02, 0.9); put(sfx, whoosh(0.25) * 0.5, a + D * f_, 0.5)
+                put(sfx, sting(1.0) * 0.5, a + D * 0.56, 0.6)
+            if n == "abuela": put(sfx, beep(0.08, 900), a + 0.1, 0.6); put(sfx, static(D) * 0.08, a + 1.5, 0.4); put(sfx, boom(1.6, 55), a + D * 0.62, 0.9)
+            if n == "rasga":
+                for i in range(int(D / 1.0)): put(sfx, beep(0.03, 2200) * 0.4, a + 0.1 + i * 1.0, 0.4)                         # el reloj
+                put(sfx, riser(D * 0.6), a, 0.4); put(sfx, rasga_(0.9), a + D * 0.62, 1.2)
+                put(sfx, boom(1.8, 50), a + D * 0.66, 1.2); put(sfx, sting(1.4), a + D * 0.66, 1.0)
+            if n == "foto":
+                put(sfx, beep(0.05, 1400) * 0.6, a + 0.15, 0.6); put(sfx, heartbeat(4, 110), a + 0.2, 0.7)
+                put(sfx, whoosh(0.4), a + D * 0.38, 0.7); put(sfx, sting(1.0) * 0.6, a + D * 0.4, 0.7)
+            if n == "esta": put(sfx, click_(), a + 0.02, 1.2); put(sfx, susurro(1.4), a + D * 0.5, 0.8); put(sfx, heartbeat(4, 130), a + 0.4, 0.7)
+            if n == "cinco":
+                for i in range(6): put(sfx, carton_() * 0.5, a + 0.1 + i * D * 0.06, 0.6)                                       # tiembla
+                put(sfx, riser(D * 0.7), a, 0.5); put(sfx, rasga_(1.2) * 0.7, a + D * 0.35, 0.8)
+                put(sfx, boom(1.8, 50), a + D * 0.73, 1.3); put(sfx, sting(1.4), a + D * 0.73, 1.0); put(sfx, scream(1.0) * 0.3, a + D * 0.74, 0.5)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am31":
             pop_ = lambda: np.concatenate([beep(0.05, 1200), beep(0.07, 1800)]) * 0.7                                    # el filtro se pone
             conecta_ = lambda: np.concatenate([beep(0.09, 660), beep(0.09, 990), beep(0.12, 1320)]) * 0.6                 # videollamada
