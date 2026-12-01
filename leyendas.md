@@ -11,6 +11,7 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 
 ## Aprendizajes de los datos (se actualiza solo; el último manda)
 - **29/11/2026**: serie nueva, sin datos propios todavía. Hipótesis a comprobar en 2 semanas: "se quedaron viendo" ≥ 55 % y más comentarios que Reglas.
+- **1/12/2026**: la Leyenda 1 (El Silbón) se estrena el 3/12; sin datos propios aún. En la competencia de esta semana, las leyendas con el nombre del personaje en MAYÚSCULAS siguen siendo lo que más acumula ("historia real de LA PASCUALITA" 🇲🇽: 12 M en 2 meses). En el canal, los vídeos que mejor enganchan (3AM palabra secreta, 66 % se quedaron viendo) tienen la amenaza concreta clara desde el primer segundo. Mantén el formato; el rótulo del fotograma 0 lleva el NOMBRE y debajo la regla en 2-4 palabras si cabe (ej.: "EL SILBÓN" / "SI LO OYES LEJOS…"). Comprobar en el próximo análisis: "se quedaron viendo" ≥ 55 %.
 
 ## Formato de cada episodio (OBLIGATORIO)
 1. **Fotograma 0:** la criatura VISIBLE, oscura y amenazante en su sitio típico (llano, río, camino de tierra, cerro, cementerio…), con un rótulo grande arriba: `"<NOMBRE DE LA LEYENDA>"` + la bandera del país dibujada al lado (franjas de colores sencillas). Nunca un escenario luminoso o bonito.
@@ -35,21 +36,27 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 
 ## Banco de leyendas (usa la primera sin [HECHA]; marca [HECHA] al usarla; alterna países)
 1. [HECHA] **El Silbón 🇻🇪🇨🇴** — silba la escala do-re-mi…; cerca = lejos y lejos = cerca. Carga un saco con los huesos de su padre. Regla: si oyes el silbido lejos, no te quedes quieto.
-2. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
-3. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
-4. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
-5. **La Patasola 🇨🇴** — mujer de una sola pierna en el monte. Regla: si oyes a alguien saltar a tu alrededor, no grites nombres.
-6. **El Muqui 🇵🇪** — duende de las minas andinas. Regla: si te ofrece un trato bajo tierra, no le des la mano.
-7. **La Sayona 🇻🇪** — mujer de blanco que se aparece a los infieles. Regla: si una mujer te pide que la acompañes por el camino, no la mires a la cara.
-8. **El Cadejo 🇸🇻🇬🇹🇭🇳🇳🇮** — perro enorme de ojos rojos que sigue a los que caminan de noche. Regla: si lo ves detrás, no corras.
-9. **La Santa Compaña 🇪🇸** — procesión de almas en Galicia. Regla: si se cruza contigo, no cojas la vela que te ofrecen.
-10. **El Pombero 🇵🇾🇦🇷** — dueño del monte que silba en la siesta y en la noche. Regla: si lo oyes, deja tabaco o miel; nunca lo nombres.
-11. **La Siguanaba 🇬🇹🇸🇻** — mujer hermosa de espaldas en el río; de frente, cara de caballo. Regla: no la sigas.
-12. **El Nahual 🇲🇽** — brujo que se convierte en animal. Regla: si un perro o un coyote te mira como persona, no le digas tu nombre.
-13. **La Tunda 🇨🇴🇪🇨** — se convierte en alguien que amas para llevarte a la selva. Regla: si tu madre te llama desde el monte, no vayas.
-14. **El Sombrerón 🇬🇹** — hombrecito de sombrero gigante que trenza el pelo de las mujeres dormidas. Regla: si amaneces con trenzas, no salgas de casa.
-15. **El Familiar 🇦🇷** — perro negro que cuida ingenios azucareros a cambio de un trabajador. Regla: no trabajes solo de noche en el cañaveral.
-16. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
+2. **La Pascualita 🇲🇽** — maniquí de una tienda de vestidos de novia de Chihuahua; dicen que cambia de postura y que sus manos tienen venas. Regla: si de noche te sigue con la mirada desde el escaparate, no le sostengas los ojos.
+3. **El Tunche 🇵🇪** — espíritu de la selva amazónica que silba entre los árboles. Regla: si lo oyes silbar, no le contestes con otro silbido.
+4. **La Cegua 🇨🇷🇳🇮** — mujer hermosa que pide que la lleves en el caballo o el auto; al mirarla de cerca tiene cara de calavera de caballo. Regla: no subas a nadie en el camino de noche.
+5. **El Lobisón 🇦🇷🇺🇾🇵🇾** — el séptimo hijo varón se convierte en bestia los viernes de luna llena. Regla: un viernes de luna llena no le abras la puerta al séptimo hermano.
+6. **La Viuda 🇨🇴🇨🇱** — mujer de luto que aparece en la orilla de los caminos a los hombres que vuelven tarde. Regla: si te pide que la acompañes, no le preguntes por su marido.
+7. **El Cuero 🇨🇱🇦🇷** — un cuero de vaca extendido que flota en las lagunas del sur y envuelve a quien se baña. Regla: si ves un cuero flotando en la laguna, no te metas al agua a sacarlo.
+8. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
+9. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
+10. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
+11. **La Patasola 🇨🇴** — mujer de una sola pierna en el monte. Regla: si oyes a alguien saltar a tu alrededor, no grites nombres.
+12. **El Muqui 🇵🇪** — duende de las minas andinas. Regla: si te ofrece un trato bajo tierra, no le des la mano.
+13. **La Sayona 🇻🇪** — mujer de blanco que se aparece a los infieles. Regla: si una mujer te pide que la acompañes por el camino, no la mires a la cara.
+14. **El Cadejo 🇸🇻🇬🇹🇭🇳🇳🇮** — perro enorme de ojos rojos que sigue a los que caminan de noche. Regla: si lo ves detrás, no corras.
+15. **La Santa Compaña 🇪🇸** — procesión de almas en Galicia. Regla: si se cruza contigo, no cojas la vela que te ofrecen.
+16. **El Pombero 🇵🇾🇦🇷** — dueño del monte que silba en la siesta y en la noche. Regla: si lo oyes, deja tabaco o miel; nunca lo nombres.
+17. **La Siguanaba 🇬🇹🇸🇻** — mujer hermosa de espaldas en el río; de frente, cara de caballo. Regla: no la sigas.
+18. **El Nahual 🇲🇽** — brujo que se convierte en animal. Regla: si un perro o un coyote te mira como persona, no le digas tu nombre.
+19. **La Tunda 🇨🇴🇪🇨** — se convierte en alguien que amas para llevarte a la selva. Regla: si tu madre te llama desde el monte, no vayas.
+20. **El Sombrerón 🇬🇹** — hombrecito de sombrero gigante que trenza el pelo de las mujeres dormidas. Regla: si amaneces con trenzas, no salgas de casa.
+21. **El Familiar 🇦🇷** — perro negro que cuida ingenios azucareros a cambio de un trabajador. Regla: no trabajes solo de noche en el cañaveral.
+22. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
 
 ## Emitidas
 - Leyenda 1 (30/11/2026): **El Silbón** 🇻🇪🇨🇴 — Ramiro, arriero, oye el silbido cerca y se calma; luego lo oye lejos y se queda quieto. Al amanecer solo queda su sombrero. Música "tension". Piezas nuevas en escenarios3d.py: llano(), luna(), palma(), criatura_silbon(), llanero(), bandera()/banderas(), rotulo_leyenda(), tarjeta_leyenda(), notas().

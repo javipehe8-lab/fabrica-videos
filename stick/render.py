@@ -16,6 +16,23 @@ if ESTILO == "ps2":
 # "ps2_3d": escenas hechas con motor3d (ya son 3D de pocos polígonos): solo el filtro, a la resolución interna del 3D
 # ELECCION opcional: ("PREGUNTA", "OPCIÓN A", "OPCIÓN B") -> la escena "final" se sustituye por una tarjeta para votar en comentarios
 ELECCION = getattr(_g, "ELECCION", None)
+# ROTULO0 opcional (desde el 1/12/2026): "LÍNEA 1\nLÍNEA 2" en grande arriba, visible desde el fotograma 0 durante
+# los primeros ~2 s de la primera escena (sin alargar el vídeo). La última línea va en amarillo; *PALABRA* en rojo.
+ROTULO0 = getattr(_g, "ROTULO0", None)
+R0_DUR = 2.0
+
+def rotulo0(img, t):
+    if not ROTULO0 or t >= R0_DUR: return img
+    d = ImageDraw.Draw(img); s_ = 1 + 0.02 * math.sin(t * 12)
+    lines = ROTULO0.split("\n")
+    for i, ln in enumerate(lines):
+        rojo = ln.startswith("*") and ln.endswith("*"); ln = ln.strip("*")
+        col = (230, 30, 50) if rojo else (255, 214, 0) if i == len(lines) - 1 else (255, 255, 255)
+        fs = 118
+        while fs > 60 and d.textlength(ln, font=font(fs)) > 960: fs -= 4
+        d.text((540, 380 + i * 140), ln, font=font(int(fs * s_)), fill=col, anchor="mm",
+               stroke_width=12, stroke_fill=(0, 0, 0))
+    return img
 
 def tarjeta_eleccion(t, fi):
     F = Frame(gradient((22, 8, 30), (6, 4, 10)), dict(x=540, y=960, z=1.0))
@@ -93,6 +110,7 @@ def render_frame(tl, fi):
     if ESTILO == "ps2": img = ps2(img, fi)
     elif ESTILO == "ps2_3d": img = ps2(img, fi, res=3, bruma=0.3)   # la niebla ya la pone el 3D
     if fx.get("overlay"): img = fx["overlay"](img)     # textos nítidos encima del filtro (p. ej. la regla final en ps2)
+    if ROTULO0 and sc.get("voz") == 0: img = rotulo0(img, t)
     # corte con "punch": pequeño destello en cada cambio de escena
     if sc["name"] != "final" and sc["name"] not in getattr(_g, "SIN_SUBS", ()):
         img = captions(img, sc["words"], t, y=getattr(_g, "SUBS_Y", 1540))
