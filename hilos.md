@@ -24,6 +24,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 - `stick/guionhiloK.py` (TITULO "HILOS MALDITOS", ESTILO "ps2_3d", SUBS_Y = 1060, SIN_SUBS = ("titulo",), POST = dict(...), EDIT, EDGE_NARRADOR según quien narra) + `stick/escenashiloK.py` con las piezas de `stick/hilos.py`.
 - **Fondo distinto en cada vídeo** (OBLIGATORIO): `hilos.FONDOS` = carretera (de noche entre pinos), tunel (autovía con luces de sodio), pasillo (hotel infinito, números de puerta que suben), escalera (hueco de escalera visto desde arriba, girando y bajando). Ponlo en el guion como `FONDO = "<nombre>"` y NUNCA repitas el del episodio anterior; ve rotando y, cuando se hayan usado todos, crea uno nuevo en hilos.py (metro vacío, ascensor que no para, bosque con linterna, aparcamiento subterráneo…). Movimiento constante y simétrico, sin cortes: tiene que ser hipnótico. Llama al fondo con el tiempo GLOBAL (fi / FPS) para que el bucle no salte entre escenas.
 - Piezas nuevas (hilo 3): `foto_3d()` (foto hecha con el motor 3D, con flash y viñeta), `polaroid()` (foto instantánea con fecha a boli y círculo rojo), `cama_doble()` con `FAMILIA` tumbada, `anuncio_venta()` (SE VENDE con precio tachado), `caja_zapatos()`. `escalera()` acepta `hueco=` (radio del hueco) y `luces=` para iluminar algo al fondo.
+- Piezas nuevas (hilo 4): `ataud()` (abierto, con caballetes, cirios y difunto; `tapa=False` para verlo de frente), `vela()`, `difunto()` (abuelo de traje, pálido), `sala_velorio()` (sala del velorio vista desde el espejo), `espejo_2d(foto, tapado=)` (espejo de ropero con tela negra que cae), `retrovisor_2d(foto)` y `tele_apagada(foto)` (reflejo tenue en la pantalla negra).
 - Pieza nueva (hilo 2): `telefono_fijo()` (fijo inalámbrico con pantalla verde e identificador) y `pasillo_infinito(numeros=False, abierta=fn)` para un pasillo de casa con una puerta que se abre.
 - Sonidos: `sting()` y `boom()` largos eligen solos una variante distinta en cada vídeo (violines, sonido al revés, metal, glitch, susurro, coro, portazo, caída, campana, golpe metálico, cinta que se para). Además usa directamente las variantes que peguen con la historia (p. ej. `campana` en una historia de pueblo, `susurro` cuando alguien habla cerca).
 - Duración 40-50 s, ~7 escenas (desde el 1/12; antes 45-60 s). `bash hacer_episodio.sh hiloK` → `videos/hilos/Hilos_Malditos_K.mp4`.
@@ -33,7 +34,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 1. [HECHA] La abuela que volvió del pinar.
 2. [HECHA] Mi padre lleva 20 años llamando a casa a las 3:07 aunque vive con nosotros. Hoy no ha llamado.
 3. [HECHA] Compramos una casa barata. En el desván hay fotos nuestras… de antes de que la viéramos.
-4. En el pueblo de mi abuelo tapan todos los espejos en los velorios. En el suyo se olvidaron de uno. En el reflejo, él seguía de pie junto al ataúd. Mirándome.
+4. [HECHA] En el pueblo de mi abuelo tapan todos los espejos en los velorios. En el suyo se olvidaron de uno. En el reflejo, él seguía de pie junto al ataúd. Mirándome.
 5. Mi tía tiene una foto de toda la familia de cada Navidad desde 1990. En todas, al fondo, sale la misma señora que nadie conoce. Este año está en primera fila.
 6. Mi mamá me dejó un audio de 3 minutos el día que murió. Lo escucho cada cumpleaños. Este año el audio dura 4 minutos.
 7. En Nochebuena mi abuela siempre pone 13 platos. Somos 12. Este año le pregunté para quién era el otro. Me dijo: "Para el que se sienta cuando apagamos la luz".
@@ -50,3 +51,4 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 - 1 · 26/11 21:00 · fondo carretera · «Mi abuela desapareció 3 días… y volvió DIFERENTE» (youtube.com/shorts/mSFDuuLoDZc)
 - 2 · 29/11 · fondo pasillo · «Mi papá llama a casa todas las noches a las 3:07. Y vive con nosotros.»
 - 3 · 30/11 · fondo escalera · «En el ático de nuestra casa nueva había fotos de nosotros. De antes de comprarla.»
+- 4 · 02/12 · fondo tunel · «En el velorio de mi abuelo olvidaron tapar un espejo. En el reflejo, él estaba de pie.»

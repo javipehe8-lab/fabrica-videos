@@ -617,6 +617,23 @@ def main(voz, out):
                 put(sfx, boom(2.0, 45), a + 0.1, 1.2)
                 for i in range(3): put(sfx, impact() * 0.5, a + D * 0.35 + i * 0.35, 0.7)             # alguien golpea la puerta de la 0
             continue
+        # ---- Hilos Malditos · 4 (el espejo del velorio) ----
+        if os.environ.get("EP") == "hilo4":
+            tunel_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 140) * 0.35 + np.sin(2 * np.pi * 55 * T(d)) * 0.02   # rumor del túnel
+            tic_ = lambda: beep(0.03, 1700) * 0.6                                                    # reloj de pared
+            tela_ = lambda: bp(rng.normal(0, 1, int(SR * 0.5)), 600, 4000) * np.exp(-T(0.5) * 7) * 0.6   # tela que cae de golpe
+            put(sfx, tunel_(D), a, 0.6)
+            if n == "titulo": put(sfx, inverso(1.4), a, 1.0); put(sfx, coro(1.8) * 0.7, a + 0.2, 0.8); put(sfx, boom(1.8, 50), a + 1.4, 0.9)
+            if n == "pueblo": put(sfx, coro(1.6) * 0.4, a + 0.2, 0.5); put(sfx, tela_(), a + D * 0.45, 1.0)
+            if n == "olvido":
+                for i in range(3): put(sfx, tic_(), a + 0.1 + i * 0.5, 0.7)
+                put(sfx, parada_cinta(1.6), a + 1.4, 0.9); put(sfx, whoosh(0.5) * 0.5, a + D * 0.55, 0.6)
+            if n == "reflejo": put(sfx, heartbeat(5, 70), a + 0.2, 0.6); put(sfx, violines(1.4), a + D * 0.55, 1.0)
+            if n == "abuela":
+                put(sfx, susurro(1.4) * 0.8, a + 0.1, 0.8); put(sfx, tela_(), a + D * 0.3, 1.2); put(sfx, portazo(1.4) * 0.7, a + D * 0.31, 0.8)
+            if n == "tunel": put(sfx, riser(D * 0.5), a + D * 0.1, 0.4); put(sfx, susurro(1.6), a + D * 0.42, 0.9); put(sfx, golpe_metal(1.4), a + D * 0.56, 1.0)
+            if n == "final": put(sfx, boom(2.0, 45), a + 0.1, 1.1); put(sfx, coro(1.8), a + D * 0.7, 0.9); put(sfx, parada_cinta(1.6) * 0.6, a + D * 0.72, 0.6)
+            continue
         # ---- Hilos Malditos · 3 (las fotos del ático) ----
         if os.environ.get("EP") == "hilo3":
             obturador_ = lambda: np.concatenate([hp(rng.normal(0, 1, int(SR * 0.03)), 2500) * 0.5, np.zeros(int(SR * 0.05)),

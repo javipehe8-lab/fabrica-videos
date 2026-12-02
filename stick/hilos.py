@@ -377,3 +377,114 @@ def caja_zapatos(img, n_fotos=32, t=0.0, cy=1450, p=1.0, abierta=1.0):
         d.rectangle((x0 - 14 + dx, y0 - 14, x1 + 14 + dx, y1 + 14), fill=(170, 126, 80), outline=(80, 56, 34), width=8)
         d.text((540 + dx, cy), "TALLA 27", font=fnt(54, "Black"), fill=(90, 60, 36), anchor="mm")
     return _capa_escalada(img, capa, ease_out(p), cy)
+
+# ---------------- piezas del hilo 4 (velorio y espejos): ataúd, velas, difunto, espejo tapado, retrovisor, tele apagada ----------------
+TRAJE = (34, 34, 42)
+PIEL_DIFUNTO = (200, 200, 194)
+
+def vela(esc, x, y, z, alto=0.32):
+    """cirio en candelero alto (pie de 1 m) con llama que emite luz; devuelve la Luz para pasarla al render."""
+    esc.add(caja(0.08, y, 0.08, (60, 50, 40), base=True), mover(x, 0, z))
+    esc.add(caja(0.22, 0.04, 0.22, (70, 58, 44), base=True), mover(x, y, z))
+    esc.add(caja(0.08, alto, 0.08, (236, 228, 206), base=True), mover(x, y + 0.04, z))
+    esc.add(caja(0.045, 0.09, 0.045, (255, 200, 110)), mover(x, y + alto + 0.1, z), emite=True)
+    return Luz((x, y + alto + 0.2, z), (255, 190, 120), 3.5, fuerza=0.8)
+
+def ataud(esc, x, y, z, yaw=0.0, col=(74, 42, 28), difunto=True, velas=True, tapa=True):
+    """ataúd de madera abierto sobre dos caballetes; eje largo en x si yaw=0 (cabeza hacia -x).
+    Devuelve las luces de las velas (una a cada extremo)."""
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    for dx in (-0.7, 0.7):
+        esc.add(caja(0.1, 0.62, 0.55, (36, 28, 22), base=True), cadena(M, mover(dx, 0, 0)))
+    esc.add(caja(2.0, 0.34, 0.66, col, base=True), cadena(M, mover(0, 0.62, 0)))
+    esc.add(caja(1.9, 0.03, 0.56, (214, 206, 196), base=True), cadena(M, mover(0, 0.96, 0)))       # satén
+    for sz in (-1, 1): esc.add(caja(2.0, 0.1, 0.05, col, base=True), cadena(M, mover(0, 0.96, sz * 0.305)))
+    for sx in (-1, 1): esc.add(caja(0.05, 0.1, 0.66, col, base=True), cadena(M, mover(sx * 0.975, 0.96, 0)))
+    if tapa: esc.add(caja(0.9, 0.06, 0.7, tuple(int(c * 1.15) for c in col)), cadena(M, mover(0.55, 1.3, -0.5), rot_x(-1.25)))  # media tapa abierta
+    if difunto:
+        esc.add(esfera(0.11, PIEL_DIFUNTO, 1), cadena(M, mover(-0.7, 1.04, 0)))
+        esc.add(caja(0.9, 0.12, 0.36, TRAJE, base=True), cadena(M, mover(-0.15, 0.97, 0)))
+        esc.add(caja(0.1, 0.06, 0.16, PIEL_DIFUNTO), cadena(M, mover(-0.2, 1.1, 0)))                 # manos cruzadas
+    L = []
+    if velas:
+        for sx in (-1.25, 1.25):
+            p = M @ np.array([sx, 0, 0.0, 1.0]); L.append(vela(esc, p[0], 1.0, p[2]))
+    return L
+
+def difunto(esc, x, z, yaw=0.0, p=None, cara="neutral", y=0.0):
+    """el abuelo: traje oscuro, camisa blanca, piel pálida y pelo blanco (de pie y quieto)."""
+    cab = humano(esc, p or dict(STAND, a1u=4, a1l=2, a2u=-4, a2l=2), x=x, z=z, yaw=yaw, ropa=TRAJE, pantalon=TRAJE,
+                 piel=PIEL_DIFUNTO, pelo=(214, 214, 210), cara=cara, y=y)
+    base = cadena(mover(x, y, z), rot_y(yaw))
+    esc.add(caja(0.12, 0.3, 0.02, (236, 236, 232)), cadena(base, mover(0, 1.18, 0.062)))            # camisa (torso: 0,78-1,35 m)
+    esc.add(caja(0.045, 0.26, 0.02, (120, 16, 20)), cadena(base, mover(0, 1.19, 0.07)))             # corbata
+    return cab
+
+def sala_velorio(esc, abuelo=True, narrador=True, abuelo_x=0.55, abuelo_z=-1.45, narrador_pos=(-0.45, 0.9)):
+    """sala de la casa del pueblo vista desde el espejo del ropero: el nieto delante (mirándose), detrás el ataúd
+    con velas y, si abuelo=True, el abuelo de pie junto al ataúd. Devuelve las luces."""
+    esc.add(plano(8, 8, (70, 52, 40)), mover(0, 0, -2), fondo=True)
+    esc.add(pared(8, 5.0, (120, 104, 84)), mover(0, 0, -3.6), fondo=True)
+    esc.add(caja(0.9, 0.9, 0.03, (40, 30, 24)), mover(-1.3, 1.6, -3.55))                            # cuadro
+    esc.add(caja(0.05, 0.6, 0.05, (200, 190, 160)), mover(-1.3, 1.65, -3.52))                       # crucifijo
+    esc.add(caja(0.3, 0.05, 0.05, (200, 190, 160)), mover(-1.3, 1.8, -3.52))
+    esc.add(caja(0.34, 0.34, 0.06, (230, 220, 200)), mover(1.5, 2.1, -3.55))                        # reloj parado
+    L = ataud(esc, 0.0, 0, -2.2)
+    L += [Luz((abuelo_x, 2.3, abuelo_z + 1.3), (190, 200, 235), 3.2, fuerza=1.1 if abuelo else 0.5)]
+    if abuelo: difunto(esc, abuelo_x, abuelo_z, yaw=0.0)
+    if narrador: humano(esc, STAND, x=narrador_pos[0], z=narrador_pos[1], yaw=0.0, ropa=(60, 62, 70), pantalon=(40, 40, 46), pelo=(30, 26, 24),
+                        piel=(196, 170, 150), cara="scared")
+    return L + [Luz((0.0, 2.6, 0.8), (200, 190, 170), 5.0, fuerza=0.5)]
+
+def espejo_2d(img, foto, cx=540, cy=1500, ancho=470, alto=640, tapado=0.0, t=0.0, empaña=0.0):
+    """espejo de ropero con marco de madera tallada; foto = lo que se refleja (PIL). tapado 0-1: tela negra que cae
+    desde arriba (en el pueblo los tapan en los velorios)."""
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    x0, x1, y0, y1 = cx - ancho / 2, cx + ancho / 2, cy - alto / 2, cy + alto / 2; m = 34
+    d.rectangle((x0 + 18, y0 + 22, x1 + 18, y1 + 22), fill=(0, 0, 0, 170))
+    d.rounded_rectangle((x0 - 10, y0 - 60, x1 + 10, y1), 40, fill=(86, 52, 30), outline=(40, 24, 14), width=6)
+    d.ellipse((cx - 50, y0 - 82, cx + 50, y0 - 28), fill=(96, 60, 34), outline=(40, 24, 14), width=5)
+    for k in range(4): d.line((x0 + 6, y0 + 40 + k * (alto - 60) / 3, x0 + 22, y0 + 40 + k * (alto - 60) / 3), fill=(50, 30, 18), width=4)
+    if foto is not None:
+        f = foto.resize((int(ancho - 2 * m), int(alto - 2 * m))).convert("RGB")
+        f = Image.blend(f, Image.new("RGB", f.size, (150, 160, 170)), 0.12 + 0.3 * empaña)
+        capa.paste(f, (int(x0 + m), int(y0 + m)))
+        d.line((x0 + m + 30, y0 + m + 20, x0 + m + 110, y0 + m + 120), fill=(255, 255, 255, 60), width=10)   # brillo del cristal
+    else:
+        d.rectangle((x0 + m, y0 + m, x1 - m, y1 - m), fill=(150, 160, 170))
+    if tapado > 0:
+        hh = (alto + 80) * ease(min(1.0, tapado))
+        tela = [(x0 - 24, y0 - 70)]
+        for k in range(9):
+            xx = x0 - 24 + k * (ancho + 48) / 8; tela.append((xx, y0 - 70 + hh + (10 if k % 2 else -6) * (1 if tapado < 1 else 1)))
+        tela.append((x1 + 24, y0 - 70))
+        d.polygon(tela, fill=(14, 12, 14, 252))
+        for k in range(1, 8):
+            xx = x0 - 24 + k * (ancho + 48) / 8; d.line((xx, y0 - 60, xx + 6 * math.sin(t * 2 + k), y0 - 70 + hh - 10), fill=(34, 30, 34, 255), width=5)
+    img.paste(capa, (0, 0), capa); return img
+
+def retrovisor_2d(img, foto, cx=540, cy=600, ancho=820, alto=250, t=0.0):
+    """espejo retrovisor del carro, colgando del parabrisas, con lo que se ve en el asiento de atrás."""
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    vy = 3 * math.sin(t * 23) * (0.5 + 0.5 * math.sin(t * 0.7))                                    # vibra con el motor
+    x0, x1, y0, y1 = cx - ancho / 2, cx + ancho / 2, cy - alto / 2 + vy, cy + alto / 2 + vy
+    d.rectangle((cx - 22, y0 - 120, cx + 22, y0 + 10), fill=(20, 20, 22, 255))
+    d.rounded_rectangle((x0 + 14, y0 + 18, x1 + 14, y1 + 18), 70, fill=(0, 0, 0, 150))
+    d.rounded_rectangle((x0, y0, x1, y1), 70, fill=(18, 18, 20, 255), outline=(60, 60, 64), width=4)
+    f = foto.resize((int(ancho - 36), int(alto - 36))).convert("RGB")
+    mask = Image.new("L", f.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, f.size[0] - 1, f.size[1] - 1), 56, fill=255)
+    capa.paste(f, (int(x0 + 18), int(y0 + 18)), mask)
+    img.paste(capa, (0, 0), capa); return img
+
+def tele_apagada(img, foto, cx=540, cy=1130, ancho=460, alto=280, p=1.0, reflejo=0.3):
+    """tele apagada sobre un mueble: pantalla negra donde se refleja (tenue) lo que hay en foto."""
+    if p <= 0.01: return img
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    x0, x1, y0, y1 = cx - ancho / 2, cx + ancho / 2, cy - alto / 2, cy + alto / 2
+    d.rectangle((x0 + 14, y0 + 18, x1 + 14, y1 + 18), fill=(0, 0, 0, 160))
+    d.rectangle((x0 - 12, y0 - 12, x1 + 12, y1 + 12), fill=(14, 14, 16, 255), outline=(70, 70, 76), width=3)
+    f = Image.blend(Image.new("RGB", (int(ancho), int(alto)), (8, 8, 10)), foto.resize((int(ancho), int(alto))).convert("RGB"), reflejo)
+    capa.paste(f, (int(x0), int(y0)))
+    d.rectangle((cx - 60, y1 + 12, cx + 60, y1 + 40), fill=(20, 20, 22, 255))
+    d.ellipse((x1 - 30, y1 - 4, x1 - 18, y1 + 8), fill=(160, 20, 20, 255))                          # piloto rojo de standby
+    return _capa_escalada(img, capa, ease_out(p), cy)
