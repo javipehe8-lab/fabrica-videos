@@ -36,7 +36,7 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 
 ## Banco de leyendas (usa la primera sin [HECHA]; marca [HECHA] al usarla; alterna países)
 1. [HECHA] **El Silbón 🇻🇪🇨🇴** — silba la escala do-re-mi…; cerca = lejos y lejos = cerca. Carga un saco con los huesos de su padre. Regla: si oyes el silbido lejos, no te quedes quieto.
-2. **La Pascualita 🇲🇽** — maniquí de una tienda de vestidos de novia de Chihuahua; dicen que cambia de postura y que sus manos tienen venas. Regla: si de noche te sigue con la mirada desde el escaparate, no le sostengas los ojos.
+2. [HECHA] **La Pascualita 🇲🇽** — maniquí de una tienda de vestidos de novia de Chihuahua; dicen que cambia de postura y que sus manos tienen venas. Regla: si de noche te sigue con la mirada desde el escaparate, no le sostengas los ojos.
 3. **El Tunche 🇵🇪** — espíritu de la selva amazónica que silba entre los árboles. Regla: si lo oyes silbar, no le contestes con otro silbido.
 4. **La Cegua 🇨🇷🇳🇮** — mujer hermosa que pide que la lleves en el caballo o el auto; al mirarla de cerca tiene cara de calavera de caballo. Regla: no subas a nadie en el camino de noche.
 5. **El Lobisón 🇦🇷🇺🇾🇵🇾** — el séptimo hijo varón se convierte en bestia los viernes de luna llena. Regla: un viernes de luna llena no le abras la puerta al séptimo hermano.
@@ -60,3 +60,4 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 
 ## Emitidas
 - Leyenda 1 (30/11/2026): **El Silbón** 🇻🇪🇨🇴 — Ramiro, arriero, oye el silbido cerca y se calma; luego lo oye lejos y se queda quieto. Al amanecer solo queda su sombrero. Música "tension". Piezas nuevas en escenarios3d.py: llano(), luna(), palma(), criatura_silbon(), llanero(), bandera()/banderas(), rotulo_leyenda(), tarjeta_leyenda(), notas().
+- Leyenda 2 (2/12/2026): **La Pascualita** 🇲🇽 — Julián, el velador de la tienda de vestidos de novia de Chihuahua, le sostiene la mirada; ella parpadea, el escaparate queda vacío y está detrás de él ("Quédate conmigo"). Al amanecer hay un maniquí nuevo con su uniforme. Música "caja". Rótulo del fotograma 0 con la regla ("NO LA MIRES A LOS OJOS", parámetro `regla` de rotulo_leyenda). Piezas nuevas en escenarios3d.py: segmento(), tienda_novias(), criatura_pascualita(), venas(), gorra(), velador().

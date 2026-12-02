@@ -248,6 +248,28 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 2 (La Pascualita) ----
+        if os.environ.get("EP") == "leyenda2":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * T(d))) * 0.12
+            zumbido_ = lambda d: (np.sin(2 * np.pi * 120 * T(d)) * 0.025 + hp(rng.normal(0, 1, int(SR * d)), 5000) * 0.012) * (1 - 0.6 * (np.sin(2 * np.pi * 1.3 * T(d)) > 0.93))
+            crujido_ = lambda: bp(rng.normal(0, 1, int(SR * 0.35)), 600, 2600) * np.exp(-T(0.35) * 9) * (np.sin(2 * np.pi * 38 * T(0.35)) > 0) * 0.6   # porcelana / madera
+            clac_ = lambda: lp(rng.normal(0, 1, int(SR * 0.12)), 900) * np.exp(-T(0.12) * 40) * 0.9                                  # el foco se apaga
+            if n not in ("final",): put(sfx, viento_(D), a, 0.8); put(sfx, zumbido_(D), a, 0.9)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, boom(1.3, 55), a, 0.8); put(sfx, crujido_(), a + D * 0.75, 0.7)
+            if n == "tienda": put(sfx, susurro(1.4), a + D * 0.5, 0.25)
+            if n == "velador":
+                for i in range(int(D / 0.55)): put(sfx, step() * 0.6, a + 0.1 + i * 0.55, 0.6)
+            if n == "regla": put(sfx, heartbeat(4, 80), a + D * 0.3, 0.5); put(sfx, crujido_(), a + D * 0.6, 0.5)
+            if n == "mirada":
+                put(sfx, crujido_(), a + 0.3, 0.8); put(sfx, crujido_(), a + D * 0.25, 0.6)
+                put(sfx, heartbeat(6, 96), a + D * 0.45, 0.7); put(sfx, riser(D * 0.5), a + D * 0.5, 0.35)
+            if n == "parpadeo":
+                put(sfx, crujido_(), a + D * 0.15, 1.0); put(sfx, clac_(), a + D * 0.28, 1.2); put(sfx, static(D * 0.1) * 0.5, a + D * 0.28, 0.6)
+                put(sfx, boom(1.2, 50), a + D * 0.38, 0.7); put(sfx, susurro(1.6), a + D * 0.5, 0.5)
+                put(sfx, impact(), a + D * 0.68, 1.3); put(sfx, violines(1.4), a + D * 0.68, 0.8); put(sfx, boom(1.5, 50), a + D * 0.92, 1.0)
+            if n == "nuevo": put(sfx, caida(1.8), a + D * 0.4, 0.5); put(sfx, crujido_(), a + D * 0.7, 0.8); put(sfx, sting(1.2) * 0.6, a + D * 0.75, 0.7)
+            if n == "final": put(sfx, boom(2.0, 45), a + 0.2, 1.1); put(sfx, crujido_(), a + 0.6, 0.6)
+            continue
         # ---- Leyendas · 1 (El Silbón) ----
         if os.environ.get("EP") == "leyenda1":
             def silbido_(lejos=False):                      # do-re-mi… silbado, con vibrato (lejos: flojo, apagado y con eco)

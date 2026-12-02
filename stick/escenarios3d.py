@@ -874,8 +874,9 @@ def banderas(img, paises, cx, y, w=150, sep=26, t=0.0):
     for i, p in enumerate(paises): bandera(img, p, cx - tot / 2 + i * (w + sep), y, w, ondea=1.0, t=t + i)
     return int(w * 2 / 3)
 
-def rotulo_leyenda(img, nombre, paises, p=1.0, y=330, t=0.0, sub="LA LEYENDA DE"):
-    """'LA LEYENDA DE' + NOMBRE en grande + banderas debajo (zona alta: lejos de los subtítulos)"""
+def rotulo_leyenda(img, nombre, paises, p=1.0, y=330, t=0.0, sub="LA LEYENDA DE", regla=None):
+    """'LA LEYENDA DE' + NOMBRE en grande + banderas debajo (zona alta: lejos de los subtítulos).
+    regla: la regla en 2-5 palabras, en amarillo debajo de las banderas (aprendizaje del 1/12/2026)"""
     if p <= 0: return img
     d = ImageDraw.Draw(img)
     s = 0.6 + 0.4 * min(1.0, p)
@@ -883,7 +884,11 @@ def rotulo_leyenda(img, nombre, paises, p=1.0, y=330, t=0.0, sub="LA LEYENDA DE"
     fs = 150
     while fs > 70 and d.textlength(tr(nombre), font=font(int(fs * s))) > W - 90: fs -= 4
     d.text((W / 2, y + 10 * s), tr(nombre), font=font(int(fs * s)), fill=(235, 36, 36), anchor="mm", stroke_width=12, stroke_fill=(0, 0, 0))
-    banderas(img, paises, W / 2, y + 100 * s, w=int(150 * s), t=t)
+    hb = banderas(img, paises, W / 2, y + 100 * s, w=int(150 * s), t=t)
+    if regla:
+        fs = 76
+        while fs > 44 and d.textlength(tr(regla), font=font(int(fs * s))) > W - 80: fs -= 2
+        d.text((W / 2, y + 100 * s + hb + 62 * s), tr(regla), font=font(int(fs * s)), fill=(255, 214, 0), anchor="mm", stroke_width=9, stroke_fill=(0, 0, 0))
     return img
 
 def tarjeta_leyenda(img, nombre, paises, t, pregunta=("¿EN TU PAÍS", "CÓMO LA CUENTAN?"), cta="COMENTA DE DÓNDE ERES"):
@@ -923,3 +928,163 @@ def notas(img, pts, t, p=1.0, col=(230, 236, 255), tam=1.0):
         d.line((xx + s * 0.52, yy, xx + s * 0.52, yy - s * 2.1), fill=c, width=max(2, int(6 * tam)))
         d.line((xx + s * 0.52, yy - s * 2.1, xx + s * 1.2, yy - s * 1.6), fill=c, width=max(2, int(7 * tam)))
     return img
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 2 (La Pascualita): calle colonial de noche, tienda de vestidos de novia, maniquí, velador ----------
+# Coordenadas: fachada de la tienda en z=0 (mira a +z); escaparate x=-3.2..0.2, y=0.7..3.1, fondo en z=-1.8;
+# puerta x=1.0..2.4; banqueta (acera) z=0..3, calle z>3. Maniquí en el escaparate: (ESCAPARATE_X, 0.7, -0.8).
+#     esc = escena(niebla=((22, 20, 30), 8, 40), amb=0.14); L = tienda_novias(esc, luz=1.0)
+#     criatura_pascualita(esc, *POS_PASCUALITA, mira=0.5, t=t); velador(esc, pose, x, z, yaw)
+# =====================================================================================================
+CANTERA = (150, 118, 100)
+ESCAPARATE_X = -1.5
+POS_PASCUALITA = (ESCAPARATE_X, 0.7, -0.8)          # (x, y del suelo del escaparate, z)
+
+def segmento(esc, p0, p1, r0, r1, col, n=5, emite=False, sesgo=0.0):
+    """tronco de cono de p0 a p1 (para brazos y piernas colocados por puntos)"""
+    p0 = np.array(p0, float); p1 = np.array(p1, float); dv = p1 - p0; h = float(np.linalg.norm(dv))
+    if h < 1e-6: return
+    ey = -dv / h
+    aux = np.array([0, 0, 1.0]) if abs(ey[2]) < 0.9 else np.array([1.0, 0, 0])
+    ex = np.cross(ey, aux); ex /= np.linalg.norm(ex); ez = np.cross(ex, ey)
+    M = np.eye(4); M[:3, 0] = ex; M[:3, 1] = ey; M[:3, 2] = ez; M[:3, 3] = p0
+    esc.add(prisma(r0, r1, h, col, n=n), M, emite=emite, sesgo=sesgo)
+
+def tienda_novias(esc, luz=1.0, rotulo="VESTIDOS DE NOVIA", farola_on=1.0, dia=0.0, parpadeo=1.0):
+    """calle colonial de noche con la tienda de vestidos de novia y su escaparate iluminado.
+    luz: luz del escaparate (0-1). dia: 0 noche, 1 amanecer. Devuelve las luces."""
+    # calle y banqueta
+    esc.add(subdividir(plano(60, 30, (44, 44, 50)), 12), mover(0, 0, 16), fondo=True)
+    _caja_en(esc, -30, 0, 0, 30, 0.15, 3.0, (96, 92, 90))
+    _caja_en(esc, -30, 0.0, 2.95, 30, 0.16, 3.1, (120, 116, 110), sesgo=0.1)
+    # fachada de cantera con el hueco del escaparate y la puerta
+    _caja_en(esc, -6, 0, -0.3, -3.2, 5.2, 0, CANTERA)
+    _caja_en(esc, 0.2, 0, -0.3, 6, 5.2, 0, CANTERA)
+    _caja_en(esc, -3.2, 0, -0.3, 0.2, 0.7, 0, CANTERA)
+    _caja_en(esc, -3.2, 3.1, -0.3, 0.2, 5.2, 0, CANTERA)
+    for x0, x1 in ((-3.45, -3.2), (0.2, 0.45)): _caja_en(esc, x0, 0.6, -0.3, x1, 3.25, 0.12, (120, 92, 78), sesgo=0.2)   # jambas
+    _caja_en(esc, -3.45, 3.1, -0.3, 0.45, 3.3, 0.14, (120, 92, 78), sesgo=0.2)
+    _caja_en(esc, -3.45, 0.55, -0.3, 0.45, 0.72, 0.16, (120, 92, 78), sesgo=0.2)
+    # vecinos: otras fachadas de colores apagados
+    for x0, x1, c, h in ((-16, -6, (120, 104, 70), 4.4), (6, 16, (78, 96, 104), 4.8)):
+        _caja_en(esc, x0, 0, -0.35, x1, h, -0.05, c)
+        for wx in np.arange(x0 + 1.5, x1 - 1, 3.0):
+            _caja_en(esc, wx, 1.2, -0.04, wx + 1.0, 2.8, 0.0, (20, 20, 26))
+    # puerta de madera con reja
+    _caja_en(esc, 1.0, 0, -0.12, 2.4, 2.7, 0.02, (58, 38, 26), sesgo=0.3)
+    for k in range(5): _caja_en(esc, 1.1 + k * 0.3, 1.5, 0.02, 1.14 + k * 0.3, 2.5, 0.05, (30, 30, 30), sesgo=0.5)
+    _caja_en(esc, 2.15, 1.1, 0.02, 2.3, 1.3, 0.08, (160, 140, 60), sesgo=0.6)                                   # candado
+    # rótulo sobre el escaparate
+    _caja_en(esc, -4.2, 3.6, 0.0, 3.4, 4.4, 0.16, (28, 54, 46), sesgo=0.2)
+    esc.etiquetas.append(((-0.4, 4.0, 0.2), rotulo, 0.42, (214, 180, 90)))
+    # el escaparate por dentro: tarima, cortina roja, techo y foco
+    li = luz * (0.85 + 0.15 * parpadeo)
+    lcol = lambda c: tuple(int(v * (0.25 + 0.75 * li)) for v in c)
+    _caja_en(esc, -3.2, 0, -1.8, 0.2, 0.7, -0.3, lcol((120, 100, 96)))
+    _caja_en(esc, -3.2, 0.69, -1.8, 0.2, 0.71, -0.3, lcol((176, 150, 140)), sesgo=0.1)
+    for k in range(9):                                                                     # cortina con pliegues
+        _caja_en(esc, -3.2 + k * 0.38, 0.7, -1.82 + 0.06 * (k % 2), -2.82 + k * 0.38, 3.1, -1.74 + 0.06 * (k % 2), lcol((104 + 14 * (k % 2), 22, 34)))
+    _caja_en(esc, -3.2, 0.7, -1.8, -3.15, 3.1, -0.3, lcol((110, 30, 40)))
+    _caja_en(esc, 0.15, 0.7, -1.8, 0.2, 3.1, -0.3, lcol((110, 30, 40)))
+    _caja_en(esc, -3.2, 3.05, -1.8, 0.2, 3.1, -0.3, lcol((60, 40, 40)))
+    _caja_en(esc, -2.6, 3.0, -0.6, -0.4, 3.05, -0.45, tuple(int(v * li) for v in (255, 236, 190)), emite=li > 0.05)
+    # farola de hierro (luz de sodio) a la derecha
+    _caja_en(esc, 4.4, 0.15, 2.5, 4.55, 4.2, 2.65, (30, 30, 30))
+    _caja_en(esc, 4.25, 4.2, 2.35, 4.7, 4.7, 2.8, tuple(int(v * (0.3 + 0.7 * farola_on)) for v in (255, 186, 100)), emite=True)
+    L_ = []
+    if li > 0.02: L_.append(Luz((-1.5, 2.8, -0.2), (235, 226, 180), 4.5, fuerza=0.65 * li))
+    if farola_on > 0: L_.append(Luz((4.5, 4.4, 2.6), (255, 170, 90), 9.0, fuerza=0.55 * farola_on))
+    if dia > 0: L_.append(Luz((-6.0, 12.0, 14.0), (170, 186, 220), 40.0, fuerza=0.6 * dia))
+    return L_
+
+def criatura_pascualita(esc, x=ESCAPARATE_X, y=0.7, z=-0.8, yaw=0.0, t=0.0, mira=0.0, parpado=0.0, cabeza=0.0, brazo=0.0,
+                        brillo=1.0, ramo=True, ladea=0.12):
+    """La Pascualita: maniquí de novia de porcelana, vestido blanco, velo y ramo.
+    mira: -1..1 (las pupilas se van a un lado). parpado: 0 abiertos, 1 cerrados. cabeza: giro de la cabeza (rad).
+    brazo: 0 sujeta el ramo, 1 alarga las manos hacia delante. Devuelve (matriz de la cabeza, [posiciones de las manos])."""
+    PIEL, VEST, PELO = (214, 204, 192), (218, 214, 204), (40, 26, 22)
+    base = cadena(mover(x, y, z), rot_y(yaw))
+    def P(px, py, pz): return tuple((base @ np.array([px, py, pz, 1.0]))[:3])
+    esc.add(prisma(0.15, 0.6, 1.0, VEST, n=12), cadena(base, mover(0, 1.0, 0), escala(1, 1, 1.1)))            # falda
+    esc.add(prisma(0.62, 0.62, 0.04, (220, 214, 204), n=12), cadena(base, mover(0, 0.04, 0), escala(1, 1, 1.1)))
+    esc.add(caja(0.3, 0.42, 0.18, VEST, base=True), cadena(base, mover(0, 0.98, 0)))                        # corpiño
+    esc.add(caja(0.34, 0.06, 0.2, (222, 216, 204)), cadena(base, mover(0, 1.0, 0)), sesgo=0.05)
+    esc.add(prisma(0.045, 0.05, 0.12, PIEL, n=5), cadena(base, mover(0, 1.52, 0)))                          # cuello
+    H_ = cadena(base, mover(0, 1.62, 0), rot_y(cabeza), rot_z(ladea))                                   # cabeza algo ladeada
+    esc.add(esfera(0.105, PIEL, 1), cadena(H_, escala(0.86, 1.12, 0.92)))
+    esc.add(esfera(0.112, PELO, 1), cadena(H_, mover(0, 0.025, -0.022), escala(0.9, 1.05, 0.9)))          # pelo y chongo
+    esc.add(esfera(0.06, PELO, 1), cadena(H_, mover(0, 0.07, -0.1)))
+    esc.add(caja(0.16, 0.014, 0.03, (190, 186, 170)), cadena(H_, mover(0, 0.12, -0.01)), sesgo=0.1)                   # tiara
+    esc.add(caja(0.34, 1.1, 0.02, (214, 214, 208)), cadena(H_, mover(0, 0.1, -0.13), rot_x(0.12), mover(0, -0.55, 0)))  # velo
+    # ojos de vidrio: blanco, pupila (se mueve con "mira") y párpado
+    for dx in (-1, 1):
+        O = cadena(H_, mover(dx * 0.038, 0.012, 0.092))
+        esc.add(caja(0.05, 0.034, 0.006, (120, 96, 104)), cadena(O, mover(0, -0.004, -0.003)), sesgo=0.03)          # ojera oscura
+        esc.add(caja(0.04, 0.022, 0.01, tuple(int(v * brillo) for v in (236, 232, 218))), O, emite=brillo > 0.3, sesgo=0.05)
+        esc.add(caja(0.011, 0.013, 0.012, (24, 12, 10)), cadena(O, mover(0.012 * mira, 0, 0.002)), emite=True, sesgo=0.08)   # pupila pequeña
+        esc.add(caja(0.036, 0.004, 0.012, (30, 20, 18)), cadena(O, mover(0, 0.019, 0.001)), sesgo=0.09)       # ceja/pestaña
+        if parpado > 0:
+            esc.add(caja(0.038, 0.02 * parpado, 0.014, (214, 196, 182)), cadena(O, mover(0, 0.01 - 0.01 * parpado, 0.004)), sesgo=0.12)
+    esc.add(caja(0.032, 0.01, 0.01, (140, 26, 36)), cadena(H_, mover(0, -0.052, 0.088)), sesgo=0.06)          # labios
+    esc.add(caja(0.004, 0.06, 0.004, (70, 56, 52)), cadena(H_, mover(0.05, -0.03, 0.09), rot_z(0.4)), sesgo=0.07)   # grieta en la porcelana
+    # brazos colocados por puntos: hombro -> codo -> mano
+    manos = []
+    for lado in (-1, 1):
+        hom = P(lado * 0.17, 1.36, 0)
+        codo = P(lado * 0.19, 1.1, lerp(0.06, 0.2, brazo))
+        mano = P(lado * lerp(0.05, 0.14, brazo), lerp(1.02, 1.32, brazo), lerp(0.2, 0.62, brazo))
+        segmento(esc, hom, codo, 0.034, 0.03, PIEL); segmento(esc, codo, mano, 0.03, 0.022, PIEL)
+        esc.add(caja(0.05, 0.07, 0.03, PIEL), mover(*mano), sesgo=0.05)
+        manos.append(mano)
+    if ramo and brazo < 0.3:
+        c = P(0, 1.02, 0.24)
+        for k in range(6):
+            a = k * 1.05
+            esc.add(esfera(0.045, (230, 226, 214), 1), mover(c[0] + 0.06 * math.cos(a), c[1] + 0.05, c[2] + 0.04 * math.sin(a)), sesgo=0.1)
+        esc.add(prisma(0.02, 0.03, 0.22, (60, 90, 50), n=4), mover(*c))
+    return H_, manos
+
+def venas(img, cam, pts, p=1.0, t=0.0, col=(96, 70, 150), semilla=2):
+    """venas 2D sobre las manos proyectadas (pts = posiciones 3D de las manos): líneas finas que se ramifican"""
+    if p <= 0: return img
+    import random as _r
+    d = ImageDraw.Draw(img); rr = _r.Random(semilla)
+    for q3 in pts:
+        q = proyectar(cam, q3)
+        if not q: continue
+        esc_ = min(3.0, 2.2 / max(q[2], 0.3))
+        for k in range(4):
+            x, y = q[0] + rr.uniform(-20, 20) * esc_, q[1] - 30 * esc_
+            a = math.pi / 2 + rr.uniform(-0.5, 0.5)
+            for j in range(int(6 * p)):
+                nx, ny = x + math.cos(a) * 14 * esc_, y + math.sin(a) * 14 * esc_
+                d.line((x, y, nx, ny), fill=col, width=max(2, int(3 * esc_)))
+                x, y = nx, ny; a += rr.uniform(-0.6, 0.6)
+    return img
+
+def gorra(col=(30, 36, 56)):
+    """extra_cabeza para humano(): gorra de vigilante"""
+    def f(e, cab, u):
+        e.add(prisma(u(18), u(18), u(9), col, n=8), cadena(cab, mover(0, u(20), 0)), sesgo=0.1)
+        e.add(caja(u(30), u(2), u(16), col), cadena(cab, mover(0, u(11), u(14))), sesgo=0.15)
+        e.add(caja(u(8), u(5), u(2), (200, 170, 60)), cadena(cab, mover(0, u(16), u(18))), sesgo=0.2)
+    return f
+
+def velador(esc, p, x, z, yaw=0.0, cara="neutral", linterna=1.0, y=0.15, apunta=None, piel=(176, 128, 92), maniqui=False):
+    """velador (vigilante nocturno) de uniforme azul con gorra y linterna.
+    apunta: dirección (dx, dy, dz) del haz (por defecto, al frente y algo abajo). maniqui=True: piel de porcelana, sin linterna.
+    Devuelve (cabeza, luz de la linterna o None)."""
+    if maniqui: piel = (226, 214, 200); linterna = 0
+    cab = humano(esc, p, x=x, z=z, yaw=yaw, ropa=(44, 56, 86), piel=piel, pantalon=(32, 36, 50), cara=cara, pelo=(24, 20, 18),
+                 y=y, extra_cabeza=gorra())
+    esc.add(caja(0.08, 0.06, 0.02, (200, 170, 60)), cadena(mover(x, y, z), rot_y(yaw), mover(-0.09, 1.38, 0.11)), sesgo=0.2)   # placa
+    if not linterna: return cab, None
+    fw = np.array([math.sin(yaw), 0, math.cos(yaw)])
+    dvec = np.array(apunta, float) if apunta is not None else fw + np.array([0, -0.25, 0])
+    dvec = dvec / np.linalg.norm(dvec)
+    side = np.array([math.cos(yaw), 0, -math.sin(yaw)])
+    pos = np.array([x, y + 1.05, z]) + fw * 0.3 + side * 0.18
+    esc.add(caja(0.06, 0.06, 0.2, (40, 40, 44)), mover(*pos))
+    esc.add(caja(0.065, 0.065, 0.02, tuple(int(v * linterna) for v in (255, 246, 210))), mover(*(pos + fw * 0.1)), emite=True, sesgo=0.1)
+    return cab, Luz(tuple(pos + dvec * 0.2), (255, 240, 200), 9.0, dir=tuple(dvec), cono=24, fuerza=1.1 * linterna)
