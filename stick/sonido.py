@@ -738,6 +738,23 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am33":
+            clac_ = lambda: np.concatenate([bp(rng.normal(0, 1, int(SR * 0.02)), 2000, 7000), np.zeros(int(SR * 0.03)), lp(rng.normal(0, 1, int(SR * 0.25)), 150) * np.linspace(1, 0, int(SR * 0.25))]) * 1.0   # interruptor + zumbido que muere
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            if n == "apagon":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, lp(rng.normal(0, 1, int(SR * 1.5)), 120) * 0.25, a, 0.5)
+                put(sfx, clac_(), a + 1.55, 1.2); put(sfx, boom(1.6, 50), a + 1.57, 1.0)
+            if n == "calle": put(sfx, riser(D) * 0.5, a, 0.4); put(sfx, whoosh(0.6) * 0.5, a + 0.1, 0.5)
+            if n == "audio": put(sfx, vibra_(0.4), a + 0.05, 0.8); put(sfx, beep(0.08, 900), a + 2.5, 0.6); put(sfx, static(2.3) * 0.08, a + 2.6, 0.4)
+            if n == "oscuras": put(sfx, heartbeat(4, 80) * 0.6, a + 0.3, 0.6); put(sfx, susurro(1.0) * 0.4, a + D * 0.6, 0.4)
+            if n == "senala": put(sfx, riser(D * 0.45), a, 0.5); put(sfx, boom(1.4, 55), a + D * 0.44, 1.0); put(sfx, sting(1.0) * 0.6, a + D * 0.44, 0.7)
+            if n == "audio2": put(sfx, vibra_(0.4), a + 0.05, 0.8); put(sfx, beep(0.08, 900), a + 1.25, 0.6); put(sfx, static(2.1) * 0.1, a + 1.35, 0.5); put(sfx, heartbeat(5, 120), a + 1.4, 0.7)
+            if n == "reflejo": put(sfx, riser(D), a, 0.5); put(sfx, susurro(1.2), a + D * 0.72, 0.7)
+            if n == "cara":
+                put(sfx, boom(2.0, 45), a + 1.7, 1.3); put(sfx, sting(1.4), a + 1.7, 1.0); put(sfx, scream(1.0) * 0.3, a + 1.72, 0.5)
+                put(sfx, heartbeat(5, 140), a + 2.2, 0.7)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am32":
             rasga_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 900, 5000) * (rng.random(int(SR * d)) > 0.55) * np.linspace(1, 0.3, int(SR * d)) * 1.1   # cartón rasgándose
             carton_ = lambda: lp(rng.normal(0, 1, int(SR * 0.12)), 900) * np.linspace(1, 0, int(SR * 0.12)) * 0.9                                     # solapa que se abre
