@@ -45,6 +45,7 @@ Partes 3-5: la gente se queda 39-42 s de media, dure el vídeo 1:10 o 1:18; solo
 - El ritmo alarga ~2 s la narración: tenlo en cuenta con los límites de duración. Un guion puede desactivarlo con `RITMO = False`.
 
 ## Música
+- **PROHIBIDO el "pum pum pum" (Javi, 03/12/2026)**: nada de bombos rítmicos, latidos ni golpes graves repetidos de fondo. `heartbeat()` ya es un dron sin golpes y los estilos de música no llevan bombo. En los bloques de efectos, nunca pongas `boom()`/`impact()` en bucle: un golpe suelto en el susto, y como mucho uno más.
 - `sonido.py` tiene varios estilos: "tension", "piano", "caja" (caja de música), "persecucion" y "curioso" (para curiosidades). Si el guion no define `MUSICA = "<estilo>"`, se elige uno según el episodio, así que cambia de un vídeo a otro. Elige a mano el que pegue con el episodio (persecución → "persecucion", misterio → "piano" o "caja") y no repitas el del episodio anterior.
 
 ## Calidad visual

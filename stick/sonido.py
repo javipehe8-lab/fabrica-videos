@@ -29,12 +29,10 @@ def whoosh(d=0.45, up=True):
         out[a:b] = bp(n, c * 0.7, c * 1.3)[a:b]
     return out * np.sin(np.pi * t / d) ** 2 * 0.5
 def heartbeat(n=6, bpm=80):
-    beat = 60 / bpm; out = np.zeros(int(SR * beat * n))
-    for k in range(n):
-        for off, amp in ((0, 1), (0.22, 0.7)):
-            i = int(SR * (k * beat + off)); s = boom(0.35, 60)[: len(out) - i] * amp
-            out[i:i + len(s)] += s
-    return lp(out, 200) * 1.4
+    # 03/12/2026 (Javi): fuera el "pum pum pum" de latidos. Ahora es un dron grave que crece y se apaga, sin golpes.
+    d = 60 / bpm * n; t = T(d)
+    x = lp(rng.normal(0, 1, len(t)), 140) * 0.6 + np.sin(2 * np.pi * 46 * t) * 0.25
+    return x * np.sin(np.pi * t / d) ** 1.5 * 0.5
 def static(d=0.6): return bp(rng.normal(0, 1, int(SR * d)), 1500, 7000) * (0.4 + 0.6 * (rng.random(int(SR * d)) > 0.6)) * 0.35
 def sting(d=1.4):
     t = T(d); s = sum(np.sin(2 * np.pi * (f + 6 * np.sin(2 * np.pi * 7 * t)) * t) for f in (880, 932, 1245, 1319))
@@ -145,9 +143,7 @@ def musica(total, cuts):
         tt = i * beat / 2; j = int(tt * SR)
         if j >= len(out) or calm[min(j, len(calm) - 1)] > 0.5: continue
         if tt > cuts["final"][0]: continue
-        if i % 2 == 0:
-            s = k[: len(out) - j]; out[j:j + len(s)] += s
-        s = hat[: len(out) - j]; out[j:j + len(s)] += s * (1 if i % 2 else 0.5)
+        s = hat[: len(out) - j]; out[j:j + len(s)] += s * 0.35   # 03/12: sin bombo (el "pum pum" de fondo)
     return out
 
 # ---------- estilos de música (varían por episodio) ----------
@@ -195,13 +191,12 @@ def musica_estilo(total, cuts, estilo, seed=0):
             put_(_nota(f, 1.2, "caja"), tt, 0.05); tt += 0.42; k += 1
         out += lp(r.normal(0, 1, len(t)), 400) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.2 * t)) * 0.02
         return _reverb(out, 0.6)
-    if estilo == "persecucion":    # arpegio rápido de sintetizador + bombo a 140
+    if estilo == "persecucion":    # arpegio rápido de sintetizador + charles (sin bombo desde el 03/12)
         beat = 60 / 140; arp = [0, 3, 7, 12, 7, 3]
         k = 0; tt = 0.0
         while tt < min(total, fin):
             put_(_nota(root * 2 * 2 ** (arp[k % 6] / 12), 0.2, "saw"), tt, 0.05); k += 1; tt += beat / 2
         for i in range(int(min(total, fin) / beat)):
-            put_(boom(0.3, 80) * 0.5, i * beat, 1.0)
             if i % 2: put_(hp(r.normal(0, 1, int(SR * 0.08)), 2000) * np.exp(-T(0.08) * 40) * 0.25, i * beat, 1.0)
         out += lp(np.sin(2 * np.pi * root / 2 * t), 200) * 0.04
         return out
@@ -212,7 +207,6 @@ def musica_estilo(total, cuts, estilo, seed=0):
             ac = prog[(i // 8) % 4]
             f = root * 2 * 2 ** ((ac + mayor[(i * 3) % 4]) / 12)
             put_(_nota(f, 0.4, "pluck"), tt, 0.07 if i % 2 == 0 else 0.045)
-            if i % 4 == 0: put_(boom(0.25, 110) * 0.35, tt, 1.0)
             if i % 4 == 2: put_(hp(r.normal(0, 1, int(SR * 0.05)), 3000) * np.exp(-T(0.05) * 60) * 0.18, tt, 1.0)
         return out
     return musica(total, cuts)      # "tension": la de siempre
