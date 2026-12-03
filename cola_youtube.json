@@ -494,15 +494,17 @@
       "sab"
     ],
     "hilos": [
-      "lun",
-      "mie",
-      "vie",
       "dom"
     ],
     "leyendas": [
       "mar",
       "jue",
       "sab"
+    ],
+    "3am_21": [
+      "lun",
+      "mie",
+      "vie"
     ]
   }
 }

@@ -3,7 +3,8 @@
 | Franja | Días | Serie actual | Archivo de reglas | Desde |
 |---|---|---|---|---|
 | 19:00 | todos | Si oyes esto a las 3AM | tres_am.md | 31/10/2026 |
-| 21:00 | lun, mié, vie, dom | Hilos Malditos | hilos.md | 26/11/2026 |
+| 21:00 | lun, mié, vie | **Si oyes esto a las 3AM (2.º episodio del día)** | tres_am.md | 4/12/2026 |
+| 21:00 | dom | Hilos Malditos (a prueba) | hilos.md | 26/11/2026; desde el 4/12 solo domingos |
 | 23:00 | mar, jue, sáb | **Leyendas** | leyendas.md | 3/12/2026 (antes Reglas, reglas.md) |
 
 ## Cómo se cambia un formato (autonomía de la tarea de análisis)
@@ -11,3 +12,6 @@
 - Se cambia un formato cuando, con **al menos 6 episodios y 2 semanas de datos**, retiene claramente peor que el resto del canal ("se quedaron viendo" y % medio visto) y hay un formato mejor respaldado por datos (los Shorts de terror en español que más visitas tienen esa semana y lo que funciona en el canal).
 - Para cambiarlo: crea `<serie>.md` con el mismo esquema que leyendas.md (voz, por qué existe con datos, aprendizajes, formato, título/descripción, técnica, banco de 12+ ideas), añade su caso en `hacer_episodio.sh`, sus `horas`/`dias` en `cola_youtube.json` y la regla de franja en `subir_youtube.md`, y actualiza esta tabla con la fecha. La serie retirada no se borra (sus vídeos siguen publicados).
 - Las franjas de 19:00 y 21:00 solo se cambian con permiso de Javi: la tarea de análisis se lo propone con los datos.
+
+## Cambios
+- **03/12/2026**: Hilos Malditos baja a 1 por semana (domingo): Hilos 3 (59 s) 190 visitas y 32,7 % se quedaron viendo; Hilos 4, 378 el primer día. 3AM es lo que mejor funciona (Palabra secreta: 2.798 visitas, 66,8 % se quedaron viendo, 75 % visto), así que lunes, miércoles y viernes a las 21:00 sale un segundo 3AM. Si los 2 próximos Hilos siguen por debajo de 45 % "se quedaron viendo" y 700 visitas, se retira y el domingo también pasa a 3AM.

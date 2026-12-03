@@ -11,6 +11,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
   - **Fotograma 0 = una PERSONA o figura grande, a cámara, haciendo algo que no debería** (la abuela en la carretera, el padre en el pasillo), nunca un objeto (foto, caja, teléfono) como protagonista del primer plano. La tarjeta del post, encima, como siempre.
   - Duración **40-50 s** (antes 45-60), 7 escenas: el giro antes del segundo 30 y el EDIT al final.
   - Temas que más suben ahora: familia que "vuelve" distinta, pueblo y sus costumbres de muertos (velorios, espejos, platos de más), Navidad.
+- **03/12/2026**: Hilos 3 (ático, 59 s): 190 visitas y solo **32,7 % se quedaron viendo**; el fotograma 0 era una polaroid con figuras quietas, sin amenaza. Hilos 1 (49,6 %), el mejor, empezaba con una FIGURA inquietante de pie en la carretera. Por eso, OBLIGATORIO: el fotograma 0 enseña una figura o presencia amenazante a tamaño grande en el tercio superior (nunca un objeto, foto o documento como imagen principal) y la tarjeta del post ocupa como mucho el tercio inferior. La serie pasa a 1 por semana (domingo) a prueba: ver parrilla.md.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 - Retorcida y **creíble**: algo que podría haber pasado de verdad o que suena a leyenda de pueblo/familia. Nada de monstruos genéricos. Ej.: "Mi abuela desapareció tres días. La que volvió me reconoce."

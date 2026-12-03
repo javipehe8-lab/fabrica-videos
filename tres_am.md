@@ -11,6 +11,7 @@ Historias de terror **autoconclusivas** (cada vídeo empieza y acaba), en el mis
   - Define `ROTULO0 = "LÍNEA 1\n*LÍNEA 2*"` en el guion (render.py lo pinta grande arriba los primeros 2 s, sin alargar el vídeo): máx. ~14 caracteres por línea, la amenaza concreta de ESTA historia, no el nombre de la serie (ej.: `"TU HERMANA\n*YA ESTÁ DENTRO*"`, `"TU ALTAVOZ\n*OBEDECE A OTRO*"`). Entre asteriscos = línea en rojo; si no, la última va en amarillo.
   - El objeto de la historia (celular, altavoz, cámara, nota…) se ve grande en el primer plano junto al reloj, no solo el reloj.
   - Sigue priorizando **familia + algo que debería protegerte** (palabra secreta, cerradura, alerta del celular, reloj inteligente).
+- **03/12/2026**: 3AM sigue siendo la mejor serie (Palabra secreta: 2.798 visitas, 66,8 % se quedaron viendo; altavoz 1.156, ubicación 842 con 77,6 % visto). Desde el 4/12 sale DOS veces lunes, miércoles y viernes (19:00 y 21:00): no repitas el mismo tipo de amenaza en los dos del día.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 1. **Una situación concreta y cotidiana a las 3 de la mañana**: un ruido, una llamada, un mensaje, alguien en la puerta… Nada abstracto ni "porque sí".
