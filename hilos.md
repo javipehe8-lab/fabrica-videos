@@ -12,6 +12,10 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
   - Duración **40-50 s** (antes 45-60), 7 escenas: el giro antes del segundo 30 y el EDIT al final.
   - Temas que más suben ahora: familia que "vuelve" distinta, pueblo y sus costumbres de muertos (velorios, espejos, platos de más), Navidad.
 - **03/12/2026**: Hilos 3 (ático, 59 s): 190 visitas y solo **32,7 % se quedaron viendo**; el fotograma 0 era una polaroid con figuras quietas, sin amenaza. Hilos 1 (49,6 %), el mejor, empezaba con una FIGURA inquietante de pie en la carretera. Por eso, OBLIGATORIO: el fotograma 0 enseña una figura o presencia amenazante a tamaño grande en el tercio superior (nunca un objeto, foto o documento como imagen principal) y la tarjeta del post ocupa como mucho el tercio inferior. La serie pasa a 1 por semana (domingo) a prueba: ver parrilla.md.
+- **03/12/2026 (análisis)**: Hilos 4 (49 s, espejo del velorio): **365 visitas, 32,7 % se quedaron viendo, 37,3 % visto**, el segundo Hilos seguido por debajo de 45 %. El fotograma 0 SÍ tenía una figura, pero diminuta (~1/8 de la altura) al fondo de un pasillo, con la tarjeta tapando el tercio inferior: no se ve la amenaza. Los Shorts de terror que más suben esta semana abren con un **primer plano de la cara** de la figura mirando a cámara (El Silbón de otro canal: cara pálida con ojos brillantes, 21 K en 19 h; lechuza con cara de anciana, 25 K en 12 días) o con la anomalía enorme ("ESO NO ES MI HERMANO", 25 K en 2 días). Por eso, OBLIGATORIO desde el Hilo 5:
+  - La figura del fotograma 0 ocupa **al menos el 40 % de la altura** de la imagen (plano medio o primer plano), con la cara visible mirando a cámara y algo mal en ella (ojos abiertos de más, sonrisa quieta, ropa de difunto). El fondo hipnótico va detrás, nunca en su lugar.
+  - El título del post y el de YouTube nombran al familiar ("Mi hermana…", "Mi abuelo…") y la anomalía en ≤ 10 palabras.
+  - Recordatorio (parrilla.md): si Hilos 5 y 6 siguen por debajo de 45 % "se quedaron viendo" y 700 visitas, se retira.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 - Retorcida y **creíble**: algo que podría haber pasado de verdad o que suena a leyenda de pueblo/familia. Nada de monstruos genéricos. Ej.: "Mi abuela desapareció tres días. La que volvió me reconoce."
@@ -36,17 +40,21 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 2. [HECHA] Mi padre lleva 20 años llamando a casa a las 3:07 aunque vive con nosotros. Hoy no ha llamado.
 3. [HECHA] Compramos una casa barata. En el desván hay fotos nuestras… de antes de que la viéramos.
 4. [HECHA] En el pueblo de mi abuelo tapan todos los espejos en los velorios. En el suyo se olvidaron de uno. En el reflejo, él seguía de pie junto al ataúd. Mirándome.
-5. Mi tía tiene una foto de toda la familia de cada Navidad desde 1990. En todas, al fondo, sale la misma señora que nadie conoce. Este año está en primera fila.
-6. Mi mamá me dejó un audio de 3 minutos el día que murió. Lo escucho cada cumpleaños. Este año el audio dura 4 minutos.
-7. En Nochebuena mi abuela siempre pone 13 platos. Somos 12. Este año le pregunté para quién era el otro. Me dijo: "Para el que se sienta cuando apagamos la luz".
-8. Mi hermano gemelo murió al nacer. Mi madre sigue poniendo dos cepillos de dientes. Uno siempre está mojado.
-9. El vigilabebés capta otra casa. Hoy, en esa casa, alguien ha dicho el nombre de mi hija.
-10. En el pueblo de mi madre nadie sale el día de difuntos. Este año yo sí salí.
-11. Mi novio habla dormido en un idioma que no existe. Mi abuela lo oyó una noche, lo entendió… y se fue de casa.
-12. Hice de canguro. Me pidieron no abrir la habitación del fondo "porque duerme el otro niño". Solo tienen uno.
-13. Mi madre me reconoce por teléfono, pero no cuando me ve. Dice que la que va a verla "lleva mi cara".
-14. En el grupo de WhatsApp de la familia hay un número que nadie añadió. Manda fotos de nuestra casa. Desde dentro.
-15. Llevo una semana despertándome con tierra bajo las uñas. Hoy he encontrado el agujero en el jardín. Tiene mi tamaño.
+5. Mi hermana es sonámbula. Anoche la grabé: estuvo dos horas de pie mirando mi cama. Lo raro no es eso. En el video, en mi cama no hay nadie. (Fotograma 0: la hermana en camisón, plano medio, mirando a cámara.)
+6. La señora que cuida a mi abuelo por las noches dice que él se levanta a las 3 y se queda de pie en la puerta de mi cuarto. Mi abuelo no camina desde 2019. (Fotograma 0: el abuelo de pie en el marco de la puerta, cara visible.)
+7. Mi prima volvió del campamento y ahora duerme con los ojos abiertos. Anoche se sentó en la cama y dijo mi nombre completo. El de antes de que me adoptaran. (Fotograma 0: la prima sentada, ojos muy abiertos, a cámara.)
+8. En el pueblo de mi papá, en Nochebuena se deja la puerta abierta "para el que viene a cenar". Este año mi tío la cerró. A las 3 tocaron… con la voz de mi abuela muerta. (Fotograma 0: la abuela al otro lado del vidrio de la puerta, pegada al cristal.)
+9. Mi tía tiene una foto de toda la familia de cada Navidad desde 1990. En todas, al fondo, sale la misma señora que nadie conoce. Este año está en primera fila.
+10. Mi mamá me dejó un audio de 3 minutos el día que murió. Lo escucho cada cumpleaños. Este año el audio dura 4 minutos.
+11. En Nochebuena mi abuela siempre pone 13 platos. Somos 12. Este año le pregunté para quién era el otro. Me dijo: "Para el que se sienta cuando apagamos la luz".
+12. Mi hermano gemelo murió al nacer. Mi madre sigue poniendo dos cepillos de dientes. Uno siempre está mojado.
+13. El vigilabebés capta otra casa. Hoy, en esa casa, alguien ha dicho el nombre de mi hija.
+14. En el pueblo de mi madre nadie sale el día de difuntos. Este año yo sí salí.
+15. Mi novio habla dormido en un idioma que no existe. Mi abuela lo oyó una noche, lo entendió… y se fue de casa.
+16. Hice de canguro. Me pidieron no abrir la habitación del fondo "porque duerme el otro niño". Solo tienen uno.
+17. Mi madre me reconoce por teléfono, pero no cuando me ve. Dice que la que va a verla "lleva mi cara".
+18. En el grupo de WhatsApp de la familia hay un número que nadie añadió. Manda fotos de nuestra casa. Desde dentro.
+19. Llevo una semana despertándome con tierra bajo las uñas. Hoy he encontrado el agujero en el jardín. Tiene mi tamaño.
 
 ## Emitidos
 - 1 · 26/11 21:00 · fondo carretera · «Mi abuela desapareció 3 días… y volvió DIFERENTE» (youtube.com/shorts/mSFDuuLoDZc)

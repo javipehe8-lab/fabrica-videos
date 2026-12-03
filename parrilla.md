@@ -15,3 +15,4 @@
 
 ## Cambios
 - **03/12/2026**: Hilos Malditos baja a 1 por semana (domingo): Hilos 3 (59 s) 190 visitas y 32,7 % se quedaron viendo; Hilos 4, 378 el primer día. 3AM es lo que mejor funciona (Palabra secreta: 2.798 visitas, 66,8 % se quedaron viendo, 75 % visto), así que lunes, miércoles y viernes a las 21:00 sale un segundo 3AM. Si los 2 próximos Hilos siguen por debajo de 45 % "se quedaron viendo" y 700 visitas, se retira y el domingo también pasa a 3AM.
+- **03/12/2026 (análisis)**: sin cambio de formato a las 23:00 (Leyendas se estrena hoy; hacen falta 6 episodios y 2 semanas de datos). Hilos 4 también quedó bajo el umbral (365 visitas, 32,7 %); la prueba sigue con Hilos 5 y 6 como se decidió.

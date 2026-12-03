@@ -12,6 +12,10 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 ## Aprendizajes de los datos (se actualiza solo; el último manda)
 - **29/11/2026**: serie nueva, sin datos propios todavía. Hipótesis a comprobar en 2 semanas: "se quedaron viendo" ≥ 55 % y más comentarios que Reglas.
 - **1/12/2026**: la Leyenda 1 (El Silbón) se estrena el 3/12; sin datos propios aún. En la competencia de esta semana, las leyendas con el nombre del personaje en MAYÚSCULAS siguen siendo lo que más acumula ("historia real de LA PASCUALITA" 🇲🇽: 12 M en 2 meses). En el canal, los vídeos que mejor enganchan (3AM palabra secreta, 66 % se quedaron viendo) tienen la amenaza concreta clara desde el primer segundo. Mantén el formato; el rótulo del fotograma 0 lleva el NOMBRE y debajo la regla en 2-4 palabras si cabe (ej.: "EL SILBÓN" / "SI LO OYES LEJOS…"). Comprobar en el próximo análisis: "se quedaron viendo" ≥ 55 %.
+- **03/12/2026 (análisis)**: Leyenda 1 (El Silbón) se estrena hoy; sin datos propios. Competencia: otro canal sacó ayer "El Silbón: si oyes su silbido lejos, está detrás de ti" (21 K en 19 h, 69 s): abre con un **primer plano de la cara** de la criatura, pálida y con ojos brillantes mirando a cámara, y subtítulo palabra a palabra. También suben "La lechuza" con cara de anciana (25 K en 12 días, la criatura grande en el centro mirando a cámara), "El Coco" (34 K en 9 días) y títulos de reglas ("4 reglas para sobrevivir al Chupacabras", "Nunca le hables a La Sayona"). Las leyendas famosas ya las cuentan muchos canales. Por eso, OBLIGATORIO desde la Leyenda 3:
+  - **Fotograma 0 = primer plano de la cara u ojos de la criatura** ocupando la mitad superior, mirando a cámara, con el rótulo encima; el plano general del paisaje va después (escena 2), no en el fotograma 0.
+  - Cuenta siempre **un encuentro propio** (personaje inventado, lugar y año concretos) desde la escena 3, nunca "la historia de…" en general: es lo que nos diferencia de los demás canales con la misma leyenda.
+  - Comprobar en el próximo análisis: "se quedaron viendo" ≥ 55 %.
 
 ## Formato de cada episodio (OBLIGATORIO)
 1. **Fotograma 0:** la criatura VISIBLE, oscura y amenazante en su sitio típico (llano, río, camino de tierra, cerro, cementerio…), con un rótulo grande arriba: `"<NOMBRE DE LA LEYENDA>"` + la bandera del país dibujada al lado (franjas de colores sencillas). Nunca un escenario luminoso o bonito.
@@ -37,26 +41,32 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
 ## Banco de leyendas (usa la primera sin [HECHA]; marca [HECHA] al usarla; alterna países)
 1. [HECHA] **El Silbón 🇻🇪🇨🇴** — silba la escala do-re-mi…; cerca = lejos y lejos = cerca. Carga un saco con los huesos de su padre. Regla: si oyes el silbido lejos, no te quedes quieto.
 2. [HECHA] **La Pascualita 🇲🇽** — maniquí de una tienda de vestidos de novia de Chihuahua; dicen que cambia de postura y que sus manos tienen venas. Regla: si de noche te sigue con la mirada desde el escaparate, no le sostengas los ojos.
-3. **El Tunche 🇵🇪** — espíritu de la selva amazónica que silba entre los árboles. Regla: si lo oyes silbar, no le contestes con otro silbido.
-4. **La Cegua 🇨🇷🇳🇮** — mujer hermosa que pide que la lleves en el caballo o el auto; al mirarla de cerca tiene cara de calavera de caballo. Regla: no subas a nadie en el camino de noche.
-5. **El Lobisón 🇦🇷🇺🇾🇵🇾** — el séptimo hijo varón se convierte en bestia los viernes de luna llena. Regla: un viernes de luna llena no le abras la puerta al séptimo hermano.
-6. **La Viuda 🇨🇴🇨🇱** — mujer de luto que aparece en la orilla de los caminos a los hombres que vuelven tarde. Regla: si te pide que la acompañes, no le preguntes por su marido.
-7. **El Cuero 🇨🇱🇦🇷** — un cuero de vaca extendido que flota en las lagunas del sur y envuelve a quien se baña. Regla: si ves un cuero flotando en la laguna, no te metas al agua a sacarlo.
-8. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
-9. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
-10. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
-11. **La Patasola 🇨🇴** — mujer de una sola pierna en el monte. Regla: si oyes a alguien saltar a tu alrededor, no grites nombres.
-12. **El Muqui 🇵🇪** — duende de las minas andinas. Regla: si te ofrece un trato bajo tierra, no le des la mano.
-13. **La Sayona 🇻🇪** — mujer de blanco que se aparece a los infieles. Regla: si una mujer te pide que la acompañes por el camino, no la mires a la cara.
-14. **El Cadejo 🇸🇻🇬🇹🇭🇳🇳🇮** — perro enorme de ojos rojos que sigue a los que caminan de noche. Regla: si lo ves detrás, no corras.
-15. **La Santa Compaña 🇪🇸** — procesión de almas en Galicia. Regla: si se cruza contigo, no cojas la vela que te ofrecen.
-16. **El Pombero 🇵🇾🇦🇷** — dueño del monte que silba en la siesta y en la noche. Regla: si lo oyes, deja tabaco o miel; nunca lo nombres.
-17. **La Siguanaba 🇬🇹🇸🇻** — mujer hermosa de espaldas en el río; de frente, cara de caballo. Regla: no la sigas.
-18. **El Nahual 🇲🇽** — brujo que se convierte en animal. Regla: si un perro o un coyote te mira como persona, no le digas tu nombre.
-19. **La Tunda 🇨🇴🇪🇨** — se convierte en alguien que amas para llevarte a la selva. Regla: si tu madre te llama desde el monte, no vayas.
-20. **El Sombrerón 🇬🇹** — hombrecito de sombrero gigante que trenza el pelo de las mujeres dormidas. Regla: si amaneces con trenzas, no salgas de casa.
-21. **El Familiar 🇦🇷** — perro negro que cuida ingenios azucareros a cambio de un trabajador. Regla: no trabajes solo de noche en el cañaveral.
-22. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
+3. **El Hombre del Saco 🇪🇸🇨🇱** — hombre flaco con un saco que se lleva a quien anda solo de noche; dentro del saco se oyen voces que te llaman. Regla: si alguien te llama desde dentro de un saco, no te acerques a abrirlo.
+4. **La Lechuza 🇲🇽** — bruja que se convierte en lechuza enorme con cara de anciana y se posa en las casas. Regla: si una lechuza te mira desde tu ventana como una persona, no le devuelvas la mirada ni la insultes.
+5. **La Dama Tapada 🇪🇨** — mujer elegante con la cara cubierta por un velo que se aparece a los hombres que vuelven tarde por Guayaquil; los lleva lejos y se descubre. Regla: si una mujer con velo te pide que la sigas, no le levantes el velo.
+6. **La Planchada 🇲🇽** — enfermera de uniforme impecable que atiende de madrugada a los pacientes del Hospital Juárez. Regla: si una enfermera que nadie conoce te atiende a las 3, no le preguntes su nombre.
+7. **El Chupacabras 🇵🇷** — criatura de espinas en el lomo y ojos rojos que deja animales secos. Regla: si tus perros dejan de ladrar de golpe, no salgas al patio con linterna.
+8. **La Ciguapa 🇩🇴** — mujer del monte con los pies al revés; sus huellas engañan. Regla: si encuentras huellas descalzas en el monte, no las sigas: vas hacia ella.
+9. **El Tunche 🇵🇪** — espíritu de la selva amazónica que silba entre los árboles. Regla: si lo oyes silbar, no le contestes con otro silbido.
+10. **La Cegua 🇨🇷🇳🇮** — mujer hermosa que pide que la lleves en el caballo o el auto; al mirarla de cerca tiene cara de calavera de caballo. Regla: no subas a nadie en el camino de noche.
+11. **El Lobisón 🇦🇷🇺🇾🇵🇾** — el séptimo hijo varón se convierte en bestia los viernes de luna llena. Regla: un viernes de luna llena no le abras la puerta al séptimo hermano.
+12. **La Viuda 🇨🇴🇨🇱** — mujer de luto que aparece en la orilla de los caminos a los hombres que vuelven tarde. Regla: si te pide que la acompañes, no le preguntes por su marido.
+13. **El Cuero 🇨🇱🇦🇷** — un cuero de vaca extendido que flota en las lagunas del sur y envuelve a quien se baña. Regla: si ves un cuero flotando en la laguna, no te metas al agua a sacarlo.
+14. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
+15. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
+16. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
+17. **La Patasola 🇨🇴** — mujer de una sola pierna en el monte. Regla: si oyes a alguien saltar a tu alrededor, no grites nombres.
+18. **El Muqui 🇵🇪** — duende de las minas andinas. Regla: si te ofrece un trato bajo tierra, no le des la mano.
+19. **La Sayona 🇻🇪** — mujer de blanco que se aparece a los infieles. Regla: si una mujer te pide que la acompañes por el camino, no la mires a la cara.
+20. **El Cadejo 🇸🇻🇬🇹🇭🇳🇳🇮** — perro enorme de ojos rojos que sigue a los que caminan de noche. Regla: si lo ves detrás, no corras.
+21. **La Santa Compaña 🇪🇸** — procesión de almas en Galicia. Regla: si se cruza contigo, no cojas la vela que te ofrecen.
+22. **El Pombero 🇵🇾🇦🇷** — dueño del monte que silba en la siesta y en la noche. Regla: si lo oyes, deja tabaco o miel; nunca lo nombres.
+23. **La Siguanaba 🇬🇹🇸🇻** — mujer hermosa de espaldas en el río; de frente, cara de caballo. Regla: no la sigas.
+24. **El Nahual 🇲🇽** — brujo que se convierte en animal. Regla: si un perro o un coyote te mira como persona, no le digas tu nombre.
+25. **La Tunda 🇨🇴🇪🇨** — se convierte en alguien que amas para llevarte a la selva. Regla: si tu madre te llama desde el monte, no vayas.
+26. **El Sombrerón 🇬🇹** — hombrecito de sombrero gigante que trenza el pelo de las mujeres dormidas. Regla: si amaneces con trenzas, no salgas de casa.
+27. **El Familiar 🇦🇷** — perro negro que cuida ingenios azucareros a cambio de un trabajador. Regla: no trabajes solo de noche en el cañaveral.
+28. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
 
 ## Emitidas
 - Leyenda 1 (30/11/2026): **El Silbón** 🇻🇪🇨🇴 — Ramiro, arriero, oye el silbido cerca y se calma; luego lo oye lejos y se queda quieto. Al amanecer solo queda su sombrero. Música "tension". Piezas nuevas en escenarios3d.py: llano(), luna(), palma(), criatura_silbon(), llanero(), bandera()/banderas(), rotulo_leyenda(), tarjeta_leyenda(), notas().
