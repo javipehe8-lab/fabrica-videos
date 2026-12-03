@@ -732,6 +732,29 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am34":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            clac_ = lambda: np.concatenate([bp(rng.normal(0, 1, int(SR * 0.03)), 1500, 6000), np.zeros(int(SR * 0.04)), lp(rng.normal(0, 1, int(SR * 0.2)), 300) * np.linspace(1, 0, int(SR * 0.2))]) * 1.1   # cerrojo
+            chirrido_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 700, 1600) * (0.5 + 0.5 * np.sin(2 * np.pi * 3 * T(d))) * np.linspace(0.3, 1, int(SR * d)) * 0.5   # palanca/bisagra
+            if n == "alerta":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, vibra_(1.2), a + 0.05, 0.8)
+                for i in range(3): put(sfx, beep(0.07, 1300 + 200 * i), a + 0.1 + i * 0.12, 0.5)     # pitidos del teclado
+            if n == "escribes": put(sfx, whoosh(0.2) * 0.4, a + 0.25, 0.5); put(sfx, vibra_(0.3), a + D * 0.55, 0.8); put(sfx, beep(0.08, 900), a + D * 0.56, 0.5)
+            if n == "codigo": put(sfx, vibra_(0.3), a + 0.05, 0.8); put(sfx, riser(D) * 0.6, a, 0.5); put(sfx, heartbeat(D, 80) * 0.5, a + 0.4, 0.5)
+            if n == "dos":
+                put(sfx, clac_(), a + 0.55, 1.2); put(sfx, beep(0.12, 520), a + 0.62, 0.6); put(sfx, vibra_(0.4), a + 0.7, 0.8)
+                put(sfx, sting(1.0) * 0.6, a + 0.7, 0.7)
+                for i in range(5): put(sfx, step() * 0.4, a + 1.0 + i * 0.35, 0.5)                      # pisadas mojadas
+            if n == "cocina": put(sfx, riser(D * 0.55) * 0.5, a, 0.4); put(sfx, clac_() * 0.5, a + D * 0.42, 0.7); put(sfx, lp(rng.normal(0, 1, int(SR * D * 0.55)), 200) * 0.15, a + D * 0.42, 0.5)
+            if n == "voz": put(sfx, heartbeat(D, 90) * 0.5, a, 0.5); put(sfx, sting(1.2), a + D * 0.83, 0.9); put(sfx, susurro(0.8) * 0.5, a + D * 0.84, 0.5)
+            if n == "llegamos":
+                put(sfx, riser(D) * 0.5, a, 0.4)
+                for i in range(2): put(sfx, step() * 0.6, a + D * 0.7 + i * 0.3, 0.7)
+            if n == "pomo":
+                put(sfx, chirrido_(D * 0.37), a + D * 0.25, 0.7); put(sfx, susurro(1.0) * 0.5, a + 0.2, 0.5)
+                put(sfx, boom(1.8, 50), a + D * 0.87, 1.2); put(sfx, sting(1.4), a + D * 0.87, 1.0); put(sfx, scream(1.0) * 0.3, a + D * 0.88, 0.5)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am33":
             clac_ = lambda: np.concatenate([bp(rng.normal(0, 1, int(SR * 0.02)), 2000, 7000), np.zeros(int(SR * 0.03)), lp(rng.normal(0, 1, int(SR * 0.25)), 150) * np.linspace(1, 0, int(SR * 0.25))]) * 1.0   # interruptor + zumbido que muere
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
