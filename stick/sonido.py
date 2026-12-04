@@ -755,6 +755,30 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am35":
+            cruje_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 1800, 6000) * (0.4 + 0.6 * (rng.random(int(SR * d)) > 0.7)) * 0.45   # chasquido de walkie
+            pip_ = lambda: np.concatenate([beep(0.06, 1400), beep(0.06, 1000)])                                                     # pitido de fin de transmisión
+            tela_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 500, 2500) * np.linspace(0.2, 1, int(SR * d)) * np.exp(-T(d) * 0.5) * 0.35   # sábana que roza
+            if n == "colchones":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, lp(rng.normal(0, 1, int(SR * 2.0)), 150) * 0.15, a, 0.5)
+                put(sfx, cruje_(0.35), a + D * 0.72, 0.9)
+            if n == "walkie": put(sfx, cruje_(0.3), a, 0.9); put(sfx, cruje_(0.2), a + 2.45, 0.8); put(sfx, pip_(), a + 2.55, 0.7); put(sfx, riser(D) * 0.5, a, 0.4)
+            if n == "mesa":
+                for i in range(5): put(sfx, beep(0.05, 1200 + 90 * i) * 0.6, a + 0.3 + i * 0.12, 0.5)
+                put(sfx, heartbeat(D, 80) * 0.5, a + 0.6, 0.5)
+            if n == "bultos":
+                for i in range(5): put(sfx, beep(0.05, 700) * 0.5, a + 0.45 + i * 0.42, 0.5)
+                put(sfx, sting(1.2) * 0.8, a + 3.15, 0.9); put(sfx, susurro(0.8) * 0.4, a + 3.3, 0.5)
+            if n == "nombres":
+                put(sfx, cruje_(0.3), a + 0.15, 0.8)
+                for i in range(4): put(sfx, susurro(0.45) * 0.35, a + 2.0 + i * 0.8, 0.5)
+            if n == "tunombre": put(sfx, riser(D) * 0.5, a, 0.4); put(sfx, susurro(0.6) * 0.4, a + 1.3, 0.4)
+            if n == "sexto":
+                put(sfx, tela_(1.9), a + 0.1, 0.8); put(sfx, susurro(1.2) * 0.5, a + 2.0, 0.6); put(sfx, heartbeat(D, 120) * 0.5, a + 0.5, 0.5)
+                put(sfx, boom(1.8, 50), a + 4.4, 1.2); put(sfx, sting(1.4), a + 4.4, 1.0); put(sfx, scream(1.0) * 0.3, a + 4.42, 0.5)
+            if n == "cinco": put(sfx, cruje_(0.3), a + 0.05, 0.9); put(sfx, pip_(), a + 2.05, 0.7); put(sfx, riser(D * 0.5) * 0.5, a + D * 0.5, 0.4)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am34":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             clac_ = lambda: np.concatenate([bp(rng.normal(0, 1, int(SR * 0.03)), 1500, 6000), np.zeros(int(SR * 0.04)), lp(rng.normal(0, 1, int(SR * 0.2)), 300) * np.linspace(1, 0, int(SR * 0.2))]) * 1.1   # cerrojo
