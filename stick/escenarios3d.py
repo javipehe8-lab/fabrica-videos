@@ -1088,3 +1088,201 @@ def velador(esc, p, x, z, yaw=0.0, cara="neutral", linterna=1.0, y=0.15, apunta=
     esc.add(caja(0.06, 0.06, 0.2, (40, 40, 44)), mover(*pos))
     esc.add(caja(0.065, 0.065, 0.02, tuple(int(v * linterna) for v in (255, 246, 210))), mover(*(pos + fw * 0.1)), emite=True, sesgo=0.1)
     return cab, Luz(tuple(pos + dvec * 0.2), (255, 240, 200), 9.0, dir=tuple(dvec), cono=24, fuerza=1.1 * linterna)
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 3 (El Hombre del Saco): escalera de un cerro de Valparaíso de noche, el saco que llama, el hombre ----------
+# Coordenadas: la escalera sube hacia -z desde z=ESC_Z0 (y=0); alt_escalera(z) da la altura del suelo en cada z.
+# Ancho del pasaje x=-1.5..1.5; casas a los lados; faroles de pared en ESC_FAROLES.
+#     esc = escena(niebla=((24, 28, 48), 7, 40), amb=0.13); L = escalera_cerro(esc)
+#     criatura_hombre_saco(esc, x, z, y=alt_escalera(z)); saco_vivo(esc, x, alt_escalera(z), z, t=t); caminante(esc, pose, x, z, y=...)
+# =====================================================================================================
+ESC_Z0, ESC_PASO, ESC_ALTO = 3.0, 0.4, 0.18
+ESC_FAROLES = ((1.5, 0.6), (-1.5, -5.4), (1.5, -11.4))         # (x de la pared, z)
+BURLAP = (128, 102, 66)
+
+def alt_escalera(z):
+    """altura del escalón en la posición z (0 abajo, sube hacia -z)"""
+    if z >= ESC_Z0: return 0.0
+    return (int((ESC_Z0 - z) / ESC_PASO) + 1) * ESC_ALTO
+
+def escalera_cerro(esc, faroles=(1.0, 1.0, 1.0), dia=0.0, semilla=3, n=58):
+    """pasaje de escaleras entre casas de colores de un cerro (Valparaíso) de noche, con cables, baranda y faroles.
+    Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(20, 10, (70, 66, 62)), 4), mover(0, 0, ESC_Z0 + 5), fondo=True)        # calle de abajo
+    for i in range(n):                                                                               # escalones
+        zf = ESC_Z0 - i * ESC_PASO; top = (i + 1) * ESC_ALTO
+        c = (104, 100, 96) if i % 2 else (96, 92, 90)
+        _caja_en(esc, -1.5, top - 0.5, zf - ESC_PASO, 1.5, top, zf, c)
+        _caja_en(esc, -1.5, top - 0.02, zf - 0.05, 1.5, top + 0.005, zf + 0.01, (132, 128, 120), sesgo=0.05)   # canto gastado
+    zfin = ESC_Z0 - n * ESC_PASO
+    pal = [(150, 66, 58), (58, 88, 132), (176, 142, 58), (66, 120, 98), (150, 98, 128), (190, 170, 150), (90, 140, 160)]
+    for lado in (-1, 1):                                                                             # casas a los dos lados
+        z1 = ESC_Z0 + 4.0; k = 0
+        while z1 > zfin - 3:
+            larg = rr.uniform(2.6, 4.0); z0 = z1 - larg
+            base = alt_escalera(z1) - 1.0; h = alt_escalera(z0) + rr.uniform(4.5, 7.5)
+            col = pal[(k * 3 + (lado > 0) * 2 + semilla) % len(pal)]
+            col = tuple(int(v * 0.82) for v in col)
+            x0, x1 = (lado * 1.5, lado * 6.0) if lado > 0 else (lado * 6.0, lado * 1.5)
+            _caja_en(esc, x0, base, z0, x1, h, z1, col)
+            fx = lado * 1.5 - lado * 0.03                                                            # fachada que da al pasaje
+            for j in range(int(larg / 0.5)):                                                         # calamina: estrías verticales
+                zz = z0 + 0.25 + j * 0.5
+                _caja_en(esc, fx - 0.02, base + 0.5, zz - 0.03, fx + 0.02, h - 0.2, zz + 0.03, tuple(int(v * 0.78) for v in col), sesgo=0.02)
+            g0 = alt_escalera(z1 - 0.2)
+            for piso in range(2):                                                                    # ventanas (algunas encendidas)
+                wy = g0 + 1.4 + piso * 2.2
+                if wy + 1.1 > h - 0.2: continue
+                wz = z0 + larg * rr.uniform(0.3, 0.7)
+                on = rr.random() < 0.3 and dia < 0.5
+                wc = (236, 186, 110) if on else (22, 22, 30)
+                _caja_en(esc, fx - 0.06, wy, wz - 0.45, fx + 0.06, wy + 1.0, wz + 0.45, (40, 34, 30), sesgo=0.05)
+                _caja_en(esc, fx - 0.08, wy + 0.08, wz - 0.37, fx + 0.08, wy + 0.92, wz + 0.37, wc, emite=on, sesgo=0.1)
+            if rr.random() < 0.5:                                                                    # puerta
+                dz = z0 + 0.6; gy = alt_escalera(dz + 0.4)
+                _caja_en(esc, fx - 0.05, gy, dz, fx + 0.05, gy + 2.0, dz + 0.9, (52, 36, 28), sesgo=0.06)
+            _caja_en(esc, x0 - 0.1 * (lado < 0), h, z0, x1 + 0.1 * (lado > 0), h + 0.12, z1, (56, 54, 54))   # alero
+            z1 = z0; k += 1
+    for zz in np.arange(ESC_Z0 - 0.2, zfin, -2.4):                                                  # baranda de hierro en el centro-izquierda
+        gy = alt_escalera(zz)
+        _caja_en(esc, -0.95, gy, zz - 0.03, -0.89, gy + 0.95, zz + 0.03, (36, 40, 40), sesgo=0.1)
+    for zz in np.arange(ESC_Z0 - 0.2, zfin + 2.4, -2.4):
+        segmento(esc, (-0.92, alt_escalera(zz) + 0.95, zz), (-0.92, alt_escalera(zz - 2.4) + 0.95, zz - 2.4), 0.025, 0.025, (44, 48, 48), n=4, sesgo=0.1)
+    for k, zz in enumerate((-2.0, -8.5, -15.0)):                                                     # cables de luz cruzando, combados
+        gy = alt_escalera(zz) + 6.2 + 0.4 * k
+        for i in range(4):
+            xa, xb = -1.5 + i * 0.75, -1.5 + (i + 1) * 0.75
+            ya = gy - 0.35 * (1 - ((xa / 1.5) ** 2)); yb = gy - 0.35 * (1 - ((xb / 1.5) ** 2))
+            segmento(esc, (xa, ya, zz), (xb, yb, zz + 0.3), 0.012, 0.012, (14, 14, 16), n=3, sesgo=0.2)
+    import random as _r2
+    r2 = _r2.Random(7)
+    for _ in range(70):                                                                              # luces del cerro de enfrente, a lo lejos
+        x = r2.uniform(-40, 40); z = r2.uniform(-90, -70); y = 10 + r2.uniform(0, 26) * (1 - abs(x) / 50)
+        esc.add(caja(0.35, 0.35, 0.35, (255, 206, 130) if r2.random() < 0.8 else (220, 230, 255)), mover(x, y, z), emite="cielo")
+    L_ = []
+    for (fx, fz), f in zip(ESC_FAROLES, faroles):                                                    # faroles de pared (sodio)
+        gy = alt_escalera(fz) + 2.9; sx = fx - math.copysign(0.25, fx)
+        _caja_en(esc, sx - 0.25 if fx > 0 else sx, gy + 0.2, fz - 0.04, sx if fx > 0 else sx + 0.25, gy + 0.26, fz + 0.04, (30, 30, 30), sesgo=0.2)
+        _caja_en(esc, sx - 0.12, gy - 0.1, fz - 0.12, sx + 0.12, gy + 0.2, fz + 0.12, tuple(int(v * (0.25 + 0.75 * f)) for v in (255, 184, 96)), emite="cielo", sesgo=0.25)
+        if f > 0.03: L_.append(Luz((sx, gy - 0.2, fz), (255, 170, 90), 7.5, fuerza=0.9 * f))
+    L_.append(Luz((0, 30, 10), (130, 150, 220), 60.0, fuerza=0.35 + 0.4 * dia))                   # cielo
+    return L_
+
+def criatura_hombre_saco(esc, x, z, y=0.0, yaw=0.0, alto=2.2, t=0.0, ojos=1.0, sonrisa=1.0, saco=True, brazo=0.0,
+                         inclina=0.0, gira=0.0, saco_mueve=1.0):
+    """El Hombre del Saco: viejo altísimo y flaco, gabardina larga, sombrero gastado, cara chupada con ojos que brillan
+    y una sonrisa de dientes; el saco al hombro (se mueve: algo hay dentro).
+    brazo: 0 colgando, 1 la mano derecha se alarga hacia delante (al hombro de alguien). gira: giro de la cabeza (rad).
+    Devuelve (matriz de la cabeza, posición de la mano derecha)."""
+    u = alto / 2.2
+    PIEL, ROPA, SOMB, PELO = (138, 128, 112), (32, 29, 30), (30, 26, 24), (118, 114, 108)
+    base = cadena(mover(x, y, z), rot_y(yaw))
+    def P(px, py, pz): return tuple((base @ np.array([px * u, py * u, pz * u, 1.0]))[:3])
+    hip, cue = P(0, 1.02, 0), P(0, 1.72, 0.1 + 0.2 * inclina)
+    for lado in (-1, 1):                                                                          # piernas flacas y zapatos
+        segmento(esc, P(lado * 0.1, 1.0, 0), P(lado * 0.11, 0.08, 0.02), 0.055 * u, 0.045 * u, (26, 24, 26))
+        esc.add(caja(0.12 * u, 0.08 * u, 0.3 * u, (16, 14, 14)), cadena(base, mover(lado * 0.11 * u, 0.04 * u, 0.08 * u)))
+    segmento(esc, cue, hip, 0.17 * u, 0.2 * u, ROPA, n=6)                                         # gabardina
+    segmento(esc, hip, P(0, 0.38, 0.02), 0.2 * u, 0.3 * u, ROPA, n=7)
+    segmento(esc, P(-0.05, 1.7, 0.2 + 0.2 * inclina), P(-0.02, 0.45, 0.27), 0.012 * u, 0.012 * u, (18, 16, 16), n=3, sesgo=0.05)   # solapa
+    segmento(esc, P(0, 1.74, 0.1 + 0.2 * inclina), P(0, 1.88, 0.2 + 0.3 * inclina), 0.05 * u, 0.045 * u, PIEL, n=5)               # cuello
+    hp_ = P(0, 1.98, 0.24 + 0.35 * inclina)
+    H_ = cadena(mover(*hp_), rot_y(yaw + gira), rot_x(0.12 * inclina), escala(u))
+    def S(xl, yl, rx=0.112, ry=0.17, rz=0.13):                                                     # z de la superficie de la cara
+        k = 1 - (xl / rx) ** 2 - (yl / ry) ** 2
+        return rz * math.sqrt(max(0.0, k))
+    esc.add(esfera(0.14, PIEL, 1), cadena(H_, escala(0.8, 1.22, 0.93)))                           # cabeza alargada
+    for dx in (-1, 1):
+        esc.add(caja(0.03, 0.06, 0.03, PIEL), cadena(H_, mover(dx * 0.11, 0.0, -0.01)))           # orejas
+        esc.add(caja(0.028, 0.07, 0.01, (118, 106, 94)), cadena(H_, mover(dx * 0.07, -0.05, S(0.07, -0.05) - 0.004), rot_y(dx * 0.6)), sesgo=0.02)   # mejillas hundidas
+        ox, oy = dx * 0.043, 0.025
+        oz = S(ox, oy)
+        esc.add(caja(0.064, 0.046, 0.01, (14, 8, 10)), cadena(H_, mover(ox, oy, oz - 0.002), rot_z(dx * 0.12)), emite=True, sesgo=0.04)   # cuencas
+        esc.add(caja(0.05, 0.03, 0.01, (40, 26, 26)), cadena(H_, mover(ox, oy - 0.022, oz - 0.004)), sesgo=0.035)                          # ojeras
+        esc.add(caja(0.018, 0.012, 0.01, tuple(int(v * ojos) for v in (255, 196, 90))), cadena(H_, mover(ox, oy, oz + 0.004)), emite=True, sesgo=0.07)
+        esc.add(caja(0.006, 0.01, 0.01, (30, 6, 4)), cadena(H_, mover(ox, oy, oz + 0.008)), emite=True, sesgo=0.09)          # pupila: te mira
+        esc.add(caja(0.06, 0.012, 0.02, (60, 54, 50)), cadena(H_, mover(ox, oy + 0.035, oz + 0.004), rot_z(dx * 0.35)), sesgo=0.1)   # ceja fruncida
+    segmento(esc, (0, 0.02, S(0, 0.02)), (0, -0.04, S(0, -0.04) + 0.05), 0.016, 0.01, (150, 136, 118), n=4)   # nariz ganchuda (local)
+    # (la nariz se coloca en coordenadas locales: se recoloca con la matriz de la cabeza)
+    esc.objs[-1] = (esc.objs[-1][0], H_ @ esc.objs[-1][1], False, False, 0.08)
+    ancho = 0.05 + 0.05 * sonrisa
+    my = -0.075
+    esc.add(caja(ancho * 2, 0.03 + 0.012 * sonrisa, 0.01, (22, 8, 8)), cadena(H_, mover(0, my, S(0, my) - 0.002)), sesgo=0.05)   # boca
+    nd = int(5 + 4 * sonrisa)
+    for i in range(nd):                                                                            # dientes arriba y abajo, siguiendo la curva
+        xl = -ancho + (i + 0.5) * 2 * ancho / nd
+        curva = 0.012 * (xl / max(ancho, 1e-3)) ** 2 * sonrisa
+        for dy, hgt in ((0.008, 0.013), (-0.01, 0.011)):
+            hgt *= 0.75 + 0.5 * ((i * 7 + int(dy * 1000)) % 3) / 2
+            esc.add(caja(2 * ancho / nd * 0.7, hgt, 0.008, (196, 182, 132)), cadena(H_, mover(xl, my + dy + curva, S(xl, my) + 0.003)), sesgo=0.08)
+    for i in range(9):                                                                             # barba gris rala
+        a = -1.0 + i * 0.25
+        bx, by = 0.085 * math.sin(a), -0.13 + 0.03 * abs(math.sin(a))
+        esc.add(caja(0.022, 0.05, 0.02, PELO), cadena(H_, mover(bx, by - 0.02, S(bx, by, ry=0.2) - 0.01), rot_z(0.2 * math.sin(i * 2.1))), sesgo=0.03)
+    for i in range(7):                                                                             # pelo largo y lacio bajo el sombrero
+        a = math.pi * (0.25 + 0.5 * i / 6) + math.pi / 2
+        esc.add(caja(0.025, 0.2, 0.025, PELO), cadena(H_, mover(0.12 * math.cos(a) * 1.05, 0.0, -0.1 * abs(math.sin(a)) - 0.02 + 0.0 * i)), sesgo=0.01)
+    esc.add(prisma(0.25, 0.25, 0.025, SOMB, n=12), cadena(H_, mover(0, 0.135, -0.01), rot_x(-0.08)), sesgo=0.12)      # ala del sombrero
+    esc.add(prisma(0.115, 0.13, 0.15, SOMB, n=8), cadena(H_, mover(0, 0.28, -0.015)), sesgo=0.13)                        # copa
+    esc.add(prisma(0.132, 0.132, 0.03, (52, 30, 26), n=8), cadena(H_, mover(0, 0.165, -0.015)), sesgo=0.14)              # cinta
+    mano_d = None
+    for lado in (-1, 1):                                                                           # brazos larguísimos y manos huesudas
+        hom = P(lado * 0.22, 1.68, 0.1 + 0.2 * inclina)
+        if lado == -1 and saco:
+            codo, mano = P(-0.3, 1.95, 0.0), P(-0.22, 2.0, -0.1)                                  # sujeta el saco por encima del hombro
+        else:
+            codo = P(lado * 0.26, lerp(1.2, 1.55, brazo), lerp(0.12, 0.5, brazo))
+            mano = P(lado * lerp(0.27, 0.12, brazo), lerp(0.78, 1.62, brazo) + 0.03 * math.sin(t * 2 + lado), lerp(0.14, 0.95, brazo))
+        segmento(esc, hom, codo, 0.05 * u, 0.045 * u, ROPA); segmento(esc, codo, mano, 0.04 * u, 0.03 * u, ROPA)
+        esc.add(caja(0.07 * u, 0.09 * u, 0.04 * u, PIEL), mover(*mano), sesgo=0.05)
+        dir_ = np.array(mano) - np.array(codo); dir_ /= max(1e-6, np.linalg.norm(dir_))
+        for f in range(4):                                                                         # dedos largos
+            off = np.array(P(lado * 0.0 + (f - 1.5) * 0.025, 0, 0)) - np.array(P(0, 0, 0))
+            segmento(esc, tuple(np.array(mano) + off), tuple(np.array(mano) + off + dir_ * 0.16 * u), 0.009 * u, 0.006 * u, PIEL, n=3, sesgo=0.06)
+        if lado == 1: mano_d = mano
+    if saco:                                                                                       # el saco a la espalda: se mueve
+        m = saco_mueve
+        sp = P(-0.32, 1.55, -0.38)
+        esc.add(esfera(0.42 * u, BURLAP, 1), cadena(mover(*sp), rot_y(yaw), rot_z(0.35 + 0.05 * m * math.sin(t * 4)), escala(0.85, 1.35, 0.8)), sesgo=-0.1)
+        bq = P(-0.32 + 0.12 * m * math.sin(t * 3.1), 1.35 + 0.1 * m * abs(math.sin(t * 2.3)), -0.2 + 0.05 * m * math.cos(t * 2.7))
+        esc.add(esfera(0.2 * u, (118, 94, 60), 1), mover(*bq), sesgo=-0.05)                     # bulto que empuja desde dentro
+        segmento(esc, P(-0.26, 2.0, -0.12), P(-0.3, 1.95, -0.3), 0.05 * u, 0.09 * u, (112, 90, 58), n=5)   # cuello atado
+    return H_, mano_d
+
+def saco_vivo(esc, x, y, z, t=0.0, mueve=1.0, abierto=0.0, lleno=0.0, yaw=0.0):
+    """saco de arpillera en el suelo, atado: mueve = algo se revuelve dentro; abierto: la boca abierta, negra por dentro;
+    lleno: hinchado con algo grande (una persona) dentro. Devuelve la posición de la boca del saco."""
+    s = 1.0 + 0.45 * lleno
+    B = cadena(mover(x, y, z), rot_y(yaw))
+    def P(px, py, pz): return tuple((B @ np.array([px, py, pz, 1.0]))[:3])
+    esc.add(esfera(0.34 * s, BURLAP, 1), cadena(B, mover(0, 0.25 * s, 0), escala(1.0, 0.72, 1.35)))
+    for k in range(3):                                                                             # remiendos y costuras
+        esc.add(caja(0.12, 0.1, 0.012, (100, 78, 50)), cadena(B, mover(-0.14 + 0.14 * k, 0.28 * s + 0.04 * (k % 2), 0.3 * s * (1 - 0.3 * abs(k - 1)))), sesgo=0.03)
+    if mueve > 0:
+        b = (0.14 * math.sin(t * 3.3) * mueve, 0.28 * s + 0.07 * abs(math.sin(t * 4.6)) * mueve, 0.12 * math.cos(t * 2.1) * mueve)
+        esc.add(esfera(0.2 * s, (120, 96, 62), 1), cadena(B, mover(*b)), sesgo=-0.05)
+    boca = P(0, 0.3 * s, -0.52 * s)                                                                # el cuello mira hacia -z local
+    if abierto <= 0.02:
+        segmento(esc, P(0, 0.28 * s, -0.4 * s), P(0, 0.34 * s, -0.62 * s), 0.11, 0.06, (116, 92, 60), n=6)
+        esc.add(caja(0.15, 0.04, 0.04, (190, 176, 130)), cadena(B, mover(0, 0.3 * s, -0.5 * s)), sesgo=0.05)        # cuerda
+    else:
+        r = 0.08 + 0.16 * abierto
+        segmento(esc, P(0, 0.28 * s, -0.4 * s), P(0, 0.33 * s, -0.56 * s), 0.13, r, (116, 92, 60), n=8)
+        esc.add(esfera(r * 0.95, (4, 2, 4), 1), cadena(mover(*P(0, 0.33 * s, -0.56 * s)), rot_y(yaw), escala(1, 0.6, 0.25)), emite=True, sesgo=0.06)
+        esc.add(caja(0.15, 0.03, 0.03, (190, 176, 130)), cadena(B, mover(0.22, 0.03, -0.55 * s), rot_y(0.7)), sesgo=0.05)  # cuerda suelta
+    return boca
+
+def gorro_lana(col=(132, 40, 36)):
+    """extra_cabeza para humano(): gorro de lana"""
+    def f(e, cab, u):
+        e.add(esfera(u(24), col, 1), cadena(cab, mover(0, u(16), -u(3)), escala(1.0, 0.75, 1.0)), sesgo=0.1)
+        e.add(prisma(u(24), u(24), u(6), tuple(int(v * 0.8) for v in col), n=10), cadena(cab, mover(0, u(17), -u(3))), sesgo=0.12)
+    return f
+
+def caminante(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, gorro=True, chaqueta=(62, 76, 66)):
+    """hombre de barrio con chaqueta y gorro de lana (Tomás, Leyenda 3). Devuelve la cabeza."""
+    return humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=chaqueta, piel=(186, 140, 104), pantalon=(40, 44, 60), cara=cara,
+                  pelo=(30, 24, 20), extra_cabeza=gorro_lana() if gorro else None)

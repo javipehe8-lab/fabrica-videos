@@ -242,6 +242,29 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 3 (El Hombre del Saco) ----
+        if os.environ.get("EP") == "leyenda3":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.22 * T(d))) * 0.13
+            mar_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 400) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.12 * T(d)) ** 2) * 0.2        # el puerto, abajo
+            arpillera_ = lambda d=0.5: bp(rng.normal(0, 1, int(SR * d)), 700, 3500) * np.abs(np.sin(2 * np.pi * 5.5 * T(d))) * np.exp(-T(d) * 2) * 0.35
+            sirena_ = lambda d=2.5: lp(np.sin(2 * np.pi * 98 * T(d)) + 0.5 * np.sin(2 * np.pi * 147 * T(d)), 600) * env(int(SR * d), 0.4) * np.minimum(1, (d - T(d)) * 2) * 0.05
+            if n not in ("final",): put(sfx, viento_(D), a, 0.8); put(sfx, mar_(D), a, 0.7)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, arpillera_(0.8), a + D * 0.4, 0.8)
+            if n == "origen": put(sfx, sirena_(), a + 0.2, 1.0); put(sfx, arpillera_(), a + D * 0.6, 0.5)
+            if n == "tomas":
+                for i in range(int(D / 0.6)): put(sfx, step() * 0.6, a + 0.1 + i * 0.6, 0.6)
+            if n == "saco":
+                for i in range(3): put(sfx, step() * 0.6, a + 0.1 + i * 0.6, 0.6)
+                put(sfx, arpillera_(0.9), a + D * 0.45, 1.0); put(sfx, arpillera_(0.6), a + D * 0.75, 0.8)
+            if n == "voz":
+                put(sfx, arpillera_(0.7), a + 0.2, 0.8); put(sfx, susurro(1.6), a + D * 0.35, 0.5)
+                put(sfx, heartbeat(5, 90), a + D * 0.5, 0.6); put(sfx, riser(D * 0.5), a + D * 0.5, 0.3)
+            if n == "abre":
+                put(sfx, arpillera_(1.0), a + 0.1, 1.0); put(sfx, inverso(1.0) * 0.5, a + D * 0.3, 0.6)
+                put(sfx, impact(), a + D * 0.48, 1.3); put(sfx, violines(1.4), a + D * 0.48, 0.8); put(sfx, susurro(1.4), a + D * 0.6, 0.5)
+            if n == "amanecer": put(sfx, arpillera_(0.8), a + D * 0.3, 0.7); put(sfx, caida(1.8), a + D * 0.55, 0.5); put(sfx, sting(1.2) * 0.6, a + D * 0.7, 0.7)
+            if n == "final": put(sfx, boom(2.0, 45), a + 0.2, 1.0); put(sfx, arpillera_(), a + 0.6, 0.5)
+            continue
         # ---- Leyendas · 2 (La Pascualita) ----
         if os.environ.get("EP") == "leyenda2":
             viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * T(d))) * 0.12
