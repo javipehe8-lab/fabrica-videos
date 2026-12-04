@@ -755,6 +755,29 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am36":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            chime_ = lambda: np.concatenate([beep(0.08, 880), beep(0.08, 1320), beep(0.12, 1760)]) * 0.6           # el asistente se activa
+            cruje_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 300, 1200) * np.linspace(0.3, 1, int(SR * d)) * 0.4   # bisagra / madera
+            if n == "puerta":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, lp(rng.normal(0, 1, int(SR * D)), 200) * 0.12, a, 0.5)   # viento de la calle
+                put(sfx, cruje_(0.8), a + 0.1, 0.6)
+            if n == "asistente": put(sfx, vibra_(0.4), a, 0.8); put(sfx, chime_(), a + 0.2, 0.6)
+            if n == "historial":
+                for i in range(3): put(sfx, beep(0.05, 900), a + 0.2 + 0.35 * i, 0.4)
+                put(sfx, sting(1.0) * 0.7, a + D * 0.56, 0.8); put(sfx, riser(D * 0.5) * 0.5, a + D * 0.5, 0.4)
+            if n == "mensaje": put(sfx, vibra_(0.3), a + 0.05, 0.8); put(sfx, vibra_(0.3), a + D * 0.55, 0.8); put(sfx, heartbeat(D, 80) * 0.5, a + D * 0.5, 0.5)
+            if n == "escalera":
+                for i in range(5): put(sfx, step() * 0.45, a + 0.4 + i * 0.7, 0.5); put(sfx, cruje_(0.3) * 0.6, a + 0.45 + i * 0.7, 0.4)
+            if n == "pregunta": put(sfx, chime_(), a + 0.1, 0.6); put(sfx, riser(D) * 0.5, a, 0.4)
+            if n == "gritas":
+                put(sfx, whoosh(0.3) * 0.5, a + 0.15, 0.5); put(sfx, susurro(1.0) * 0.5, a + D * 0.62, 0.6)
+                put(sfx, sting(1.2) * 0.8, a + D * 0.8, 0.9)
+            if n == "abraza":
+                put(sfx, cruje_(0.9), a + 0.05, 0.6); put(sfx, heartbeat(D, 100) * 0.5, a + 0.3, 0.5)
+                put(sfx, boom(1.8, 50), a + D * 0.65, 1.2); put(sfx, sting(1.4), a + D * 0.65, 1.0); put(sfx, scream(1.0) * 0.3, a + D * 0.66, 0.5)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am35":
             cruje_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 1800, 6000) * (0.4 + 0.6 * (rng.random(int(SR * d)) > 0.7)) * 0.45   # chasquido de walkie
             pip_ = lambda: np.concatenate([beep(0.06, 1400), beep(0.06, 1000)])                                                     # pitido de fin de transmisión
