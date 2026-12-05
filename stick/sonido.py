@@ -200,6 +200,38 @@ def musica_estilo(total, cuts, estilo, seed=0):
             if i % 2: put_(hp(r.normal(0, 1, int(SR * 0.08)), 2000) * np.exp(-T(0.08) * 40) * 0.25, i * beat, 1.0)
         out += lp(np.sin(2 * np.pi * root / 2 * t), 200) * 0.04
         return out
+    if estilo == "phonk":          # juego de bloques: cencerro en menor con reverb, bajo 808 con glide y charles rápidos. SIN bombo
+        beat = 60 / 130; st = beat / 4                                   # semicorcheas a 130 bpm
+        def cencerro(f, d=0.22):
+            tt = T(d); x = np.sign(np.sin(2 * np.pi * f * tt)) + np.sign(np.sin(2 * np.pi * f * 1.48 * tt))
+            return bp(x, f * 0.8, f * 4) * np.exp(-tt * 18) * np.minimum(1, tt * 800)
+        mel = [0, None, 0, 3, None, 0, 7, None, 5, None, 3, None, 0, None, -2, None,
+               0, None, 0, 3, None, 0, 10, None, 8, None, 7, None, 3, None, 5, None]
+        cb = np.zeros_like(out); fb = root * 4
+        i = 0; tt = 0.0
+        while tt < total - 0.2:
+            n_ = mel[i % len(mel)]
+            if n_ is not None:
+                x = cencerro(fb * 2 ** (n_ / 12)); j = int(tt * SR); x = x[: len(cb) - j]; cb[j:j + len(x)] += x
+            i += 1; tt += st
+        out += _reverb(cb, 0.7) * 0.05
+        bajo = [0, 0, -4, -2]                                             # 808: notas largas que se deslizan a la siguiente
+        f_ = np.zeros_like(t); compas = beat * 4
+        for k_ in range(int(total / compas) + 1):
+            a_, b_ = int(k_ * compas * SR), int((k_ + 1) * compas * SR)
+            f0_ = root / 2 * 2 ** (bajo[k_ % 4] / 12); f1_ = root / 2 * 2 ** (bajo[(k_ + 1) % 4] / 12)
+            seg_ = np.arange(max(0, min(b_, len(t)) - a_)) / SR
+            glide = np.clip((seg_ - compas * 0.85) / (compas * 0.15), 0, 1)
+            f_[a_:a_ + len(seg_)] = f0_ * (f1_ / f0_) ** glide
+        b808 = np.tanh(np.sin(2 * np.pi * np.cumsum(f_) / SR) * 1.8) * 0.06
+        b808 *= np.minimum(1, ((t % compas) / 0.03))                     # ataque suave: no suena a golpe
+        out += lp(b808, 400)
+        for k_ in range(int(min(total, fin) / st)):                       # charles: semicorcheas con algún redoble
+            g_ = 0.16 if k_ % 2 == 0 else 0.09
+            put_(hp(r.normal(0, 1, int(SR * 0.03)), 7000) * np.exp(-T(0.03) * 120) * g_, k_ * st)
+            if k_ % 32 == 28:
+                for q_ in range(3): put_(hp(r.normal(0, 1, int(SR * 0.02)), 7000) * np.exp(-T(0.02) * 150) * 0.08, k_ * st + q_ * st / 3)
+        return out
     if estilo == "curioso":        # ligero: pizzicato en mayor + golpes suaves (para curiosidades)
         beat = 60 / 112; prog = [0, 5, 9, 7]
         for i in range(int(total / (beat / 2))):
@@ -242,6 +274,35 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Servidor vacío (juego de bloques) · 1 ----  sonidos de juego inventados (BLOKITOS), sin golpes repetidos
+        if os.environ.get("EP") == "bloque1":
+            def pop_(sube=True):                          # unirse / entrar al servidor: dos notas brillantes
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            notif_ = lambda: sum(np.pad(np.sin(2 * np.pi * f * T(0.35)) * np.exp(-T(0.35) * 12) * 0.35, (int(SR * k_ * 0.07), int(SR * 0.5)))[:int(SR * 0.5)] for k_, f in enumerate((1567.98, 2093.0)))
+            tecla_ = lambda: bp(rng.normal(0, 1, int(SR * 0.03)), 2000, 6000) * np.exp(-T(0.03) * 160) * 0.5
+            def tecleo_(d, a0):
+                tt = 0.0
+                while tt < d: put(sfx, tecla_(), a0 + tt, 0.8); tt += rng.uniform(0.07, 0.15)
+            zumbido_ = lambda d: (np.sin(2 * np.pi * 60 * T(d)) * 0.02 + hp(rng.normal(0, 1, int(SR * d)), 6000) * 0.006)
+            if n == "servidor": put(sfx, notif_(), a + 0.15, 0.8); put(sfx, sting(1.4) * 0.5, a + 0.05, 0.6)
+            if n == "entra":
+                put(sfx, pop_(), a + 0.85, 0.9); put(sfx, pop_(), a + D * 0.45, 1.1); put(sfx, notif_(), a + D * 0.52, 0.7)
+            if n == "sincara": put(sfx, susurro(1.4), a + D * 0.55, 0.35)
+            if n == "escribes":
+                tecleo_(D * 0.22, a + 0.1); put(sfx, notif_(), a + D * 0.32, 0.6)
+                put(sfx, notif_(), a + D * 0.55, 0.9); put(sfx, glitch(0.6) * 0.5, a + D * 0.56, 0.5)
+            if n == "cerca":
+                put(sfx, pop_(False), a + D * 0.38, 0.9); put(sfx, pop_(), a + D * 0.6, 0.9)
+                put(sfx, impact(), a + D * 0.6, 1.1); put(sfx, glitch(0.8), a + D * 0.6, 0.6)
+            if n == "camara":
+                put(sfx, zumbido_(D), a, 0.9); put(sfx, notif_(), a + 0.1, 0.5)
+                put(sfx, beep(0.08, 1800), a + D * 0.5, 1.0); put(sfx, sting(1.4) * 0.6, a + D * 0.52, 0.7)
+            if n == "cara": put(sfx, glitch(0.9) * 0.6, a + D * 0.12, 0.6); put(sfx, violines(1.4), a + D * 0.3, 0.7); put(sfx, notif_(), a + D * 0.55, 0.6)
+            if n == "final": put(sfx, pop_(False), a + 0.1, 0.7); put(sfx, caida(1.8), a + 0.2, 0.6)
+            continue
         # ---- Leyendas · 3 (El Hombre del Saco) ----
         if os.environ.get("EP") == "leyenda3":
             viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.22 * T(d))) * 0.13

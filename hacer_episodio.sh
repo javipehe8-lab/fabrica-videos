@@ -2,6 +2,7 @@
 # Genera un episodio completo. Uso: bash hacer_episodio.sh N [en]
 # Español: stick/guionN.py -> videos/El_Sonriente_ParteN.mp4
 # 3AM:     bash hacer_episodio.sh 3am1 -> videos/3am/Si_Oyes_Esto_1.mp4
+# Bloques: bash hacer_episodio.sh bloque1 -> videos/bloques/Bloques_1.mp4
 # Inglés:  stick/guionN_en.py (mismas escenas, texto traducido) -> videos/en/The_Grinner_PartN.mp4
 set -e
 N="$1"; L="${2:-es}"; ROOT="$(cd "$(dirname "$0")" && pwd)"; cd "$ROOT/stick"
@@ -23,6 +24,7 @@ case "$N" in 3am*) K="${N#3am}"
   else OUTDIR="$ROOT/videos/turno"; OUT="$OUTDIR/Turno_de_Noche_$K.mp4"; fi;;
   leyenda*) K="${N#leyenda}"; OUTDIR="$ROOT/videos/leyendas"; OUT="$OUTDIR/Leyenda_$K.mp4";;
   hilo*) K="${N#hilo}"; OUTDIR="$ROOT/videos/hilos"; OUT="$OUTDIR/Hilos_Malditos_$K.mp4";;
+  bloque*) K="${N#bloque}"; OUTDIR="$ROOT/videos/bloques"; OUT="$OUTDIR/Bloques_$K.mp4";;
   cur*) K="${N#cur}"; OUTDIR="$ROOT/videos/curiosidades"; OUT="$OUTDIR/Curiosidad_$K.mp4";; esac
 python3.13 voz.py "voz$N$SUF"
 python3.13 render.py "voz$N$SUF" "out$N$SUF" --preview   # out$N$SUF/preview.png: REVISAR antes de publicar

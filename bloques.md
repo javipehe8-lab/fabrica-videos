@@ -26,10 +26,11 @@ Terror dentro de un videojuego online de bloques: muñecos cuadrados de colores 
 - Título: `Si un jugador entra a tu servidor vacío… no le escribas 😨 #shorts` (situación + regla, máx. ~70 caracteres). Descripción: 2 frases + pregunta + `\n\n#terror #historiasdeterror #videojuegos #gamer #miedo #creepy #animacion #shorts`.
 
 ## Banco
-1. **Servidor vacío**: a las 3AM entra un jugador sin cara a tu servidor privado; no se mueve, solo escribe tu nombre real.
+1. [HECHA] **Servidor vacío**: a las 3AM entra un jugador sin cara a tu servidor privado; no se mueve, solo escribe tu nombre real.
 2. **El amigo que no se desconecta**: tu mejor amigo murió hace un mes; su avatar sigue conectado y hoy te invitó a jugar.
 3. **El mapa de tu casa**: alguien construyó en el juego una copia exacta de tu casa… con una habitación que tú no tienes.
 4. **El avatar que te copia**: un jugador con tu mismo avatar entra y hace todo lo que tú haces en la vida real.
 5. **Mensaje del servidor**: "Este servidor se cerrará cuando te duermas."
 
 ## Emitidos
+- **5/12/2026 · Bloques 1 — "Servidor vacío"** (piloto, `videos/bloques/Bloques_1.mp4`): a las 3 entra a tu servidor privado un jugador sin cara (`0000000`); te contesta con tu nombre real; "Bonito cuarto" y se enciende tu cámara; su cara pasa a ser la tuya, en vivo. Regla: "Si alguien entra a tu servidor vacío… no le escribas". Música "phonk". Estado: en revisión (Javi tiene que aprobarlo).
