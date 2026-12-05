@@ -458,6 +458,10 @@ EN = {"LLAMADAS · PLANTA 4": "CALLS · 4TH FLOOR", "FICHA": "FILE", "Visto por 
       "Vecino de enfrente": "Neighbor across", "EL VECINO": "THE NEIGHBOR", "SI A LAS 3 SOLO SE": "IF AT 3AM ONLY YOUR", "APAGA TU CASA…": "HOUSE GOES DARK…", "NO TE ASOMES": "DON'T LOOK", "A LA VENTANA": "OUT THE WINDOW",
       "Mamá": "Mom", "ahora": "now", "CERRADURA": "SMART LOCK", "jueves, 3 de diciembre": "Thursday, December 3", "Puerta principal abierta": "Front door unlocked", "con el código de Mamá": "with Mom's code", "Puerta cerrada": "Door locked", "2 personas dentro": "2 people inside", "ma, ¿ya llegaron?": "mom, are you home?", "yo no fui": "it wasn't me", "ese código no se lo\ndimos a nadie": "we never gave that\ncode to anyone", "SI A LAS 3 TU PUERTA SE ABRE": "IF AT 3AM YOUR DOOR OPENS", "CON UN CÓDIGO DE LA FAMILIA…": "WITH A FAMILY CODE…", "NO BAJES": "DON'T GO DOWN", "A SALUDAR": "TO SAY HI"}
 EN.update({"Sofi": "Sofi", "Mateo": "Mateo", "Lucas": "Lucas", "Vale": "Vale", "¿NOMBRES?": "NAMES?", "SI A LAS 3 ALGUIEN": "IF AT 3AM SOMEONE", "CUENTA UNO DE MÁS…": "COUNTS ONE TOO MANY…", "NO DIGAS": "DON'T SAY", "TU NOMBRE": "YOUR NAME"})
+EN.update({"¡Buen día!": "Have a good day!", "te quiero,": "love you,", "NO ES": "IT'S NOT", "MAMÁ": "MOM", "NI SU": "NOR HER", "CELULAR": "PHONE",
+           "¿estás en la puerta\ndel baño?": "are you at the\nbathroom door?", "sí, soy yo.\nábreme": "yes, it's me.\nopen up", "ya leí el espejo": "i read the mirror",
+           "SU LETRA:": "HER HANDWRITING:", "NO": "NO", "SU CELULAR:": "HER PHONE:", "SÍ": "YES", "escribiendo": "typing",
+           "SI A LAS 3 EL ESPEJO": "IF AT 3AM THE MIRROR", "TE AVISA…": "WARNS YOU…", "CRÉELE": "BELIEVE", "AL ESPEJO": "THE MIRROR"})
 def tr(s):
     """traduce textos fijos de pantalla al idioma activo"""
     if IDIOMA != "en": return s

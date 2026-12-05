@@ -755,6 +755,34 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am37":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            toc_ = lambda: np.concatenate([lp(rng.normal(0, 1, int(SR * 0.05)), 400) * np.linspace(1, 0, int(SR * 0.05)), np.zeros(int(SR * 0.02))]) * 1.4   # nudillos en la puerta
+            gota_ = lambda: beep(0.04, 1500) * 0.4
+            manija_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 900, 2600) * np.linspace(0.3, 1, int(SR * d)) * 0.6
+            if n == "puerta":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, lp(rng.normal(0, 1, int(SR * D)), 300) * 0.08, a, 0.5)   # vapor / extractor
+                for tt in (0.15, 0.45, 0.75, 2.3, 2.6): put(sfx, toc_(), a + tt, 0.9)
+            if n == "letra":
+                for i in range(5): put(sfx, gota_(), a + 0.4 + i * 0.8, 0.5)
+                put(sfx, riser(D * 0.4) * 0.4, a + D * 0.55, 0.4)
+            if n == "voz":
+                for tt in (0.1, 0.35, 2.1, 2.35): put(sfx, toc_(), a + tt, 0.9)
+            if n == "celular": put(sfx, beep(0.06, 1100) * 0.5, a + 0.25, 0.5); put(sfx, vibra_(0.35), a + 1.8, 0.8)
+            if n == "dudas": put(sfx, sting(0.8) * 0.5, a + 0.15, 0.6); put(sfx, beep(0.08, 900) * 0.5, a + 1.65, 0.5)
+            if n == "vapor":
+                put(sfx, lp(rng.normal(0, 1, int(SR * 2.6)), 500) * 0.2, a, 0.5); put(sfx, riser(2.4) * 0.5, a + 2.6, 0.4)
+                for i in range(4): put(sfx, gota_(), a + 0.5 + i * 0.6, 0.5)
+                put(sfx, sting(1.2) * 0.8, a + 4.95, 0.9)
+            if n == "sombra":
+                for i in range(8): put(sfx, beep(0.02, 2400) * 0.25, a + 0.9 + i * 0.32, 0.3)   # teclea
+                put(sfx, heartbeat(D, 90) * 0.5, a + 0.5, 0.5); put(sfx, sting(1.0) * 0.6, a + 4.15, 0.8)
+            if n == "manija":
+                put(sfx, vibra_(0.4), a + 0.1, 0.8); put(sfx, susurro(1.0) * 0.4, a + 2.4, 0.5)
+                put(sfx, manija_(0.5), a + 2.25 + 1.9, 0.9)
+                put(sfx, boom(1.8, 50), a + 2.25 + 2.0, 1.2); put(sfx, sting(1.4), a + 2.25 + 2.0, 1.0); put(sfx, scream(1.0) * 0.3, a + 2.27 + 2.0, 0.5)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am36":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             chime_ = lambda: np.concatenate([beep(0.08, 880), beep(0.08, 1320), beep(0.12, 1760)]) * 0.6           # el asistente se activa
