@@ -16,6 +16,7 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (El Si
   - **Fotograma 0 = primer plano de la cara u ojos de la criatura** ocupando la mitad superior, mirando a cámara, con el rótulo encima; el plano general del paisaje va después (escena 2), no en el fotograma 0.
   - Cuenta siempre **un encuentro propio** (personaje inventado, lugar y año concretos) desde la escena 3, nunca "la historia de…" en general: es lo que nos diferencia de los demás canales con la misma leyenda.
   - Comprobar en el próximo análisis: "se quedaron viendo" ≥ 55 %.
+- **06/12/2026**: buen arranque, mejor que Reglas: El Silbón 1.353 visitas (51,9 % se quedaron viendo, 14 me gusta por cada 1.000 y **5 comentarios**, el que más comentarios tiene del canal: la pregunta "¿de dónde eres?" funciona) y La Pascualita 1.416 en un día (52,6 %). Punto débil: % medio visto 49-56 % (3AM: 60-76 %). Mejora: el encuentro concreto tiene que empezar antes (escena 2-3, no 4) y menos explicación de la leyenda.
 
 ## Formato de cada episodio (OBLIGATORIO)
 1. **Fotograma 0:** la criatura VISIBLE, oscura y amenazante en su sitio típico (llano, río, camino de tierra, cerro, cementerio…), con un rótulo grande arriba: `"<NOMBRE DE LA LEYENDA>"` + la bandera del país dibujada al lado (franjas de colores sencillas). Nunca un escenario luminoso o bonito.

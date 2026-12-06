@@ -16,6 +16,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
   - La figura del fotograma 0 ocupa **al menos el 40 % de la altura** de la imagen (plano medio o primer plano), con la cara visible mirando a cámara y algo mal en ella (ojos abiertos de más, sonrisa quieta, ropa de difunto). El fondo hipnótico va detrás, nunca en su lugar.
   - El título del post y el de YouTube nombran al familiar ("Mi hermana…", "Mi abuelo…") y la anomalía en ≤ 10 palabras.
   - Recordatorio (parrilla.md): si Hilos 5 y 6 siguen por debajo de 45 % "se quedaron viendo" y 700 visitas, se retira.
+- **06/12/2026**: Hilos 4 (espejo del velorio, 49 s) 601 visitas y 37,6 % se quedaron viendo; Hilos 3, 196. Sigue muy por debajo del resto. Si Hilos 5 (hoy) no pasa de 45 % y 700 visitas, se retira (ver parrilla.md).
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 - Retorcida y **creíble**: algo que podría haber pasado de verdad o que suena a leyenda de pueblo/familia. Nada de monstruos genéricos. Ej.: "Mi abuela desapareció tres días. La que volvió me reconoce."

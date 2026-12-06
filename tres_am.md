@@ -16,6 +16,7 @@ Historias de terror **autoconclusivas** (cada vídeo empieza y acaba), en el mis
   - **Fotograma 0 figurativo que se entienda en medio segundo**: una persona/familiar o la anomalía contable (una silla de más, unos zapatos de más, dos sombras, una mano de más), grande y nítida. PROHIBIDO abrir con formas abstractas, glitch, solo una interfaz o la pantalla casi en negro.
   - Si hay familiar, `ROTULO0` y la **primera palabra narrada** lo nombran (MAMÁ, TU HERMANO, LA ABUELA): ej. `"NO ES\n*TU HERMANO*"`, `"SON 5 PRIMOS\n*CUENTA 6*"`.
   - Tema prioritario: **familiar suplantado** ("no es tu mamá") + algo que debería protegerte (walkie, rastreador, asistente de IA, cámara).
+- **06/12/2026**: el segundo 3AM funciona: "cuenta uno de más" 1.716, "puerta con código" 1.553, "apagón" 1.408. Ojo con los me gusta: "ventanita" (2 por 1.048) y "apagón" (7 por 1.408) gustan poco aunque se vean; los que más gustan tienen un giro que da escalofrío al final (palabra secreta, filtro). Remata siempre con un giro, no con una explicación.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 1. **Una situación concreta y cotidiana a las 3 de la mañana**: un ruido, una llamada, un mensaje, alguien en la puerta… Nada abstracto ni "porque sí".
