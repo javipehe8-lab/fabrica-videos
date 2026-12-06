@@ -488,3 +488,111 @@ def tele_apagada(img, foto, cx=540, cy=1130, ancho=460, alto=280, p=1.0, reflejo
     d.rectangle((cx - 60, y1 + 12, cx + 60, y1 + 40), fill=(20, 20, 22, 255))
     d.ellipse((x1 - 30, y1 - 4, x1 - 18, y1 + 8), fill=(160, 20, 20, 255))                          # piloto rojo de standby
     return _capa_escalada(img, capa, ease_out(p), cy)
+
+# ---------------- hilo 5 (la hermana sonámbula): visión nocturna, dormitorio infinito, sonámbula, vídeo grabando ----------------
+CAMISON = (176, 174, 166)
+PELO_NEGRO = (20, 18, 18)
+
+def vision_nocturna(img, k=1.0, grano=0.06, semilla=0):
+    """pasa una imagen a 'visión nocturna' de cámara de celular/vigilabebés: verde monocromo, brillo alto y algo de grano."""
+    import numpy as _np
+    a = _np.asarray(img.convert("RGB")).astype(_np.float32) / 255.0
+    lum = a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11
+    lum = _np.clip(lum ** 0.75 * 1.25, 0, 1)
+    if grano:
+        rng = _np.random.default_rng(semilla)
+        n = rng.normal(0, grano, (lum.shape[0] // 3 + 1, lum.shape[1] // 3 + 1)).repeat(3, 0).repeat(3, 1)[:lum.shape[0], :lum.shape[1]]
+        lum = _np.clip(lum + n, 0, 1)
+    out = _np.stack([lum * 0.55 + lum ** 3 * 0.35, lum * 1.0, lum * 0.5 + lum ** 3 * 0.3], -1)
+    out = a * (1 - k) + out * k
+    return Image.fromarray((_np.clip(out, 0, 1) * 255).astype(_np.uint8))
+
+def cama_simple(esc, x, z, yaw=0.0, ocupada=True, sabana=(170, 160, 150), cabeza=(190, 170, 150), deshecha=False):
+    """cama individual de madera (cabecero hacia -z si yaw=0). ocupada: bulto tapado con la cabeza en la almohada;
+    deshecha: sábana echada hacia atrás (cama vacía)."""
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    esc.add(caja(0.95, 0.42, 2.0, (86, 62, 44), base=True), M)
+    esc.add(caja(0.95, 0.95, 0.07, (74, 52, 36), base=True), cadena(M, mover(0, 0, -1.0)))
+    esc.add(caja(0.9, 0.12, 1.92, (214, 212, 204), base=True), cadena(M, mover(0, 0.42, 0)))
+    esc.add(caja(0.55, 0.12, 0.32, (236, 236, 230), base=True), cadena(M, mover(0, 0.54, -0.76)))
+    if ocupada:
+        esc.add(caja(0.72, 0.26, 1.45, sabana, base=True), cadena(M, mover(0, 0.54, 0.2)))
+        esc.add(esfera(0.15, cabeza, 1), cadena(M, mover(0, 0.8, -0.68)))
+        esc.add(esfera(0.155, (40, 32, 28), 1), cadena(M, mover(0, 0.84, -0.76)))                         # pelo
+    elif deshecha:
+        esc.add(caja(0.86, 0.12, 0.8, sabana, base=True), cadena(M, mover(0, 0.54, 0.55)))
+    else:
+        esc.add(caja(0.9, 0.04, 1.4, sabana, base=True), cadena(M, mover(0, 0.54, 0.25)))
+    return M
+
+def dormitorio(T, figura=None, faros=1.0, vel=0.9, ojo_y=1.5, mira_y=1.32):
+    """fondo: un dormitorio que no acaba (camas a los dos lados, todas con alguien tapado) visto con la visión nocturna
+    de un celular que avanza solo por el pasillo central. Bucle continuo y simétrico."""
+    dist = T * vel; per = 2.2; idx0 = int(dist // per); off = dist % per
+    esc = Escena(niebla=((6, 6, 6), 3.0, 17.0), amb=0.10); esc.etiquetas = []; hw = 3.6; alto = 3.0
+    for i in range(-1, 20):
+        z = -(i * 1.0) + (dist % 1.0) - 0.5
+        esc.add(plano(2 * hw, 1.0, (120, 104, 84) if (int(dist) + i) % 2 else (110, 96, 78)), mover(0, 0, z), fondo=True)
+        esc.add(caja(2 * hw, 0.05, 1.0, (90, 88, 84)), mover(0, alto, z), fondo=True)
+        for s in (-1, 1):
+            esc.add(pared(1.0, alto, (150, 146, 136)), cadena(mover(s * hw, 0, z), rot_y(-s * math.pi / 2)), fondo=True)
+    for k in range(-1, 9):
+        z = -(k * per) + off - 1.0; n = idx0 + k
+        for s in (-1, 1):
+            r = random.Random(n * 7 + (s > 0))
+            cama_simple(esc, s * (hw - 1.05), z, yaw=s * math.pi / 2, ocupada=r.random() > 0.12,
+                        sabana=(160 + r.randint(-20, 20),) * 3)
+            esc.add(caja(0.45, 0.5, 0.4, (80, 60, 44), base=True), mover(s * (hw - 0.3), 0, z + 0.85))           # mesita
+            esc.add(caja(0.05, 0.9, 0.7, (40, 40, 46)), mover(s * (hw - 0.02), 1.9, z + 1.1))                         # ventana
+            esc.add(caja(0.03, 0.8, 0.6, (60, 66, 80)), mover(s * (hw - 0.04), 1.9, z + 1.1), emite=True)
+        esc.add(caja(0.03, 0.35, 0.03, (40, 40, 40)), mover(0, alto - 0.18, z - 1.1))                             # foco apagado
+        esc.add(esfera(0.06, (90, 88, 80), 1), mover(0, alto - 0.38, z - 1.1))
+    if figura: figura(esc)
+    sway = 0.05 * math.sin(T * 0.45); bob = 0.02 * math.sin(T * 2.3)
+    cam = Camara(ojo=(sway, ojo_y + bob, 0.0), mira=(sway * 0.4, mira_y, -10), fov=64, roll=0.008 * math.sin(T * 0.6))
+    L = [Luz((0, 1.5, 0.3), (230, 230, 230), 9.0, dir=(0, -0.08, -1), cono=55, fuerza=1.0 * faros),    # infrarrojo de la cámara
+         Luz((0, 2.6, -6.0), (200, 200, 200), 7.0, fuerza=0.5), Luz((0, 2.6, -13.0), (200, 200, 200), 7.0, fuerza=0.4)]
+    return vision_nocturna(aclarar(esc.render(cam, L), 1.2, 0.85), semilla=int(T * 12))
+
+FONDOS["dormitorio"] = dormitorio
+
+def sonambula(esc, x, z, yaw=0.0, ojos=1.0, p=None, y=0.0, alto=0.88, cabeza=0.0):
+    """hermana sonámbula de pie: camisón blanco hasta los tobillos, melena negra suelta, brazos caídos y los ojos abiertos
+    que brillan (como brillan los ojos en la visión nocturna). cabeza: grados de inclinación (+ = hacia abajo)."""
+    HR = L["head"] * 0.75
+    def extra(e, cab, u):
+        e.add(caja(u(42), u(78), u(12), PELO_NEGRO), cadena(cab, mover(0, -u(30), -u(14))))                    # melena por detrás
+        for sx in (-1, 1):
+            e.add(caja(u(10), u(70), u(14), PELO_NEGRO), cadena(cab, mover(sx * u(21), -u(28), u(6))))          # mechones por delante
+        for dx in (-1, 1):                                                                                  # cuencas oscuras
+            e.add(caja(u(7), u(6), u(2), (6, 4, 4)), cadena(cab, mover(dx * u(11), u(3), u(HR) * 0.95)))
+        e.add(caja(u(10), u(5), u(2), (6, 4, 4)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))               # boca entreabierta
+        if ojos > 0:
+            for dx in (-1, 1):
+                e.add(caja(u(3.5), u(3.5), u(2), tuple(int(255 * ojos) for _ in range(3))), cadena(cab, mover(dx * u(11), u(3), u(HR) * 1.0)), emite=True)
+    pose = p or dict(STAND, a1u=3, a1l=2, a2u=-3, a2l=2, l1u=2, l1l=0, l2u=-2, l2l=0, head=cabeza)
+    cab = humano(esc, pose, x=x, z=z, yaw=yaw, ropa=CAMISON, pantalon=CAMISON, piel=(118, 110, 108), pelo=PELO_NEGRO,
+                 alto=alto, cara="ninguna" if ojos > 0 else "neutral", y=y, extra_cabeza=extra)
+    base = cadena(mover(x, y, z), rot_y(yaw)); s = alto * 1.75 / 3.06
+    esc.add(prisma(0.17 * alto, 0.26 * alto, 0.62 * alto, CAMISON, n=8), cadena(base, mover(0, (L["ul"] + L["ll"]) / 100 * s + 0.12 * alto, 0)))  # falda del camisón
+    return cab
+
+def video_rec(img, foto, hora="03:12", t=0.0, cx=540, cy=1500, ancho=900, alto=620, p=1.0, resalta=None, rotulo="REC"):
+    """pantalla de un vídeo grabado con el celular (visión nocturna): marco negro, punto rojo REC que parpadea, hora arriba
+    a la derecha. resalta=(fx, fy, r) en fracciones de la foto -> círculo rojo que late."""
+    if p <= 0.01: return img
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    x0, x1, y0, y1 = cx - ancho / 2, cx + ancho / 2, cy - alto / 2, cy + alto / 2
+    d.rounded_rectangle((x0 + 16, y0 + 20, x1 + 16, y1 + 20), 30, fill=(0, 0, 0, 160))
+    d.rounded_rectangle((x0 - 14, y0 - 14, x1 + 14, y1 + 14), 34, fill=(8, 8, 10, 255), outline=(70, 70, 76), width=3)
+    f = foto.resize((int(ancho), int(alto))).convert("RGB")
+    mask = Image.new("L", f.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, f.size[0] - 1, f.size[1] - 1), 24, fill=255)
+    capa.paste(f, (int(x0), int(y0)), mask)
+    if (t * 1.6) % 1 < 0.6: d.ellipse((x0 + 30, y0 + 30, x0 + 62, y0 + 62), fill=(235, 30, 30, 255))
+    d.text((x0 + 76, y0 + 46), rotulo, font=fnt(38, "Black"), fill=(255, 255, 255, 255), anchor="lm")
+    d.text((x1 - 30, y0 + 46), hora, font=fnt(44, "Bold"), fill=(255, 255, 255, 255), anchor="rm")
+    if resalta:
+        fx, fy, r = resalta; rr = r * ancho * (1 + 0.05 * math.sin(t * 8))
+        ccx, ccy = x0 + fx * ancho, y0 + fy * alto
+        d.ellipse((ccx - rr, ccy - rr * 0.8, ccx + rr, ccy + rr * 0.8), outline=(235, 30, 30, 255), width=10)
+    return _capa_escalada(img, capa, ease_out(p), cy)

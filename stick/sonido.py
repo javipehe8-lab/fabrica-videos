@@ -695,6 +695,23 @@ def main(voz, out):
                 put(sfx, boom(2.0, 45), a + 0.1, 1.2)
                 for i in range(3): put(sfx, impact() * 0.5, a + D * 0.35 + i * 0.35, 0.7)             # alguien golpea la puerta de la 0
             continue
+        # ---- Hilos Malditos · 5 (la hermana sonámbula) ----
+        if os.environ.get("EP") == "hilo5":
+            siseo_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4000, 9000) * 0.03 + np.sin(2 * np.pi * 60 * T(d)) * 0.012   # micro del celular grabando
+            pie_ = lambda: lp(rng.normal(0, 1, int(SR * 0.12)), 500) * np.exp(-T(0.12) * 40) * 0.7                          # pie descalzo
+            put(sfx, siseo_(D), a, 0.6)
+            if n == "titulo": put(sfx, glitch(1.2), a, 1.0); put(sfx, caida(1.8), a + 0.1, 1.0); put(sfx, metal(1.4) * 0.5, a + 1.5, 0.7)
+            if n == "lucia":
+                for i in range(1, 4): put(sfx, pie_(), a + D * i / 4, 0.9)
+            if n == "tierra": put(sfx, whoosh(0.4) * 0.5, a + 0.1, 0.6); put(sfx, metal(1.4) * 0.5, a + D * 0.6, 0.7)
+            if n == "graba": put(sfx, beep(0.08, 1200), a + 0.25, 0.6); put(sfx, beep(0.08, 1200), a + 0.4, 0.6); put(sfx, riser(D * 0.6), a + D * 0.3, 0.3)
+            if n == "mira":
+                for i in range(2): put(sfx, pie_(), a + 0.2 + i * 0.45, 0.8)
+                put(sfx, riser(D * 0.55), a + D * 0.1, 0.4); put(sfx, sting_cluster(1.4) * 0.7, a + D * 0.62, 0.8)
+            if n == "vacia": put(sfx, glitch(1.2) * 0.5, a + 0.1, 0.6); put(sfx, caida(1.8), a + D * 0.5, 1.0)
+            if n == "voltea": put(sfx, static(D) * 0.3, a, 0.5); put(sfx, glitch(1.2), a + D * 0.33, 0.9); put(sfx, sting(1.5) * 0.8, a + D * 0.45, 0.9)
+            if n == "final": put(sfx, boom(2.0, 45), a + 0.1, 1.1); put(sfx, metal(1.4), a + D * 0.7, 0.9); put(sfx, glitch(1.2) * 0.6, a + D * 0.72, 0.7)
+            continue
         # ---- Hilos Malditos · 4 (el espejo del velorio) ----
         if os.environ.get("EP") == "hilo4":
             tunel_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 140) * 0.35 + np.sin(2 * np.pi * 55 * T(d)) * 0.02   # rumor del túnel
