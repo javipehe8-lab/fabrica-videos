@@ -5,7 +5,9 @@
     "turno": "23:00",
     "reglas": "23:00",
     "hilos": "21:00",
-    "leyendas": "23:00"
+    "leyendas": "23:00",
+    "pueblo": "21:00",
+    "bloques": "21:00"
   },
   "videos": [
     {
@@ -587,6 +589,11 @@
       "lun",
       "mie",
       "vie"
+    ],
+    "pueblo": [
+      "mar",
+      "jue",
+      "sab"
     ]
   }
 }

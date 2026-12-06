@@ -1,0 +1,43 @@
+# Serie: "EN ESTE PUEBLO…" (desde el 8/12/2026, martes, jueves y sábado a las 21:00)
+
+> Voz y español neutro (narrador es-MX-JorgeNeural; personajes con voces latinas). Ritmo de CLAUDE.md. **Sin "pum pum"**.
+
+## Idea (pedida por Javi, 6/12/2026)
+Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas que todos cumplen y nadie explica. Empiezan siempre con "En este pueblo…" y duran **60-110 s** (formato más largo que el resto del canal). Ejemplo de tono: "En este pueblo, nadie cierra las cortinas por la noche. No es por confianza. Es para que vean que sigues dentro."
+
+## Por qué y riesgo (datos del canal)
+- Las historias largas pierden gente: Hilos 2 (77 s) se vio al 41 %. Para que 1-2 min funcione, hay que dar una razón para quedarse **cada 12-15 s**: estructura en 3-5 "cosas" o reglas numeradas que van escalando, y la peor al final.
+- Se mide a las 2 semanas: si el % medio visto baja del 35 % o se queda por debajo de 700 visitas, se acorta o se retira (lo decide la tarea de análisis; parrilla.md).
+
+## Aprendizajes de los datos (se actualiza solo; el último manda)
+- **6/12/2026**: serie nueva, sin datos propios todavía.
+
+## Formato (OBLIGATORIO)
+1. **Fotograma 0:** plano oscuro del pueblo con lo más inquietante visible (todas las ventanas iluminadas con alguien mirando, una figura en la plaza, una puerta marcada) y un rótulo grande "EN ESTE PUEBLO…" + la amenaza en 2 líneas cortas.
+2. **Primera frase:** "En este pueblo, <la costumbre más rara>." + por qué da miedo, en una línea.
+3. **Cuerpo:** 3-5 bloques numerados en pantalla ("1", "2", "3"…), cada uno una costumbre o regla del pueblo y lo que pasa si no la cumples, cada vez peor. Entre bloques, un plano nuevo (calle, iglesia, pozo, plaza, bosque, casas con velas…), nunca el mismo dos veces.
+4. **Giro final** que conecta todas las reglas y te mete dentro ("Las reglas no son para protegerte de ellos. Son para que ellos sepan quién es nuevo… y tú acabas de llegar.").
+5. **Cierre:** "¿Te quedarías a vivir aquí? Comenta" + "SÍGUEME PARA MÁS".
+6. **60-110 s**, 10-14 escenas de 5-9 s, frases de máx. ~14 palabras, segunda persona o narrador de pueblo. 1-2 diálogos como mucho (vecinos, el alcalde, una voz).
+7. Pueblo inventado y sin nombre de país concreto (vale para toda Latinoamérica y España). Nada de gore.
+
+## Título y descripción
+- Título: `En este pueblo, <costumbre rara>… y nadie dice por qué 😨 #shorts` (máx. ~70 caracteres; varía el final).
+- Descripción: 2 frases + "¿Te quedarías a vivir aquí? 👇" + `\n\n#terror #historiasdeterror #pueblo #misterio #miedo #creepy #animacion #shorts`.
+
+## Técnica
+- Motor 3D estilo PS2 (`stick/motor3d.py`, `stick/escenarios3d.py`, `stick/turno3d.py`). Piezas nuevas reutilizables en `stick/pueblo3d.py`: `casa_pueblo(...)`, `calle_pueblo(...)`, `plaza(...)`, `iglesia(...)`, `pozo(...)`, `vecino(...)` (figura quieta mirando), `numero_bloque(img, n)` (número grande para los bloques).
+- Prefijo de archivos y EP: `pueblo` · serie en la cola: `pueblo`. `stick/guionpuebloK.py`, `stick/escenaspuebloK.py`; `bash hacer_episodio.sh puebloK` → `videos/pueblo/En_Este_Pueblo_K.mp4` (añade el caso al script).
+- `MUSICA`: "piano" o "caja" (misterio), sin repetir la del episodio anterior.
+
+## Banco de ideas (usa la primera sin [HECHA])
+1. **Las cortinas abiertas**: nadie las cierra de noche; si ven una cerrada, entran a ver por qué.
+2. **El sitio vacío en la mesa**: cada familia pone un plato de más; un día alguien se sienta.
+3. **Las campanas a las 3:07**: suenan solas; quien las cuenta y le salen 4 en vez de 3, desaparece.
+4. **El censo**: cada año viene alguien a contar a los vecinos… y siempre sale uno más.
+5. **Los perros no ladran**: ningún perro ladra nunca; el día que uno ladra, todos se encierran.
+6. **No se saluda a los que llegan de noche**: si les respondes, se quedan en tu casa.
+7. **El pozo**: se echa una moneda por cada vecino que muere; el pozo devuelve las monedas.
+8. **Las fotos de grupo**: nunca se hacen; en la última que se hizo salen dos personas que nadie conocía… y hoy viven en el pueblo.
+
+## Emitidos

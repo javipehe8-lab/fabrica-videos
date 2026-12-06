@@ -24,6 +24,7 @@ case "$N" in 3am*) K="${N#3am}"
   else OUTDIR="$ROOT/videos/turno"; OUT="$OUTDIR/Turno_de_Noche_$K.mp4"; fi;;
   leyenda*) K="${N#leyenda}"; OUTDIR="$ROOT/videos/leyendas"; OUT="$OUTDIR/Leyenda_$K.mp4";;
   hilo*) K="${N#hilo}"; OUTDIR="$ROOT/videos/hilos"; OUT="$OUTDIR/Hilos_Malditos_$K.mp4";;
+  pueblo*) K="${N#pueblo}"; OUTDIR="$ROOT/videos/pueblo"; OUT="$OUTDIR/En_Este_Pueblo_$K.mp4";;
   bloque*) K="${N#bloque}"; OUTDIR="$ROOT/videos/bloques"; OUT="$OUTDIR/Bloques_$K.mp4";;
   cur*) K="${N#cur}"; OUTDIR="$ROOT/videos/curiosidades"; OUT="$OUTDIR/Curiosidad_$K.mp4";; esac
 python3.13 voz.py "voz$N$SUF"
