@@ -115,7 +115,7 @@ def render_frame(tl, fi):
     if sc["name"] != "final" and sc["name"] not in getattr(_g, "SIN_SUBS", ()):
         img = captions(img, sc["words"], t, y=getattr(_g, "SUBS_Y", 1540))
         d = ImageDraw.Draw(img)
-        d.text((60, 190), f"{TITULO} · {tr('PARTE')} {PARTE}" if PARTE else TITULO, font=font(34), fill=(255, 255, 255), anchor="lm", stroke_width=4, stroke_fill=(0, 0, 0))
+        if TITULO: d.text((60, 190), f"{TITULO} · {tr('PARTE')} {PARTE}" if PARTE else TITULO, font=font(34), fill=(255, 255, 255), anchor="lm", stroke_width=4, stroke_fill=(0, 0, 0))
     return img
 
 def worker(args):

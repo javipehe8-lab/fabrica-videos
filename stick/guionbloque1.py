@@ -3,7 +3,7 @@
 # No se mueve: solo te mira. Le escribes "¿quién eres?" y te contesta con tu nombre real (que nunca pusiste en el juego).
 # Sales y vuelves a entrar: está más cerca. Giro del juego a la vida real: "Bonito cuarto" y la luz de tu cámara se enciende.
 # Su cara cuadrada deja de estar vacía: es la tuya, en vivo, desde tu cámara. Regla: si alguien entra a tu servidor vacío… no le escribas.
-TITULO = "HISTORIAS DE BLOKITOS"
+TITULO = ""          # Javi 6/12: sin rótulo arriba a la izquierda
 PARTE = None
 MUSICA = "phonk"
 ROTULO0 = "ENTRÓ ALGUIEN\n*SIN CARA*"
