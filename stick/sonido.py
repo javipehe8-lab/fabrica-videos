@@ -833,6 +833,34 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am38":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            def gota_(): t_ = T(0.12); return np.sin(2 * np.pi * (1400 - 5000 * t_) * t_) * np.exp(-t_ * 45) * 0.35
+            def riic_(): t_ = T(0.22); return np.sin(2 * np.pi * (2300 + 900 * np.sin(t_ * 40)) * t_) * np.exp(-t_ * 9) * 0.25   # suela que rechina
+            if n == "entrada":
+                put(sfx, sting(1.2) * 0.5, a, 0.9)
+                for i in range(6): put(sfx, gota_(), a + 0.3 + i * 0.75, 0.5)
+                for i in range(3): put(sfx, beep(0.05, 800 + 120 * i) * 0.5, a + 2.1 + 0.3 * i, 0.5)
+                put(sfx, sting(1.0) * 0.7, a + 3.3, 0.8)
+            if n == "mojados":
+                for i in range(6): put(sfx, gota_(), a + 0.2 + i * 0.7, 0.5)
+                put(sfx, step() * 0.5, a + 2.3, 0.5); put(sfx, sting(0.9) * 0.6, a + 3.75, 0.7)
+            if n == "tuyos":
+                for tt in (0.7, 1.6, 2.5): put(sfx, riic_(), a + tt, 0.8)
+                put(sfx, sting(1.0) * 0.7, a + 3.85, 0.8)
+            if n == "rechinan":
+                for tt in (1.2, 2.55, 3.25, 4.2, 4.9): put(sfx, step() * 0.4, a + tt - 0.03, 0.4); put(sfx, riic_(), a + tt, 0.8)
+                put(sfx, heartbeat(D, 80) * 0.4, a + 0.5, 0.4)
+            if n == "mama": put(sfx, vibra_(0.3), a + 0.7, 0.8); put(sfx, vibra_(0.3), a + 2.9, 0.8)
+            if n == "cierra":
+                for i in range(3): put(sfx, riic_() * 0.7, a + 2.1 + i * 0.55, 0.6)
+                put(sfx, riser(1.5) * 0.5, a + 2.8, 0.4); put(sfx, portazo(1.2), a + 4.28, 1.0); put(sfx, boom(1.6, 55), a + 4.28, 1.0)
+            if n == "giran":
+                put(sfx, bp(rng.normal(0, 1, int(SR * 2.2)), 300, 1400) * 0.25, a + 0.4, 0.5); put(sfx, riser(2.4) * 0.5, a + 0.4, 0.4)
+                put(sfx, sting(1.0) * 0.7, a + 3.1, 0.8)
+            if n == "tuvoz": put(sfx, sting(1.4) * 0.8, a, 0.9); put(sfx, susurro(1.2) * 0.4, a + 0.9, 0.5)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am37":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             toc_ = lambda: np.concatenate([lp(rng.normal(0, 1, int(SR * 0.05)), 400) * np.linspace(1, 0, int(SR * 0.05)), np.zeros(int(SR * 0.02))]) * 1.4   # nudillos en la puerta

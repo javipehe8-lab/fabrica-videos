@@ -462,6 +462,9 @@ EN.update({"¡Buen día!": "Have a good day!", "te quiero,": "love you,", "NO ES
            "¿estás en la puerta\ndel baño?": "are you at the\nbathroom door?", "sí, soy yo.\nábreme": "yes, it's me.\nopen up", "ya leí el espejo": "i read the mirror",
            "SU LETRA:": "HER HANDWRITING:", "NO": "NO", "SU CELULAR:": "HER PHONE:", "SÍ": "YES", "escribiendo": "typing",
            "SI A LAS 3 EL ESPEJO": "IF AT 3AM THE MIRROR", "TE AVISA…": "WARNS YOU…", "CRÉELE": "BELIEVE", "AL ESPEJO": "THE MIRROR"})
+EN.update({"PAPÁ": "DAD", "HERMANO": "BROTHER", "¡RIIIC!": "SQUEAK!", "TU TALLA": "YOUR SIZE", "SI A LAS 3 HAY UNOS": "IF AT 3AM THERE'S AN",
+           "ZAPATOS DE MÁS…": "EXTRA PAIR OF SHOES…", "NO TE LOS": "DON'T TRY", "PRUEBES": "THEM ON",
+           "¿mi amor? te oigo\nen el pasillo": "sweetie? i hear you\nin the hallway", "pasa, ya te abro": "come in, i'll open"})
 def tr(s):
     """traduce textos fijos de pantalla al idioma activo"""
     if IDIOMA != "en": return s
