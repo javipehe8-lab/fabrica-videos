@@ -864,6 +864,29 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am40":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            pagina_ = lambda: bp(rng.normal(0, 1, int(SR * 0.35)), 1500, 6000) * np.exp(-T(0.35) * 9) * 0.35   # pasar página
+            if n == "cuento":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, pagina_(), a + 1.3, 0.5); put(sfx, pagina_(), a + 3.2, 0.5)
+            if n == "pared":
+                put(sfx, susurro(D) * 0.25, a + 0.2, 0.4)
+            if n == "mensaje":
+                put(sfx, beep(0.06, 1200) * 0.4, a + 0.3, 0.5)
+                put(sfx, vibra_(0.4), a + 2.2, 0.8); put(sfx, vibra_(0.4), a + 4.3, 0.8); put(sfx, sting(1.0) * 0.6, a + 4.35, 0.8)
+            if n == "hermano":
+                put(sfx, susurro(1.5) * 0.3, a, 0.4); put(sfx, sting(1.0) * 0.7, a + 2.45, 0.8)
+            if n == "pasillo":
+                for i in range(5): put(sfx, step() * 0.35, a + 0.4 + i * 0.85, 0.4)
+                put(sfx, pagina_(), a + 1.4, 0.4); put(sfx, pagina_(), a + 2.6, 0.4)
+            if n == "asoma":
+                put(sfx, beep(0.25, 440) * 0.3, a + 1.0, 0.4); put(sfx, sting(0.9) * 0.6, a + 2.0, 0.7)
+            if n == "mira":
+                put(sfx, riser(1.6) * 0.4, a + 0.3, 0.4); put(sfx, sting(1.3) * 0.8, a + 1.9, 0.9)
+            if n == "voz":
+                put(sfx, susurro(1.2) * 0.4, a + 0.4, 0.5); put(sfx, boom(1.4, 55), a + D - 0.55, 1.0)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am39":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             def bip_(): t_ = T(0.16); return np.sin(2 * np.pi * 2600 * t_) * np.exp(-t_ * 14) * 0.3          # el rastreador
