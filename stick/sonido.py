@@ -303,6 +303,37 @@ def main(voz, out):
             if n == "cara": put(sfx, glitch(0.9) * 0.6, a + D * 0.12, 0.6); put(sfx, violines(1.4), a + D * 0.3, 0.7); put(sfx, notif_(), a + D * 0.55, 0.6)
             if n == "final": put(sfx, pop_(False), a + 0.1, 0.7); put(sfx, caida(1.8), a + 0.2, 0.6)
             continue
+        # ---- Leyendas · 4 (La Lechuza) ----
+        if os.environ.get("EP") == "leyenda4":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * T(d))) * 0.12
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.7 * T(d)) > -0.2) * 0.045
+            def chillido_(d=1.1):                           # el grito ronco de la lechuza: siseo áspero que sube y cae
+                tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 1800, 6500) * (0.6 + 0.4 * np.sin(2 * np.pi * 37 * tt))
+                return x * np.sin(np.pi * tt / d) ** 0.6 * 0.4
+            aleteo_ = lambda n=4: np.concatenate([lp(rng.normal(0, 1, int(SR * 0.16)), 700) * np.sin(np.pi * T(0.16) / 0.16) * 0.6 for _ in range(n)])
+            def risa_(d=1.6):                               # risa de vieja: "ji-ji-ji" con voz rasposa
+                tt = T(d); f = 520 + 90 * np.sin(2 * np.pi * 0.6 * tt)
+                x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * bp(rng.normal(0, 1, len(tt)), 1200, 4000)
+                return x * (np.sin(2 * np.pi * 6.5 * tt) > 0.1) * np.exp(-tt * 0.9) * 0.25
+            garras_ = lambda: bp(rng.normal(0, 1, int(SR * 0.25)), 1500, 5000) * np.exp(-T(0.25) * 18) * 0.5
+            if n not in ("final",): put(sfx, viento_(D), a, 0.8); put(sfx, grillos_(D), a, 0.8 if n != "techo" else 0.3)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, chillido_(1.3), a + 0.15, 0.9)
+            if n == "origen": put(sfx, chillido_(0.9), a + D * 0.5, 0.5)
+            if n == "ramon":
+                for i in range(int(D / 0.6)): put(sfx, step() * 0.6, a + 0.1 + i * 0.6, 0.6)
+                put(sfx, chillido_(0.8), a + D * 0.7, 0.35)
+            if n == "ventana":
+                put(sfx, aleteo_(5), a + 0.1, 0.9); put(sfx, garras_(), a + D * 0.4, 0.9)
+                put(sfx, susurro(1.4), a + D * 0.6, 0.4); put(sfx, riser(D * 0.45), a + D * 0.55, 0.3)
+            if n == "insulto": put(sfx, heartbeat(5, 90), a + 0.2, 0.5); put(sfx, chillido_(0.9), a + D * 0.75, 0.6)
+            if n == "techo":
+                put(sfx, risa_(1.6), a + 0.1, 1.0); put(sfx, aleteo_(3), a + D * 0.25, 0.8)
+                put(sfx, impact(), a + D * 0.62, 1.2); put(sfx, violines(1.4), a + D * 0.62, 0.7)
+                for i in range(4): put(sfx, garras_(), a + D * 0.62 + 0.35 * i, 0.7)
+                put(sfx, susurro(1.6), a + D * 0.7, 0.5)
+            if n == "amanecer": put(sfx, chillido_(1.0), a + D * 0.4, 0.5); put(sfx, caida(1.8), a + D * 0.55, 0.5); put(sfx, sting(1.2) * 0.6, a + D * 0.75, 0.7)
+            if n == "final": put(sfx, boom(2.0, 45), a + 0.2, 1.0); put(sfx, risa_(1.2), a + 0.7, 0.5)
+            continue
         # ---- Leyendas · 3 (El Hombre del Saco) ----
         if os.environ.get("EP") == "leyenda3":
             viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.22 * T(d))) * 0.13

@@ -1286,3 +1286,216 @@ def caminante(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, gorro=True, chaqueta
     """hombre de barrio con chaqueta y gorro de lana (Tomás, Leyenda 3). Devuelve la cabeza."""
     return humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=chaqueta, piel=(186, 140, 104), pantalon=(40, 44, 60), cara=cara,
                   pelo=(30, 24, 20), extra_cabeza=gorro_lana() if gorro else None)
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 4 (La Lechuza): rancho de adobe en el desierto del norte de México, lechuza con cara de anciana ----------
+# Coordenadas: fachada del rancho en z=0 (mira a +z), casa x=-3.5..3.5, z=-4.25..0, techo plano a 2.7 m con pretil.
+# Ventana x=VEN_X0..VEN_X1, y=VEN_Y0..VEN_Y1 (repisa en VEN_Y0, la lechuza se posa en POS_VENTANA);
+# puerta x=-1.8..-0.8. Dentro: mesa con quinqué en (-1.6, -2.6).
+#     esc = escena(niebla=((20, 22, 40), 9, 55), amb=0.14); L = rancho(esc, luz=1.0)
+#     F = criatura_lechuza(esc, *POS_VENTANA, yaw=math.pi, t=t)       # mirando hacia dentro
+# =====================================================================================================
+ADOBE = (132, 98, 72)
+CAL = (176, 164, 140)
+ARENA = (86, 74, 58)
+VEN_X0, VEN_X1, VEN_Y0, VEN_Y1 = 0.35, 1.75, 0.95, 2.3
+POS_VENTANA = ((VEN_X0 + VEN_X1) / 2, VEN_Y0 + 0.05, -0.12)
+POS_TECHO = (1.0, 3.1, -0.12)                 # sobre el pretil, encima de la ventana
+
+def _frente(esc, z0, z1, col, alto=2.7):
+    """muro delantero con los huecos de la puerta y la ventana"""
+    _caja_en(esc, -3.5, 0, z0, -1.8, alto, z1, col)
+    _caja_en(esc, -1.8, 2.1, z0, -0.8, alto, z1, col)
+    _caja_en(esc, -0.8, 0, z0, VEN_X0, alto, z1, col)
+    _caja_en(esc, VEN_X0, 0, z0, VEN_X1, VEN_Y0, z1, col)
+    _caja_en(esc, VEN_X0, VEN_Y1, z0, VEN_X1, alto, z1, col)
+    _caja_en(esc, VEN_X1, 0, z0, 3.5, alto, z1, col)
+
+def mezquite(esc, x, z, alto=3.6, semilla=0, col=(22, 24, 20), copa=(26, 32, 24)):
+    """mezquite: tronco torcido, ramas abiertas y copa rala. Devuelve la punta de la rama larga (para posar algo)."""
+    r = lambda k: math.sin(semilla * 3.1 + k * 1.7)
+    p0, p1 = (x, 0, z), (x + 0.3 * r(1), alto * 0.45, z + 0.1 * r(2))
+    segmento(esc, p0, p1, 0.2, 0.14, col, n=6)
+    punta = None
+    for k in range(5):
+        a = semilla + k * 1.3
+        q = (p1[0] + math.cos(a) * (1.0 + 0.4 * r(k)), p1[1] + 0.9 + 0.5 * r(k + 3), p1[2] + math.sin(a) * 0.8)
+        segmento(esc, p1, q, 0.1, 0.05, col, n=5)
+        q2 = (q[0] + math.cos(a) * 0.9, q[1] + 0.6, q[2] + math.sin(a) * 0.5)
+        segmento(esc, q, q2, 0.05, 0.025, col, n=4)
+        esc.add(esfera(0.75, copa, 1), cadena(mover(*q2), escala(1.4, 0.55, 1.2)), sesgo=-0.2)
+        if k == 0: punta = q
+    return punta
+
+def nopal(esc, x, z, s=1.0, semilla=0, col=(52, 82, 50)):
+    """nopal: pencas ovaladas planas apiladas"""
+    def penca(px, py, pz, ang, sc):
+        esc.add(esfera(0.28 * s * sc, col, 1), cadena(mover(px, py, pz), rot_y(semilla + ang), rot_z(ang * 0.6), escala(0.75, 1.05, 0.22)))
+    penca(x, 0.28 * s, z, 0.0, 1.0)
+    for k in range(3):
+        a = (k - 1) * 0.8
+        penca(x + math.sin(a) * 0.25 * s, 0.68 * s, z + 0.03 * k, a, 0.85)
+    penca(x + 0.1 * s, 1.0 * s, z, 0.3, 0.7)
+
+def rancho(esc, luz=1.0, dia=0.0, puerta=0.0, luna_pos=(9.0, 15.0, -52.0), semilla=2):
+    """rancho de adobe con techo plano en el desierto, de noche. luz: quinqué de dentro (0-1); puerta: 0 cerrada, 1 abierta;
+    dia: 0 noche, 1 amanecer. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(160, 160, ARENA), 32), mover(0, 0, -40), fondo=True)
+    for i in range(14):                                                                             # camino de tierra hasta la puerta
+        esc.add(plano(1.8, 1.02, (104, 90, 70)), mover(-1.3 + 0.12 * math.sin(i * 0.9), 0.01, 0.6 + i * 1.0), fondo=True, sesgo=6.0)
+    # muros
+    _frente(esc, -0.25, 0.0, ADOBE)
+    _frente(esc, -0.3, -0.25, CAL)
+    _caja_en(esc, -3.5, 0, -4.25, 3.5, 2.7, -4.0, ADOBE)
+    _caja_en(esc, -3.5, 0, -4.25, -3.25, 2.7, 0.0, ADOBE)
+    _caja_en(esc, 3.25, 0, -4.25, 3.5, 2.7, 0.0, ADOBE)
+    _caja_en(esc, -3.25, 0.01, -4.0, 3.25, 2.7, -3.95, CAL)
+    _caja_en(esc, -3.25, 0.01, -4.0, -3.2, 2.7, -0.3, CAL)
+    _caja_en(esc, 3.2, 0.01, -4.0, 3.25, 2.7, -0.3, CAL)
+    _caja_en(esc, -3.25, 0.0, -4.0, 3.25, 0.02, -0.3, (96, 70, 56))                                 # piso de barro
+    _caja_en(esc, -3.6, 2.7, -4.35, 3.6, 2.85, 0.1, (110, 84, 64))                                  # techo plano
+    for x0, x1, z0, z1 in ((-3.6, 3.6, -0.05, 0.1), (-3.6, 3.6, -4.35, -4.2), (-3.6, -3.45, -4.35, 0.1), (3.45, 3.6, -4.35, 0.1)):
+        _caja_en(esc, x0, 2.85, z0, x1, 3.1, z1, ADOBE)                                              # pretil
+    for k in range(7):                                                                              # puntas de las vigas
+        vx = -3.0 + k * 1.0
+        _caja_en(esc, vx - 0.08, 2.5, -0.1, vx + 0.08, 2.64, 0.35, (70, 50, 36), sesgo=0.1)
+        _caja_en(esc, vx - 0.08, 2.64, -4.0, vx + 0.08, 2.7, -0.3, (82, 60, 42))                     # vigas por dentro
+    # marco y repisa de la ventana, puerta de madera
+    _caja_en(esc, VEN_X0 - 0.1, VEN_Y0 - 0.08, -0.32, VEN_X1 + 0.1, VEN_Y0, 0.2, (92, 66, 46), sesgo=0.1)
+    _caja_en(esc, VEN_X0 - 0.12, VEN_Y1, -0.05, VEN_X1 + 0.12, VEN_Y1 + 0.1, 0.06, (92, 66, 46), sesgo=0.1)
+    for vx in (VEN_X0 - 0.12, VEN_X1):
+        _caja_en(esc, vx, VEN_Y0, -0.05, vx + 0.12, VEN_Y1, 0.06, (92, 66, 46), sesgo=0.1)
+    D_ = cadena(mover(-1.8, 0, -0.12), rot_y(-1.5 * puerta))
+    esc.add(caja(1.0, 2.1, 0.08, (74, 50, 34), base=True), cadena(D_, mover(0.5, 0, 0)), sesgo=0.15)
+    for k in range(4): esc.add(caja(0.04, 2.0, 0.1, (58, 40, 28), base=True), cadena(D_, mover(0.15 + k * 0.24, 0.05, 0)), sesgo=0.2)
+    # dentro: mesa, silla, quinqué, catre con sarape, repisa con santo, calendario
+    li = luz
+    _caja_en(esc, -2.3, 0.0, -3.0, -0.9, 0.76, -2.2, (90, 62, 42))
+    _caja_en(esc, -2.35, 0.72, -3.05, -0.85, 0.78, -2.15, (110, 78, 52), sesgo=0.05)
+    _caja_en(esc, -0.75, 0.0, -2.85, -0.35, 0.48, -2.45, (80, 56, 38)); _caja_en(esc, -0.4, 0.48, -2.85, -0.35, 1.0, -2.45, (80, 56, 38))
+    _caja_en(esc, -1.68, 0.78, -2.68, -1.52, 0.86, -2.52, (60, 60, 60), sesgo=0.1)
+    _caja_en(esc, -1.65, 0.86, -2.65, -1.55, 1.06, -2.55, tuple(int(v * max(0.15, li)) for v in (255, 200, 110)), emite=li > 0.05, sesgo=0.15)
+    _caja_en(esc, 1.4, 0.0, -3.9, 3.15, 0.45, -2.9, (96, 70, 50))
+    for k in range(5): _caja_en(esc, 1.4, 0.45, -3.9 + k * 0.2, 3.15, 0.52, -3.7 + k * 0.2, [(150, 40, 40), (200, 150, 50), (40, 90, 120), (190, 180, 160), (60, 110, 60)][k], sesgo=0.05)
+    _caja_en(esc, -2.9, 1.7, -3.95, -2.1, 1.75, -3.7, (90, 62, 42))
+    _caja_en(esc, -2.6, 1.75, -3.9, -2.4, 2.05, -3.8, (190, 170, 120), sesgo=0.1)                    # santito
+    _caja_en(esc, 0.2, 1.3, -3.95, 0.8, 2.0, -3.92, (200, 190, 170), sesgo=0.05)                     # calendario
+    _caja_en(esc, 0.25, 1.75, -3.92, 0.75, 1.95, -3.91, (170, 40, 40), sesgo=0.06)
+    # fuera: mezquites, nopales, cerca, cerros y luna
+    for k, (mx, mz) in enumerate(((-6.5, -1.5), (7.0, -6.0), (-12.0, -14.0), (14.0, -20.0))):
+        mezquite(esc, mx, mz, semilla=k + semilla)
+    for k in range(16):
+        lado = -1 if k % 2 else 1
+        nopal(esc, lado * rr.uniform(4.5, 20), rr.uniform(-30, 9), s=rr.uniform(0.7, 1.3), semilla=k)
+    for k in range(10):
+        mata(esc, (-1 if k % 2 else 1) * rr.uniform(2.5, 18), rr.uniform(-30, 10), r=rr.uniform(0.25, 0.5), col=(44, 46, 34))
+    cerca(esc, 4.5, 12.0, -10.0)
+    for k in range(6):
+        cx = -60 + k * 24 + rr.uniform(-5, 5)
+        esc.add(esfera(1.0, (34, 34, 46), 1), cadena(mover(cx, 0, -75), escala(rr.uniform(14, 22), rr.uniform(7, 14), 6)), sesgo=-5)
+    luz_cielo = 1.0 - dia
+    if luz_cielo > 0.3 and luna_pos:
+        luna(esc, *luna_pos, r=3.0); estrellas(esc, luna_pos, semilla=semilla)
+    L_ = [Luz(tuple(np.array(luna_pos, float) * 0.5), (150, 170, 230), 90.0, fuerza=0.7 * luz_cielo + 0.1)]
+    if li > 0.02:
+        L_.append(Luz((-1.6, 1.4, -2.5), (255, 186, 110), 6.5, fuerza=1.0 * li))
+        L_.append(Luz(((VEN_X0 + VEN_X1) / 2, 1.2, 0.9), (255, 176, 100), 2.6, fuerza=0.45 * li))   # lo que sale por la ventana
+    if dia > 0: L_.append(Luz((-20.0, 14.0, 30.0), (240, 170, 140), 80.0, fuerza=0.75 * dia))
+    return L_
+
+def criatura_lechuza(esc, x, y, z, yaw=0.0, alto=1.0, t=0.0, ojos=1.0, sonrisa=0.6, boca=0.0, alas=0.0, gira=0.0,
+                     inclina=0.0, parpado=0.0, cara="anciana"):
+    """La Lechuza: lechuza enorme (alto ~1 m posada) con cara de anciana: piel arrugada, ojos amarillos que brillan,
+    nariz ganchuda, sonrisa de dientes y pelo blanco y largo. alas: 0 plegadas, 1 abiertas. gira: giro de la cabeza (rad);
+    boca: 0 cerrada, 1 abierta (risa). cara="ramon": cara de hombre moreno con bigote (el final).
+    Devuelve el centro de la cara (mundo) y la matriz de la cara."""
+    u = alto
+    PL, PECHO, ALA = (72, 60, 48), (150, 132, 104), (58, 48, 38)
+    if cara == "ramon": PIEL, PELO, ARRUGA = (170, 124, 90), (30, 24, 20), (120, 84, 60)
+    else: PIEL, PELO, ARRUGA = (196, 182, 156), (214, 212, 204), (120, 104, 84)
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(u))
+    B = cadena(base, rot_x(0.3 * inclina))
+    esc.add(esfera(0.3, PL, 1), cadena(B, mover(0, 0.42, 0), escala(1.0, 1.35, 0.9)))                 # cuerpo
+    esc.add(esfera(0.25, PECHO, 1), cadena(B, mover(0, 0.4, 0.12), escala(0.85, 1.25, 0.55)), sesgo=0.02)   # pecho
+    for k in range(12):                                                                            # motas del pecho
+        mx, my = ((k * 37) % 7 - 3) * 0.045, 0.2 + (k % 4) * 0.1 + ((k * 13) % 3) * 0.02
+        esc.add(caja(0.025, 0.035, 0.01, (90, 70, 52)), cadena(B, mover(mx, my, 0.12 + 0.135 * math.sqrt(max(0, 1 - (mx / 0.21) ** 2 - ((my - 0.4) / 0.31) ** 2)))), sesgo=0.05)
+    esc.add(caja(0.26, 0.04, 0.3, ALA), cadena(B, mover(0, 0.08, -0.3), rot_x(0.5)))                  # cola
+    for lado in (-1, 1):                                                                           # alas
+        ang = lado * (0.12 + 1.9 * alas + 0.25 * alas * math.sin(t * 14))
+        A = cadena(B, mover(lado * 0.24, 0.66, -0.02), rot_z(ang))
+        L_ = 0.62 + 0.5 * alas
+        esc.add(esfera(0.3, ALA, 1), cadena(A, mover(0, -L_ * 0.5, 0), escala(0.38, L_ / 0.6, 0.9 - 0.6 * alas)))
+        for f in range(5):                                                                         # plumas largas de la punta
+            esc.add(caja(0.06, 0.24 + 0.2 * alas, 0.02, (46, 38, 30)), cadena(A, mover(0, -L_ * 0.9, -0.12 + f * 0.06), rot_x(0.1 * (f - 2))))
+        for g in range(3):                                                                         # garras sobre la repisa
+            gx = lado * 0.1 + (g - 1) * 0.035
+            segmento(esc, tuple((B @ np.array([gx, 0.05, 0.1, 1]))[:3]), tuple((B @ np.array([gx * 1.1, 0.0, 0.2, 1]))[:3]),
+                     0.018 * u, 0.008 * u, (40, 36, 32), n=4)
+        segmento(esc, tuple((B @ np.array([lado * 0.1, 0.18, 0.05, 1]))[:3]), tuple((B @ np.array([lado * 0.1, 0.03, 0.1, 1]))[:3]), 0.035 * u, 0.025 * u, (120, 108, 88), n=4)
+    H_ = cadena(B, mover(0, 0.98, 0.02), rot_y(gira), rot_z(0.18 * math.sin(gira * 3)))                # cabeza
+    esc.add(esfera(0.2, PL, 1), cadena(H_, escala(1.08, 0.98, 0.92)))
+    F_ = cadena(H_, mover(0, -0.01, 0.07))
+    rx, ry, rz = 0.135, 0.17, 0.11
+    esc.add(esfera(1.0, PIEL, 1), cadena(F_, escala(rx, ry, rz)), sesgo=0.02)                          # cara
+    def S(xl, yl):
+        return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def Q(xl, yl, dz=0.0): return tuple((F_ @ np.array([xl, yl, S(xl, yl) + dz, 1.0]))[:3])
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(F_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        ox, oy = dx * 0.05, 0.035
+        add(caja(0.066, 0.06, 0.01, (16, 8, 8)), ox, oy, -0.004, emite=True, sesgo=0.04)            # cuencas hundidas
+        add(caja(0.07, 0.025, 0.01, (60, 44, 36)), ox, oy - 0.04, -0.002, sesgo=0.035)                # bolsas
+        add(caja(0.04, 0.04, 0.01, tuple(int(v * ojos) for v in (255, 212, 60))), ox, oy, 0.004, emite=True, sesgo=0.07)
+        add(caja(0.014, 0.022, 0.01, (10, 4, 2)), ox, oy, 0.009, emite=True, sesgo=0.09)            # pupila
+        if parpado > 0:
+            add(caja(0.07, 0.062 * parpado, 0.012, ARRUGA), ox, oy + 0.031 - 0.031 * parpado, 0.012, sesgo=0.1)
+        add(caja(0.07, 0.012, 0.012, PELO if cara == "anciana" else (40, 30, 24)), ox, oy + 0.05, 0.004, rz_=dx * 0.3, sesgo=0.1)   # cejas
+        for j in range(3):                                                                         # patas de gallo
+            add(caja(0.03, 0.004, 0.006, ARRUGA), dx * 0.095, oy - 0.01 + (j - 1) * 0.014, 0.002, rz_=dx * (j - 1) * 0.4, sesgo=0.05)
+        add(caja(0.006, 0.05, 0.006, ARRUGA), dx * 0.06, -0.06, 0.002, rz_=dx * 0.35, sesgo=0.05)       # surco de la boca
+    for j in range(3):                                                                             # arrugas de la frente
+        add(caja(0.1 - 0.015 * j, 0.005, 0.006, ARRUGA), 0, 0.1 + j * 0.018, 0.001, sesgo=0.05)
+    segmento(esc, Q(0, 0.02, 0.0), Q(0, -0.035, 0.05), 0.018 * u, 0.008 * u, tuple(int(v * 0.9) for v in PIEL), n=4, sesgo=0.08)   # nariz ganchuda
+    segmento(esc, Q(0, -0.035, 0.05), Q(0, -0.05, 0.03), 0.008 * u, 0.004 * u, tuple(int(v * 0.85) for v in PIEL), n=3, sesgo=0.09)
+    ancho = 0.035 + 0.035 * sonrisa
+    my = -0.085
+    hb = 0.02 + 0.01 * sonrisa + 0.035 * boca
+    add(caja(ancho * 2, hb, 0.01, (24, 8, 8)), 0, my, -0.002, sesgo=0.05)
+    nd = int(4 + 4 * sonrisa)
+    for i in range(nd):                                                                            # dientes amarillos, desiguales
+        xl = -ancho + (i + 0.5) * 2 * ancho / nd
+        curva = 0.01 * (xl / max(ancho, 1e-3)) ** 2 * sonrisa
+        for dy, hg in ((hb / 2 - 0.006, 0.011), (-hb / 2 + 0.005, 0.009)):
+            if (i * 5 + int(dy > 0)) % 4 == 3: continue                                          # le faltan dientes
+            add(caja(2 * ancho / nd * 0.7, hg, 0.008, (200, 180, 110)), xl, my + dy + curva, 0.003, sesgo=0.08)
+    if cara == "ramon":
+        add(caja(0.1, 0.022, 0.014, PELO), 0, -0.06, 0.006, sesgo=0.1)                               # bigote
+        esc.add(esfera(0.17, PELO, 1), cadena(H_, mover(0, 0.07, 0.0), escala(1.0, 0.6, 0.95)), sesgo=0.01)
+    else:
+        for i in range(18):                                                                       # pelo blanco, largo y ralo (a los lados y detrás)
+            a = (-1 if i % 2 else 1) * (0.95 + (i // 2) * 0.2)
+            hx_, hz_ = 0.17 * math.sin(a), 0.15 * math.cos(a)
+            largo = 0.32 + 0.12 * ((i * 7) % 3) / 2 + (0.18 if abs(a) > 1.2 else 0.0)
+            sw = 0.03 * math.sin(t * 2 + i)
+            esc.add(caja(0.018, largo, 0.018, PELO if i % 3 else tuple(v - 40 for v in PELO)), cadena(H_, mover(hx_, 0.12, hz_ - 0.02), rot_y(a), rot_x(0.15 + sw), rot_z(0.12 * math.sin(a)),
+                                                           mover(0, -largo / 2, 0)), sesgo=0.0)
+        esc.add(esfera(0.205, PELO, 1), cadena(H_, mover(0, 0.04, -0.03), escala(1.06, 0.85, 0.95)), sesgo=-0.01)   # pelo de la coronilla
+    c = tuple((F_ @ np.array([0, 0.0, 0.0, 1.0]))[:3])
+    return c, F_
+
+def polvo(img, t, p=1.0, n=40, semilla=5, col=(196, 180, 150)):
+    """polvo y tierra que caen del techo (2D)"""
+    if p <= 0: return img
+    import random as _r
+    rr = _r.Random(semilla); d = ImageDraw.Draw(img)
+    for i in range(n):
+        x0 = rr.uniform(80, W - 80); v = rr.uniform(500, 1100); f = rr.uniform(0, 3)
+        y = ((t + f) * v) % (H + 200) - 100
+        s = rr.uniform(3, 9)
+        d.rectangle((x0 + 10 * math.sin(t * 3 + i), y, x0 + 10 * math.sin(t * 3 + i) + s, y + s * 1.6), fill=tuple(int(c * (0.5 + 0.5 * p)) for c in col))
+    return img
