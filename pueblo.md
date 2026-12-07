@@ -11,6 +11,7 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 
 ## Aprendizajes de los datos (se actualiza solo; el último manda)
 - **6/12/2026**: serie nueva, sin datos propios todavía.
+- **07/12/2026 (análisis)**: sin datos propios (se estrena el 8/12). Respaldo de la competencia para el formato largo: "2 vecinas murieron. Solo 1 olía a flores" (93 s, un pueblo con vecinas en traje típico, primera palabra "En Yucatán…") lleva 396 K en 6 días, y "Si Papá Noel te encuentra despierto esta noche… te lleva" (87 s) 345 K en 5 días. Las dos duran ~90 s y enganchan con **un contraste o una urgencia en el título** ("solo una…", "esta noche"). Úsalo: el título y el rótulo del fotograma 0 enfrentan dos cosas o ponen un plazo ("En este pueblo, dos casas no apagan la luz. Solo una tiene a alguien vivo"). En diciembre, una de cada dos costumbres puede ser navideña (posadas, Nochebuena, Misa de Gallo).
 
 ## Formato (OBLIGATORIO)
 1. **Fotograma 0:** plano oscuro del pueblo con lo más inquietante visible (todas las ventanas iluminadas con alguien mirando, una figura en la plaza, una puerta marcada) y un rótulo grande "EN ESTE PUEBLO…" + la amenaza en 2 líneas cortas.
