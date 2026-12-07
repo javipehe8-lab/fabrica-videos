@@ -470,3 +470,9 @@ def tr(s):
     if IDIOMA != "en": return s
     if s.startswith("PARTE "): return "PART " + s[6:]
     return EN.get(s, s)
+EN.update({"BUSCAR · RASTREADORES": "FIND MY · TRACKERS", "CEMENTERIO": "CEMETERY", "TU CASA": "YOUR HOUSE", "Mochila": "Backpack",
+           "Cementerio · ahora": "Cemetery · now", "EN TU CASA": "AT YOUR HOUSE", "En movimiento · ahora": "Moving · now",
+           "REPRODUCIR SONIDO": "PLAY SOUND", "Rastreador desconocido": "Unknown tracker", "VIAJA CONTIGO": "IS MOVING WITH YOU",
+           "SIN RASTREADOR": "NO TRACKER", "¡BIP!": "BEEP!", "MOCHILA DE TU HERMANITO": "YOUR LITTLE BROTHER'S BACKPACK",
+           "CEMENTERIO · AHORA": "CEMETERY · NOW", "SI A LAS 3 ALGO": "IF AT 3AM SOMETHING", "VIAJA CONTIGO…": "IS MOVING WITH YOU…",
+           "NO LO BUSQUES": "DON'T LOOK FOR IT", "BAJO LA CAMA": "UNDER THE BED"})

@@ -864,6 +864,35 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am39":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            def bip_(): t_ = T(0.16); return np.sin(2 * np.pi * 2600 * t_) * np.exp(-t_ * 14) * 0.3          # el rastreador
+            tierra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (rng.random(int(SR * d)) > 0.97) * 0.8   # tierra que cae
+            if n == "app":
+                put(sfx, sting(1.2) * 0.5, a, 0.9); put(sfx, vibra_(0.4), a + 0.1, 0.8)
+                put(sfx, beep(0.08, 900) * 0.4, a + 2.6, 0.5); put(sfx, sting(1.0) * 0.6, a + 4.5, 0.8)
+            if n == "mochila":
+                put(sfx, tierra_(D), a, 0.6); put(sfx, sting(0.9) * 0.6, a + 2.1, 0.7)
+            if n == "camina":
+                for i in range(8): put(sfx, beep(0.04, 700) * 0.25, a + 0.6 + i * 0.6, 0.4)
+                put(sfx, heartbeat(D, 70) * 0.35, a + 0.3, 0.4)
+            if n == "casa":
+                for i in range(3): put(sfx, beep(0.04, 800 + 150 * i) * 0.3, a + 0.3 + i * 0.4, 0.4)
+                put(sfx, sting(1.2) * 0.8, a + 1.6, 0.9); put(sfx, boom(1.6, 55), a + 1.6, 1.0)
+            if n == "alerta":
+                put(sfx, vibra_(0.9), a + 0.1, 0.9); put(sfx, beep(0.12, 1200) * 0.4, a + 0.2, 0.5)
+                put(sfx, vibra_(0.6), a + 3.9, 0.9); put(sfx, sting(1.0) * 0.6, a + 4.2, 0.8)
+            if n == "sonar":
+                put(sfx, beep(0.05, 1500) * 0.4, a + 1.0, 0.5)
+                for tt in (0.15, 0.75, 1.35, 1.95, 2.55): put(sfx, bip_(), a + 1.95 + tt, 0.9)
+                put(sfx, riser(2.4) * 0.4, a + 2.0, 0.4)
+            if n == "mano":
+                put(sfx, tierra_(2.6), a + 0.4, 0.6); put(sfx, bp(rng.normal(0, 1, int(SR * 1.6)), 200, 700) * 0.2, a + 1.4, 0.5)
+                for tt in (0.5, 1.7, 2.9, 4.1): put(sfx, bip_() * 0.6, a + tt, 0.7)
+                put(sfx, sting(0.9) * 0.6, a + 3.0, 0.7)
+            if n == "voz": put(sfx, sting(1.4) * 0.8, a, 0.9); put(sfx, susurro(1.2) * 0.4, a + 0.8, 0.5)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, boom(2.2, 45), a + D * 0.45, 1.3); put(sfx, sting(1.4), a + D * 0.45, 1.0)
+            continue
         if os.environ.get("EP") == "3am38":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             def gota_(): t_ = T(0.12); return np.sin(2 * np.pi * (1400 - 5000 * t_) * t_) * np.exp(-t_ * 45) * 0.35
