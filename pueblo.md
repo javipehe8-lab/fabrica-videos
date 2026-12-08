@@ -5,6 +5,11 @@
 ## Idea (pedida por Javi, 6/12/2026)
 Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas que todos cumplen y nadie explica. Empiezan siempre con "En este pueblo…" y duran **60-110 s** (formato más largo que el resto del canal). Ejemplo de tono: "En este pueblo, nadie cierra las cortinas por la noche. No es por confianza. Es para que vean que sigues dentro."
 
+## Cambio de Javi (8/12/2026) — OBLIGATORIO desde el episodio 1 rehecho
+- **Estilo visual BLOKITOS** (el del piloto "Servidor vacío"): el pueblo es un mundo del juego de bloques inventado "BLOKITOS" — casas, iglesia, plaza, pozo y vecinos hechos de bloques con colores vivos pero de noche, con las piezas de `stick/bloques3d.py` (avatar_bloque, mundo_bloques, plataforma…) más las que hagan falta en `stick/pueblo3d.py` versión bloques. Diseño 100 % propio (mismos LÍMITES que bloques.md: nada de nombres, logos, avatares o interfaces de juegos reales). Sin rótulo de serie arriba a la izquierda (`TITULO = ""`).
+- **Música tipo tendencia del contenido vertical**: estilo `phonk` de `sonido.py` (el género que más suena en Shorts/TikTok de terror), más alto que en otras series pero siempre por debajo de la voz. No se meten canciones con derechos (YouTube las detecta y silencia o bloquea el vídeo); si Javi quiere un sonido concreto de moda, lo añade él desde la app al subir.
+- **Narrador más rápido**: `VEL_NARRADOR = 1.18` en el guion (y pausas más cortas). Con eso el episodio queda más cerca de 60-80 s.
+
 ## Por qué y riesgo (datos del canal)
 - Las historias largas pierden gente: Hilos 2 (77 s) se vio al 41 %. Para que 1-2 min funcione, hay que dar una razón para quedarse **cada 12-15 s**: estructura en 3-5 "cosas" o reglas numeradas que van escalando, y la peor al final.
 - Se mide a las 2 semanas: si el % medio visto baja del 35 % o se queda por debajo de 700 visitas, se acorta o se retira (lo decide la tarea de análisis; parrilla.md).
@@ -29,7 +34,7 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 ## Técnica
 - Motor 3D estilo PS2 (`stick/motor3d.py`, `stick/escenarios3d.py`, `stick/turno3d.py`). Piezas nuevas reutilizables en `stick/pueblo3d.py`: `casa_pueblo(...)`, `calle_pueblo(...)`, `plaza(...)`, `iglesia(...)`, `pozo(...)`, `vecino(...)` (figura quieta mirando), `numero_bloque(img, n)` (número grande para los bloques).
 - Prefijo de archivos y EP: `pueblo` · serie en la cola: `pueblo`. `stick/guionpuebloK.py`, `stick/escenaspuebloK.py`; `bash hacer_episodio.sh puebloK` → `videos/pueblo/En_Este_Pueblo_K.mp4` (añade el caso al script).
-- `MUSICA`: "piano" o "caja" (misterio), sin repetir la del episodio anterior.
+- `MUSICA = "phonk"` (ver "Cambio de Javi").
 
 ## Banco de ideas (usa la primera sin [HECHA])
 1. [HECHA] **Las cortinas abiertas**: nadie las cierra de noche; si ven una cerrada, entran a ver por qué.

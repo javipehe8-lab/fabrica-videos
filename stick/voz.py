@@ -165,6 +165,9 @@ def main(out):
             if con_edge and quien == "NARRADOR" and getattr(_G, "RITMO", True):
                 vel = REPARTO[quien][1]          # el ritmo sustituye a la prosodia genérica de arriba
                 f, hz, pausa = ritmo(st, quien, mk, len(parts), len(tz)); vel *= f
+            if quien == "NARRADOR":
+                vel *= getattr(_G, "VEL_NARRADOR", 1.0)            # el guion puede acelerar al narrador (p. ej. 1.15)
+                if pausa is not None: pausa *= 1 / getattr(_G, "VEL_NARRADOR", 1.0)
             if con_edge and vname in EDGE:
                 ev = getattr(_G, "EDGE_VOCES", {}).get(quien)     # el guion puede elegir voz de Edge por personaje
                 w = edge(s, vel, ev or (getattr(_G, "EDGE_NARRADOR", EDGE_NARRADOR) if quien == "NARRADOR" else EDGE[vname]), hz)
