@@ -47,4 +47,5 @@ El primer comentario NO se puede programar desde Studio (solo se puede comentar 
 
 - **pueblo (desde el 8/12/2026)**: martes, jueves y sábado a las 21:00. **bloques**: solo se sube si su estado es "pendiente" (los "revisar" esperan a Javi); va en la primera franja de 21:00 libre.
 
-- **"estado": "manual"** (desde el 8/12/2026, serie "pueblo"): NO se suben desde el ordenador; los sube Javi desde el móvil con un sonido de Shorts. Ignóralos (no cuentan como pendientes ni ocupan franja automáticamente).
+
+- **Música de "pueblo" (desde el 8/12/2026)**: los vídeos de la serie "pueblo" vienen SIN música. Después de programarlos (y cuando YouTube termine de procesarlos), ábrelo en https://studio.youtube.com/video/<ID>/editor → "Empezar" si sale → "Audio" (+) → en "Buscar o filtrar biblioteca" escribe "phonk" (si ya se usó la primera pista, prueba la siguiente o busca "dark") → pulsa "+" en la pista elegida (evita repetir la del episodio anterior; apunta el nombre en cola_youtube.json, campo "musica") → baja el volumen/mezcla de la pista para que la VOZ se oiga claramente por encima → "Guardar" (y confirma). Pistas ya vistas en la biblioteca con "phonk": Music of Ecstasy (Phonk), Musica Eletronica Pesada, Digifunk, Fog Mist. Si el editor falla 2 veces, deja el vídeo como está (se publica sin música) y avisa a Javi.
