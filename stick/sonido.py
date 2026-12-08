@@ -901,6 +901,34 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am41":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            def dingdong_():                                                                   # el timbre: dos notas
+                a_ = T(0.5); b_ = T(0.9)
+                return np.concatenate([np.sin(2 * np.pi * 784 * a_) * np.exp(-a_ * 5), np.sin(2 * np.pi * 622 * b_) * np.exp(-b_ * 3.5)]) * 0.35
+            def cascabeles_(d):                                                                # cascabeles lejanos, lentos
+                x = bp(rng.normal(0, 1, int(SR * d)), 5000, 9000)
+                return x * (np.sin(2 * np.pi * 3.2 * T(d)) > 0.55) * 0.25
+            viento_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 500) * 0.35
+            if n == "timbre":
+                put(sfx, dingdong_(), a, 0.9); put(sfx, sting(1.2) * 0.5, a + 0.05, 0.7)
+            if n == "saluda":
+                put(sfx, cascabeles_(D), a, 0.35); put(sfx, viento_(D), a, 0.3)
+            if n == "foto":
+                put(sfx, chime() * 0.4, a + 0.2, 0.4)
+            if n == "mensaje":
+                put(sfx, beep(0.06, 1200) * 0.4, a + 0.3, 0.5)
+                put(sfx, vibra_(0.4), a + 1.55, 0.8); put(sfx, vibra_(0.4), a + 3.7, 0.8); put(sfx, sting(1.0) * 0.6, a + 3.75, 0.8)
+            if n == "traje":
+                put(sfx, susurro(D) * 0.15, a, 0.3); put(sfx, sting(1.2) * 0.6, a + 4.2, 0.8)
+            if n == "vacio":
+                put(sfx, glitch(0.6) * 0.5, a, 0.6); put(sfx, viento_(D), a, 0.35); put(sfx, riser(2.0) * 0.4, a + 1.6, 0.5)
+            if n == "abre":
+                put(sfx, portazo(1.2) * 0.4, a + 0.2, 0.5); put(sfx, viento_(D), a + 0.3, 0.5); put(sfx, cascabeles_(D - 0.5), a + 0.8, 0.5)
+            if n == "mira":
+                put(sfx, cascabeles_(1.6), a, 0.4); put(sfx, sting(1.3) * 0.8, a + 2.2, 0.9); put(sfx, boom(1.4, 55), a + 2.25, 0.9)
+            if n == "final": put(sfx, static(D * 0.5) * 0.3, a, 0.4); put(sfx, dingdong_(), a + 0.3, 0.6); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am40":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             pagina_ = lambda: bp(rng.normal(0, 1, int(SR * 0.35)), 1500, 6000) * np.exp(-T(0.35) * 9) * 0.35   # pasar página

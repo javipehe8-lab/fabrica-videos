@@ -476,3 +476,9 @@ EN.update({"BUSCAR · RASTREADORES": "FIND MY · TRACKERS", "CEMENTERIO": "CEMET
            "SIN RASTREADOR": "NO TRACKER", "¡BIP!": "BEEP!", "MOCHILA DE TU HERMANITO": "YOUR LITTLE BROTHER'S BACKPACK",
            "CEMENTERIO · AHORA": "CEMETERY · NOW", "SI A LAS 3 ALGO": "IF AT 3AM SOMETHING", "VIAJA CONTIGO…": "IS MOVING WITH YOU…",
            "NO LO BUSQUES": "DON'T LOOK FOR IT", "BAJO LA CAMA": "UNDER THE BED"})
+EN.update({"TIMBRE": "DOORBELL", "Hay alguien en tu puerta": "Someone is at your door", "PUERTA PRINCIPAL": "FRONT DOOR", "EN DIRECTO": "LIVE",
+           "NOCHEBUENA · 22:14": "CHRISTMAS EVE · 10:14 PM", "¿eres tú el Papá Noel\nde la puerta?": "is that you, the Santa\nat the door?",
+           "me dormí a las 12": "i went to bed at 12", "mi traje está aquí,\nen mi cuarto": "my suit is right here,\nin my room",
+           "Papá": "Dad", "en línea": "online", "¿ENTONCES QUIÉN?": "THEN WHO?", "¿DÓNDE ESTÁ?": "WHERE IS HE?",
+           "SI A LAS 3 PAPÁ NOEL": "IF AT 3AM SANTA", "TOCA TU TIMBRE…": "RINGS YOUR DOORBELL…", "NO LE": "DON'T LET", "ABRAS": "HIM IN",
+           "¿TÚ LE HABRÍAS ABIERTO?": "WOULD YOU HAVE OPENED?"})
