@@ -169,6 +169,7 @@ def _reverb(x, dec=0.45):
     return out
 
 def musica_estilo(total, cuts, estilo, seed=0):
+    if estilo == "ninguna": return np.zeros_like(T(total))   # sin música: la pone Javi con un sonido de Shorts desde la app
     t = T(total); out = np.zeros_like(t); r = np.random.default_rng(seed)
     fin = cuts.get("final", (total, total))[0]
     def put_(x, at, g=1.0):

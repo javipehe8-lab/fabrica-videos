@@ -7,7 +7,7 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 
 ## Cambio de Javi (8/12/2026) — OBLIGATORIO desde el episodio 1 rehecho
 - **Estilo visual BLOKITOS** (el del piloto "Servidor vacío"): el pueblo es un mundo del juego de bloques inventado "BLOKITOS" — casas, iglesia, plaza, pozo y vecinos hechos de bloques con colores vivos pero de noche, con las piezas de `stick/bloques3d.py` (avatar_bloque, mundo_bloques, plataforma…) más las que hagan falta en `stick/pueblo3d.py` versión bloques. Diseño 100 % propio (mismos LÍMITES que bloques.md: nada de nombres, logos, avatares o interfaces de juegos reales). Sin rótulo de serie arriba a la izquierda (`TITULO = ""`).
-- **Música tipo tendencia del contenido vertical**: estilo `phonk` de `sonido.py` (el género que más suena en Shorts/TikTok de terror), más alto que en otras series pero siempre por debajo de la voz. No se meten canciones con derechos (YouTube las detecta y silencia o bloquea el vídeo); si Javi quiere un sonido concreto de moda, lo añade él desde la app al subir.
+- **Música = un SONIDO DE SHORTS en tendencia que añade Javi desde la app de YouTube** (solo se puede desde el móvil: Crear → Short → subir vídeo → "Añadir sonido"; YouTube Studio en el ordenador no lo permite). Por eso el vídeo se fabrica **SIN música** (`MUSICA = "ninguna"`): solo voz y efectos, con la voz bien alta para que se oiga por encima del sonido. Y estos vídeos NO los sube la tarea automática: van a la cola con `"estado": "manual"` y se le mandan a Javi el vídeo, el título y la descripción para que lo suba él con el sonido.
 - **Narrador más rápido**: `VEL_NARRADOR = 1.18` en el guion (y pausas más cortas). Con eso el episodio queda más cerca de 60-80 s.
 
 ## Por qué y riesgo (datos del canal)
@@ -34,7 +34,7 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 ## Técnica
 - Motor 3D estilo PS2 (`stick/motor3d.py`, `stick/escenarios3d.py`, `stick/turno3d.py`). Piezas nuevas reutilizables en `stick/pueblo3d.py`: `casa_pueblo(...)`, `calle_pueblo(...)`, `plaza(...)`, `iglesia(...)`, `pozo(...)`, `vecino(...)` (figura quieta mirando), `numero_bloque(img, n)` (número grande para los bloques).
 - Prefijo de archivos y EP: `pueblo` · serie en la cola: `pueblo`. `stick/guionpuebloK.py`, `stick/escenaspuebloK.py`; `bash hacer_episodio.sh puebloK` → `videos/pueblo/En_Este_Pueblo_K.mp4` (añade el caso al script).
-- `MUSICA = "phonk"` (ver "Cambio de Javi").
+- `MUSICA = "ninguna"` (ver "Cambio de Javi").
 
 ## Banco de ideas (usa la primera sin [HECHA])
 1. [HECHA] **Las cortinas abiertas**: nadie las cierra de noche; si ven una cerrada, entran a ver por qué.

@@ -46,3 +46,5 @@ El primer comentario NO se puede programar desde Studio (solo se puede comentar 
 - **Segundo 3AM (desde el 4/12/2026)**: "3am" tiene DOS franjas: 19:00 todos los días y además 21:00 los lunes, miércoles y viernes (`cola_youtube.json["dias"]["3am_21"]`). Los "3am" pendientes se reparten por orden en la primera franja libre de las dos (sin dejar huecos a las 19:00). "hilos" solo sale los domingos a las 21:00.
 
 - **pueblo (desde el 8/12/2026)**: martes, jueves y sábado a las 21:00. **bloques**: solo se sube si su estado es "pendiente" (los "revisar" esperan a Javi); va en la primera franja de 21:00 libre.
+
+- **"estado": "manual"** (desde el 8/12/2026, serie "pueblo"): NO se suben desde el ordenador; los sube Javi desde el móvil con un sonido de Shorts. Ignóralos (no cuentan como pendientes ni ocupan franja automáticamente).
