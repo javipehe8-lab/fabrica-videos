@@ -5,10 +5,12 @@
 #   4) nunca mires a un vecino a los ojos a través del vidrio: mira lo que tienes detrás.
 # Giro: las cortinas no son para vigilarte a ti, sino a lo que vive en las casas. En tu ventana hay dos velas y vives solo…
 # y alguien a tu espalda acaba de cerrar la cortina: el pueblo entero espera frente a tu casa.
+# Rehecho el 8/12/2026 en estilo BLOKITOS (pueblo de bloques de noche, vecinos-avatar), sin música y con narrador más rápido.
 TITULO = ""
 PARTE = None
-ESTILO = "ps2_3d"
-MUSICA = "piano"
+MUSICA = "ninguna"          # Javi 8/12: le pone él un sonido de Shorts en tendencia desde la app
+VEL_NARRADOR = 1.18          # narrador más rápido (pueblo.md, "Cambio de Javi")
+# Estilo visual BLOKITOS (juego de bloques inventado): sin filtro PS2, como el piloto bloque1
 VOCES = {"VECINA": ("ef_dora", 0.95, -1)}
 EDGE_VOCES = {"VECINA": "es-US-PalomaNeural"}
 ETIQUETAS = {"VECINA": "VECINA"}

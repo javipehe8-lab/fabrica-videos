@@ -139,7 +139,16 @@ def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, ca
         if c == "sonrisa":
             esc.add(caja(0.5, 0.05, 0.03, oscuro), cadena(HC, mover(0, -0.15, 0.34)))
             for dx in (-0.25, 0.25): esc.add(caja(0.05, 0.12, 0.03, oscuro), cadena(HC, mover(dx, -0.1, 0.34)))
-    P = lambda px, py, pz: tuple((HC @ np.array([px, py, pz, 1.0]))[:3])
+    if c == "mirada":                     # vecino que te mira: ojos blancos que brillan en la oscuridad, sin boca
+        for dx in (-0.15, 0.15):
+            esc.add(caja(0.18, 0.16, 0.03, (255, 255, 240)), cadena(HC, mover(dx, 0.05, 0.34)), True, sesgo=0.02)
+            esc.add(caja(0.05, 0.05, 0.03, oscuro), cadena(HC, mover(dx, 0.05, 0.36)), True, sesgo=0.04)
+    if c == "hueca":                      # lo que vive en las casas: cuencas negras enormes con un punto blanco
+        for dx in (-0.15, 0.15):
+            esc.add(caja(0.2, 0.26, 0.03, (4, 2, 6)), cadena(HC, mover(dx, 0.02, 0.34)), True, sesgo=0.02)
+            esc.add(caja(0.05, 0.05, 0.03, (255, 255, 255)), cadena(HC, mover(dx, 0.0, 0.36)), True, sesgo=0.04)
+        esc.add(caja(0.36, 0.04, 0.03, (4, 2, 6)), cadena(HC, mover(0, -0.2, 0.34)), True, sesgo=0.02)
+    P =lambda px, py, pz: tuple((HC @ np.array([px, py, pz, 1.0]))[:3])
     return dict(cabeza=P(0, 0, 0), cara=[P(-0.33, 0.33, 0.335), P(0.33, 0.33, 0.335), P(0.33, -0.33, 0.335), P(-0.33, -0.33, 0.335)])
 
 def proyectar(cam, p):
@@ -284,3 +293,340 @@ def en_vivo(img, x, y, t=0.0, s=1.0):
     if int(t * 2.5) % 2 == 0: d.ellipse((x, y - 16 * s, x + 32 * s, y + 16 * s), fill=ROJO)
     d.text((x + 46 * s, y), tr("EN VIVO"), font=fj(int(44 * s)), fill=(255, 255, 255), anchor="lm", stroke_width=4, stroke_fill=(0, 0, 0))
     return img
+
+# =====================================================================================================
+# PUEBLO DE BLOQUES ("EN ESTE PUEBLO…" en estilo BLOKITOS, desde el 8/12/2026). Ver pueblo.md.
+#   esc = escena_pueblo_b()
+#   L, info = calle_b(esc, casas={11: dict(cortinas=(1, 1))}, t=t)    # calle a lo largo de z; casas a x=±CALLE_X; iglesia al fondo
+#   vecino_b(esc, x, z, yaw, k)                                       # vecino-avatar quieto, mirando (ojos que brillan)
+#   habitante_b(esc, x, z, yaw)                                        # lo que vive en las casas (alto, negro, cuencas vacías)
+#   L = sala_b(esc, cortina=0, velas=2, fuera=[...])                   # tu salón: ventana en z=0, la calle fuera (z > 0)
+#   L = plaza_b(esc, t)                                                # plaza con pozo, casas alrededor e iglesia
+#   img = render_bloques(esc, cam, L, CIELO_PUEBLO)
+#   img = placa(img, cam, pos, "vecino_07")  · numero_juego(img, n, t) · rotulo_pueblo_b(img, lineas, t) · tarjeta_pueblo_b(img, t)
+# =====================================================================================================
+CIELO_PUEBLO = ((6, 4, 30), (52, 22, 92))
+NIEBLA_PUEBLO = ((30, 18, 64), 20.0, 70.0)
+CESPED = ((30, 104, 58), (24, 86, 50))
+PIEDRA = ((84, 82, 118), (70, 68, 102))
+COLS_CASA = [(236, 80, 120), (50, 160, 230), (250, 150, 40), (110, 200, 60), (160, 90, 230), (50, 200, 180), (250, 100, 60), (230, 196, 50)]
+TEJADOS = [(140, 36, 70), (40, 60, 160), (180, 60, 30), (40, 110, 50), (84, 40, 140), (26, 110, 110)]
+CORTINAS = [(255, 120, 170), (120, 220, 255), (255, 200, 90), (190, 255, 120)]
+CORT_CERRADA = (210, 24, 56)
+LUZ_VEN = (255, 214, 110)
+SIL = (14, 8, 24)
+CALLE_X = 4.6
+CASAS_Zb = [6.0, -0.4, -6.8, -13.2, -19.6, -26.0, -32.4]
+VECINOS = [dict(cabeza=(232, 170, 120), torso=(150, 40, 60), brazos=(232, 170, 120), piernas=(40, 40, 70), cara="mirada", gorra=None),
+           dict(cabeza=(190, 130, 90), torso=(40, 90, 160), brazos=(40, 90, 160), piernas=(30, 30, 40), cara="mirada", gorra=(60, 40, 30), mangas=True),
+           dict(cabeza=(240, 200, 150), torso=(90, 140, 50), brazos=(240, 200, 150), piernas=(70, 40, 30), cara="mirada", gorra=None),
+           dict(cabeza=(150, 100, 70), torso=(110, 50, 140), brazos=(110, 50, 140), piernas=(40, 30, 50), cara="mirada", gorra=(30, 30, 36), mangas=True),
+           dict(cabeza=(220, 160, 110), torso=(200, 120, 30), brazos=(220, 160, 110), piernas=(50, 50, 60), cara="mirada", gorra=None),
+           dict(cabeza=(200, 150, 110), torso=(40, 130, 120), brazos=(40, 130, 120), piernas=(40, 36, 30), cara="mirada", gorra=(120, 30, 40), mangas=True)]
+AV_VECINA = dict(cabeza=(226, 176, 136), torso=(110, 40, 120), brazos=(110, 40, 120), piernas=(50, 30, 60), cara="mirada", gorra=(200, 200, 210), mangas=True)
+AV_HABITANTE = dict(cabeza=(236, 234, 240), torso=(10, 8, 14), brazos=(10, 8, 14), piernas=(10, 8, 14), cara="hueca", gorra=None)
+AV_FAMILIA = [dict(cabeza=(160, 158, 166), torso=(110, 108, 118), brazos=(110, 108, 118), piernas=(80, 80, 88), cara="normal", gorra=None, mangas=True),
+              dict(cabeza=(160, 158, 166), torso=(124, 120, 130), brazos=(160, 158, 166), piernas=(80, 80, 88), cara="normal", gorra=(130, 130, 136)),
+              dict(cabeza=(160, 158, 166), torso=(100, 100, 110), brazos=(100, 100, 110), piernas=(80, 80, 88), cara="normal", gorra=None, mangas=True)]
+
+def escena_pueblo_b(amb=0.42, niebla=None):
+    esc = Escena(niebla=niebla or NIEBLA_PUEBLO, amb=amb, cielo=CLAVE); esc.etiquetas = []
+    return esc
+
+def _bx(esc, M, x0, y0, z0, x1, y1, z1, col, emite=False, sesgo=0.0, fondo=False):
+    esc.add(caja(x1 - x0, y1 - y0, z1 - z0, col), cadena(M, mover((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), emite, fondo, sesgo)
+
+def _pt(M, x, y, z): return tuple((M @ np.array([x, y, z, 1.0]))[:3])
+
+def ventana_b(esc, M, wx, wy0, wy1, ww=1.1, cortina=0.0, col_cort=None, sil=(), velas=0, luz=1.0, t=0.0):
+    """ventana de bloques en la fachada local z=0 (mira a +z). cortina 0 abierta - 1 cerrada.
+    sil: [(x_rel, "v"|"alto")] siluetas mirando (v = vecino cuadrado; alto = lo que vive en las casas, con ojos). velas: en el alféizar."""
+    x0, x1 = wx - ww / 2, wx + ww / 2; marco = (36, 22, 40)
+    for (a0, b0, a1, b1) in ((x0 - 0.14, wy0 - 0.14, x0, wy1 + 0.14), (x1, wy0 - 0.14, x1 + 0.14, wy1 + 0.14),
+                             (x0, wy1, x1, wy1 + 0.14), (x0, wy0 - 0.14, x1, wy0), (wx - 0.05, wy0, wx + 0.05, wy1)):
+        _bx(esc, M, a0, b0, -0.02, a1, b1, 0.12, marco, sesgo=0.35)
+    _bx(esc, M, x0, wy0, 0.0, x1, wy1, 0.03, tuple(int(v * (0.12 + 0.88 * luz)) for v in LUZ_VEN), emite=True, sesgo=0.1)
+    cc = CORT_CERRADA if cortina > 0.5 else (col_cort or CORTINAS[0])
+    cw = ww * (0.14 + 0.36 * cortina)
+    for s in (-1, 1):
+        a = wx + s * ww / 2; b = a - s * cw
+        _bx(esc, M, min(a, b), wy0, 0.04, max(a, b), wy1, 0.06, _osc(cc, 0.45 + 0.5 * luz), emite=True, sesgo=0.2)
+    if cortina < 0.7:
+        for (sx, tipo) in sil:
+            px = wx + sx * ww
+            if tipo == "alto":
+                _bx(esc, M, px - 0.11, wy0, 0.07, px + 0.11, wy1 - 0.02, 0.08, SIL, emite=True, sesgo=0.3)
+                _bx(esc, M, px - 0.15, wy1 - 0.42, 0.07, px + 0.15, wy1 - 0.02, 0.085, SIL, emite=True, sesgo=0.31)
+                for dx in (-0.065, 0.065): _bx(esc, M, px + dx - 0.035, wy1 - 0.3, 0.09, px + dx + 0.035, wy1 - 0.23, 0.1, (255, 255, 255), emite=True, sesgo=0.33)
+            else:
+                hy = wy0 + 0.5 * (wy1 - wy0)
+                _bx(esc, M, px - 0.22, wy0, 0.08, px + 0.22, hy - 0.05, 0.09, SIL, emite=True, sesgo=0.32)
+                _bx(esc, M, px - 0.14, hy - 0.05, 0.08, px + 0.14, hy + 0.23, 0.095, SIL, emite=True, sesgo=0.34)
+    _bx(esc, M, x0 - 0.2, wy0 - 0.22, -0.02, x1 + 0.2, wy0 - 0.08, 0.3, (110, 100, 130), sesgo=0.4)       # alféizar
+    for i in range(velas):
+        vx = x0 + ww * (i + 0.5) / velas; fl = 1 + 0.25 * math.sin(t * 11 + i * 2.1)
+        _bx(esc, M, vx - 0.05, wy0 - 0.08, 0.14, vx + 0.05, wy0 + 0.14, 0.24, (250, 246, 230), emite=True, sesgo=0.5)
+        _bx(esc, M, vx - 0.035, wy0 + 0.14, 0.16, vx + 0.035, wy0 + 0.14 + 0.1 * fl, 0.22, (255, 170, 40), emite=True, sesgo=0.55)
+    return _pt(M, wx, (wy0 + wy1) / 2, 0.1)
+
+def casa_b(esc, x, z, yaw, col=COLS_CASA[0], tejado=TEJADOS[0], ancho=5.0, alto=3.4, fondo=4.0, cortinas=(0.0, 0.0), col_cort=None,
+           sil=((), ()), velas=(0, 0), luz=1.0, t=0.0, farol=True, puerta_x=0.0):
+    """casa de bloques con tejado escalonado, dos ventanas iluminadas, puerta y farol. (x, z) = centro de la fachada; yaw: hacia dónde mira."""
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    _bx(esc, M, -ancho / 2, 0, -fondo, ancho / 2, alto, 0, col)
+    osc = _osc(col, 0.6)
+    for sx in (-1, 1): _bx(esc, M, sx * ancho / 2 - 0.25, 0, -0.25, sx * ancho / 2 + 0.25, alto + 0.05, 0.12, osc, sesgo=0.05)    # esquinas de bloque
+    _bx(esc, M, -ancho / 2, 0, -0.02, ancho / 2, 0.5, 0.08, _osc(col, 0.45), sesgo=0.02)                                          # zócalo
+    for k in range(4):                                                                                                             # tejado escalonado
+        dd = fondo + 0.8 - k * 1.25
+        if dd <= 0.2: break
+        _bx(esc, M, -ancho / 2 - 0.3, alto + k * 0.55, -fondo / 2 - dd / 2, ancho / 2 + 0.3, alto + (k + 1) * 0.55, -fondo / 2 + dd / 2,
+            tejado if k % 2 == 0 else _osc(tejado, 0.8))
+    _bx(esc, M, puerta_x - 0.6, 0, 0.0, puerta_x + 0.6, 2.3, 0.1, (70, 40, 30), sesgo=0.1)
+    _bx(esc, M, puerta_x + 0.3, 1.1, 0.1, puerta_x + 0.42, 1.22, 0.16, AMARILLO, sesgo=0.2)
+    V = [ventana_b(esc, M, sx * ancho * 0.3, 1.1, 2.6, cortina=cortinas[i], col_cort=col_cort, sil=sil[i], velas=velas[i], luz=luz, t=t)
+         for i, sx in enumerate((-1, 1))]
+    fp = None
+    if farol:
+        _bx(esc, M, puerta_x + 0.85, 2.3, 0.05, puerta_x + 1.25, 2.75, 0.45, (255, 200, 90), emite=True, sesgo=0.2)
+        _bx(esc, M, puerta_x + 0.8, 2.75, 0.0, puerta_x + 1.3, 2.85, 0.5, (40, 30, 40), sesgo=0.25)
+        fp = _pt(M, puerta_x + 1.05, 2.5, 0.9)
+    return dict(ventanas=V, puerta=_pt(M, puerta_x, 1.2, 0.3), farol=fp, M=M)
+
+def suelo_b(esc, x0=-26, x1=26, z0=14, z1=-58, calle=(-CALLE_X + 0.4, CALLE_X - 0.4), paso=4.0):
+    """césped en baldosas grandes y calle de piedra en baldosas de 2 m (tablero de dos tonos)"""
+    nz = int((z0 - z1) / paso)
+    tramos = [(x0, calle[0]), (calle[1], x1)] if calle else [(x0, x1)]     # el césped no pisa la calle (orden de dibujo limpio)
+    for j in range(nz):
+        zz = z0 - (j + 0.5) * paso
+        for (a, b) in tramos:
+            xx = b if a == x0 and calle else a; i = 0
+            while (xx > a + 0.01) if (a == x0 and calle) else (xx < b - 0.01):
+                if a == x0 and calle:
+                    w_ = min(paso, xx - a); cx = xx - w_ / 2; xx -= w_
+                else:
+                    w_ = min(paso, b - xx); cx = xx + w_ / 2; xx += w_
+                esc.add(plano(w_, paso, CESPED[(i + j) % 2]), mover(cx, -0.02, zz), False, True)
+                i += 1
+    if calle:
+        cw = calle[1] - calle[0]; n = int(cw / 2)
+        for j in range(int((z0 - z1) / 2)):
+            for i in range(n):
+                esc.add(plano(cw / n, 2.0, PIEDRA[(i + j) % 2]), mover(calle[0] + cw / n * (i + 0.5), 0.0, z0 - j * 2 - 1), False, True, 1.0)
+
+def cielo_b(esc, semilla=5, luna_pos=(-16, 26, -72)):
+    r = np.random.default_rng(semilla)
+    lx, ly, lz = luna_pos
+    esc.add(caja(7, 7, 0.5, (250, 246, 220)), cadena(mover(lx, ly, lz), rot_y(0.2)), "cielo", True)
+    _cubo(esc, lx - 1.5, ly + 1.0, lz + 0.5, 1.3, (220, 214, 186), emite="cielo", sz=0.6)
+    _cubo(esc, lx + 1.6, ly - 1.4, lz + 0.5, 1.0, (220, 214, 186), emite="cielo", sz=0.6)
+    for _ in range(40):
+        a = r.uniform(-1.5, 1.5); el = r.uniform(0.2, 0.9); R_ = 85
+        sx, sy, sz = R_ * math.sin(a) * math.cos(el), R_ * math.sin(el), -R_ * math.cos(a) * math.cos(el)
+        s = r.uniform(0.4, 0.9)
+        esc.add(caja(s, s, s, (255, 255, 235)), mover(sx, sy, sz), "cielo", True)
+    for k in range(6):                                                                       # cerros de bloques al fondo
+        esc.add(caja(14, 6 + 3 * (k % 3), 8, (24, 40, 46)), mover(-45 + k * 18, 2 + 1.5 * (k % 3), -78), False, True)
+
+def iglesia_b(esc, x=0.0, z=-42.0, yaw=0.0, campana=0.0, luz=1.0):
+    """iglesia de bloques: nave, tejado escalonado, campanario con campana amarilla que se balancea, ventana redonda (cuadrada) que brilla"""
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    PAL = (200, 196, 230); OSC = (150, 140, 190)
+    _bx(esc, M, -4.5, 0, -9, 4.5, 7.0, 0, PAL)
+    for k in range(5):
+        w = 10.0 - k * 2.0
+        _bx(esc, M, -w / 2, 7.0 + k * 0.7, -9.2, w / 2, 7.7 + k * 0.7, 0.3, (120, 40, 90) if k % 2 == 0 else (150, 50, 110))
+    _bx(esc, M, -1.3, 0, 0, 1.3, 3.8, 0.12, (70, 40, 30), sesgo=0.1)
+    _bx(esc, M, -0.9, 4.6, 0, 0.9, 6.4, 0.08, _osc(LUZ_VEN, 0.2 + 0.8 * luz), emite=True, sesgo=0.1)
+    _bx(esc, M, -0.08, 4.6, 0.08, 0.08, 6.4, 0.12, (30, 20, 40), sesgo=0.2); _bx(esc, M, -0.9, 5.42, 0.08, 0.9, 5.58, 0.12, (30, 20, 40), sesgo=0.2)
+    _bx(esc, M, 4.5, 0, -3.5, 8.0, 13.0, 0, OSC)                                              # campanario
+    _bx(esc, M, 5.2, 10.0, 0.0, 7.3, 12.2, 0.05, (10, 6, 20), sesgo=0.05)
+    cm = cadena(M, mover(6.25, 12.0, 0.15), rot_z(campana))
+    esc.add(caja(0.9, 1.0, 0.9, AMARILLO), cadena(cm, mover(0, -0.6, 0)), False, False, 0.2)
+    _bx(esc, M, 4.2, 13.0, -3.8, 8.3, 13.6, 0.3, (120, 40, 90))
+    _bx(esc, M, 5.0, 13.6, -3.0, 7.5, 14.6, -0.5, (150, 50, 110))
+    _bx(esc, M, 6.1, 14.6, -1.9, 6.4, 16.4, -1.6, (40, 30, 50)); _bx(esc, M, 5.6, 15.6, -1.9, 6.9, 15.9, -1.6, (40, 30, 50))
+    return M
+
+def pozo_b(esc, x, z, s=1.0):
+    """pozo de bloques: anillo de piedra, agua negra, dos postes, travesaño y cubo"""
+    M = cadena(mover(x, 0, z), escala(s))
+    for i in range(-1, 2):
+        for j in range(-1, 2):
+            if i == 0 and j == 0: continue
+            _bx(esc, M, i * 0.8 - 0.4, 0, j * 0.8 - 0.4, i * 0.8 + 0.4, 0.9, j * 0.8 + 0.4, PIEDRA[(i + j) % 2] if (i + j) % 2 else (100, 98, 130))
+    _bx(esc, M, -0.4, 0.6, -0.4, 0.4, 0.82, 0.4, (4, 4, 12), emite=True)
+    for sx in (-1, 1): _bx(esc, M, sx * 1.1 - 0.15, 0.9, -0.15, sx * 1.1 + 0.15, 2.6, 0.15, (90, 56, 34))
+    _bx(esc, M, -1.4, 2.6, -0.2, 1.4, 2.85, 0.2, (110, 66, 40))
+    _bx(esc, M, -1.5, 2.85, -1.0, 1.5, 3.1, 1.0, (140, 36, 70))
+    _bx(esc, M, -0.2, 1.4, -0.2, 0.2, 1.8, 0.2, (150, 150, 170))
+    _bx(esc, M, -0.02, 1.8, -0.02, 0.02, 2.6, 0.02, (60, 50, 40))
+
+def vecino_b(esc, x, z, yaw=0.0, k=0, av=None, alto=1.0, y=0.0, vela=False, t=0.0, cabeza_yaw=0.0, cabeza_inc=0.0, pose=None):
+    """vecino-avatar de bloques quieto, mirando (ojos blancos que brillan). vela=True: con una vela en la mano. Devuelve (info, luz)."""
+    a = dict(av or VECINOS[k % len(VECINOS)])
+    po = dict(pose or {})
+    if vela: po["brazo"] = po.get("brazo", 0.42)
+    inf = avatar_bloque(esc, a, x, z, y, yaw=yaw, pose=po, alto=alto, cabeza_yaw=cabeza_yaw, cabeza_inc=cabeza_inc)
+    lz = None
+    if vela:
+        fl = 1 + 0.2 * math.sin(t * 13 + x)
+        Mv = cadena(mover(x, y, z), rot_y(yaw), escala(alto), mover(0.61, 1.28, 0.5))
+        esc.add(caja(0.12, 0.3, 0.12, (250, 246, 230)), Mv, True, False, 0.3)
+        esc.add(caja(0.08, 0.12 * fl, 0.08, (255, 170, 40)), cadena(Mv, mover(0, 0.22, 0)), True, False, 0.35)
+        lz = Luz(_pt(Mv, 0, 0.3, 0.2), (255, 170, 90), 2.6, fuerza=0.8)
+    return inf, lz
+
+def habitante_b(esc, x, z, yaw=0.0, alto=1.35, inclina=0.0):
+    return avatar_bloque(esc, AV_HABITANTE, x, z, 0.0, yaw=yaw, alto=alto, cabeza_inc=inclina)
+
+def calle_b(esc, casas=None, t=0.0, n=6, velas_todas=0, luz=1.0, iglesia=True, campana=0.0, faroles=(0, 1, 2), siluetas=True):
+    """calle del pueblo de bloques de noche. casas: {índice: kwargs de casa_b}. Índices 0..n-1 lado izquierdo (x=-CALLE_X, mira a +x),
+    10..10+n-1 lado derecho (x=+CALLE_X, mira a -x). Devuelve (luces, info)."""
+    casas = casas or {}
+    suelo_b(esc); cielo_b(esc)
+    info = {}
+    for lado, base, yaw in ((-1, 0, math.pi / 2), (1, 10, -math.pi / 2)):
+        for i in range(n):
+            k = base + i; sem = i * 3 + (1 if lado > 0 else 0)
+            sil = (((0.0, "v"),) if sem % 3 != 1 else (), ((0.05, "v"),) if sem % 4 != 2 else ()) if siluetas else ((), ())
+            kw = dict(col=COLS_CASA[(i * 3 + (0 if lado < 0 else 5)) % len(COLS_CASA)], tejado=TEJADOS[(i * 2 + (lado > 0)) % len(TEJADOS)],
+                      col_cort=CORTINAS[(i + (lado > 0)) % len(CORTINAS)], alto=3.4 + 0.5 * (sem % 3 == 0), sil=sil,
+                      velas=(velas_todas, velas_todas), t=t, luz=luz)
+            kw.update(casas.get(k, {}))
+            info[k] = casa_b(esc, lado * CALLE_X, CASAS_Zb[i], yaw, **kw)
+    if iglesia: iglesia_b(esc, 0.0, -42.0, campana=campana, luz=luz)
+    L_ = [Luz((-10, 30, 10), (150, 150, 255), 120, fuerza=0.5)]
+    for j in faroles:
+        for base in (0, 10):
+            f = info.get(base + j, {}).get("farol")
+            if f: L_.append(Luz(f, (255, 190, 110), 7.0, fuerza=0.9 * luz))
+    return L_, info
+
+def plaza_b(esc, t=0.0, sil_alto=True, luz=1.0):
+    """plaza del pueblo: pozo en el centro (0, 0), cuatro casas alrededor mirando al pozo, iglesia al fondo. Devuelve las luces."""
+    suelo_b(esc, calle=None); cielo_b(esc)
+    for i in range(-4, 4):
+        for j in range(-4, 4):
+            esc.add(plano(2.0, 2.0, PIEDRA[(i + j) % 2]), mover(i * 2 + 1, 0.0, j * 2 + 1), False, True, 1.0)
+    pozo_b(esc, 0, 0)
+    L_ = [Luz((-10, 30, 10), (150, 150, 255), 120, fuerza=0.5)]
+    sil = (((-0.2, "v"), (0.22, "alto")), ((0.2, "v"), (-0.22, "alto"))) if sil_alto else (((0.0, "v"),), ((0.0, "v"),))
+    for k, (x, z, yaw) in enumerate(((-9.5, -2.5, math.pi / 2), (9.5, -2.5, -math.pi / 2), (-9.5, 4.5, math.pi / 2), (9.5, 4.5, -math.pi / 2),
+                                       (-5.0, -10.5, 0.0), (5.0, -10.5, 0.0))):
+        r = casa_b(esc, x, z, yaw, col=COLS_CASA[(k * 3 + 1) % 8], tejado=TEJADOS[k % 6], col_cort=CORTINAS[k % 4], sil=sil, t=t, luz=luz)
+        if r["farol"] and k < 4: L_.append(Luz(r["farol"], (255, 190, 110), 7.0, fuerza=0.9))
+    iglesia_b(esc, 0.0, -24.0, luz=luz)
+    for (fx, fz) in ((-4.5, 4.5), (4.5, -4.5)):                                              # farolas de bloques
+        _cubo(esc, fx, 1.5, fz, 0.3, (40, 30, 50), sy=3.0)
+        _cubo(esc, fx, 3.25, fz, 0.6, (255, 200, 90), emite=True)
+        L_.append(Luz((fx, 3.2, fz), (255, 190, 110), 8.0, fuerza=0.9))
+    return L_
+
+SALA_X0, SALA_X1, SALA_Z0 = -3.4, 3.4, -5.0
+VEN_B = (-1.0, 1.0, 1.0, 2.5)             # ventana del salón (x0, x1, y0, y1) en la pared z=0
+
+def sala_b(esc, cortina=0.0, velas=0, luz=1.0, fuera=(), t=0.0, enfrente=True, muebles=True, col_fachada=(50, 160, 230), col_dentro=(240, 210, 150)):
+    """tu salón de bloques: pared delantera (z=-0.4..0) con la ventana VEN_B; fuera la calle (z>0) y casas de enfrente en z=+10.
+    cortina: 0 abierta - 1 cerrada (por dentro). velas en el alféizar de dentro. fuera: [(x, z, yaw, kw de vecino_b)]. Devuelve las luces."""
+    x0, x1, y0, y1 = VEN_B; I = np.eye(4); H_ = 3.2
+    for zz0, zz1, c in ((-0.1, 0.0, col_fachada), (-0.4, -0.1, col_dentro)):
+        _bx(esc, I, SALA_X0, 0, zz0, x0, H_, zz1, c); _bx(esc, I, x1, 0, zz0, SALA_X1, H_, zz1, c)
+        _bx(esc, I, x0, 0, zz0, x1, y0, zz1, c); _bx(esc, I, x0, y1, zz0, x1, H_, zz1, c)
+    for (a0, b0, a1, b1) in ((x0 - 0.12, y0 - 0.12, x0, y1 + 0.12), (x1, y0 - 0.12, x1 + 0.12, y1 + 0.12), (x0, y1, x1, y1 + 0.12)):
+        _bx(esc, I, a0, b0, -0.45, a1, b1, 0.05, (36, 22, 40), sesgo=0.15)
+    _bx(esc, I, x0 - 0.2, y0 - 0.1, -0.6, x1 + 0.2, y0, 0.3, (110, 100, 130), sesgo=0.12)
+    _bx(esc, I, SALA_X0, 0, SALA_Z0, SALA_X1, H_, SALA_Z0 + 0.2, col_dentro)
+    _bx(esc, I, SALA_X0 - 0.2, 0, SALA_Z0, SALA_X0, H_, -0.4, _osc(col_dentro, 0.9))
+    _bx(esc, I, SALA_X1, 0, SALA_Z0, SALA_X1 + 0.2, H_, -0.4, _osc(col_dentro, 0.9))
+    for i in range(7):                                                                         # suelo de tablones (dos tonos)
+        for j in range(5):
+            esc.add(plano(1.0, 0.92, (150, 90, 50) if (i + j) % 2 else (128, 74, 42)), mover(SALA_X0 + 0.5 + i * 0.97, 0.0, SALA_Z0 + 0.6 + j * 0.92), False, True)
+    _bx(esc, I, SALA_X0 - 0.2, H_, SALA_Z0, SALA_X1 + 0.2, H_ + 0.2, 0.3, (90, 56, 40), fondo=False)
+    _bx(esc, I, 1.7, 0, SALA_Z0 + 0.2, 2.7, 2.3, SALA_Z0 + 0.24, (6, 4, 10), emite=True, sesgo=0.05)    # pasillo oscuro
+    if muebles:
+        _bx(esc, I, -1.4, 0, -3.8, 1.4, 0.55, -2.9, (200, 50, 90)); _bx(esc, I, -1.4, 0.55, -3.8, 1.4, 1.2, -3.45, (170, 40, 76))   # sofá
+        for s in (-1, 1): _bx(esc, I, s * 1.4 - 0.15 * (1 + s) + 0.0, 0, -3.8, s * 1.4 + 0.15 * (1 - s), 0.8, -2.9, (170, 40, 76))
+        _bx(esc, I, -3.0, 0, -4.6, -2.4, 0.7, -4.0, (110, 70, 40))
+        _bx(esc, I, -2.85, 0.7, -4.45, -2.55, 1.4, -4.15, _osc((255, 220, 150), 0.2 + 0.8 * luz), emite=luz > 0.05)
+    cw = lerp(0.6, (x1 - x0) / 2 + 0.05, cortina)                                              # cortinas por dentro
+    _bx(esc, I, x0 - 0.8, y1 + 0.2, -0.62, x1 + 0.8, y1 + 0.28, -0.55, (40, 30, 24), sesgo=0.2)
+    for s in (-1, 1):
+        a = s * (x1 + 0.7); b = a - s * cw
+        _bx(esc, I, min(a, b), 0.6, -0.6, max(a, b), y1 + 0.2, -0.5, CORT_CERRADA, sesgo=0.25)
+        for kk in range(3):
+            fx = a - s * cw * (0.2 + 0.3 * kk)
+            _bx(esc, I, fx - 0.04, 0.6, -0.64, fx + 0.04, y1 + 0.2, -0.6, _osc(CORT_CERRADA, 0.7), sesgo=0.27)
+    for i in range(velas):
+        vx = (x0 + x1) / 2 + (i - (velas - 1) / 2) * 0.6; fl = 1 + 0.25 * math.sin(t * 11 + i * 2.1)
+        _bx(esc, I, vx - 0.06, y0, -0.35, vx + 0.06, y0 + 0.26, -0.23, (250, 246, 230), emite=True, sesgo=0.3)
+        _bx(esc, I, vx - 0.04, y0 + 0.26, -0.33, vx + 0.04, y0 + 0.26 + 0.12 * fl, -0.25, (255, 170, 40), emite=True, sesgo=0.35)
+    suelo_b(esc, x0=-28, x1=28, z0=30, z1=-2, calle=(1.5, 8.5), paso=4.0)
+    cielo_b(esc, luna_pos=(-14, 24, 70))
+    Lf = []
+    if enfrente:
+        for k, cx in enumerate((-6.5, 0.0, 6.5)):
+            r = casa_b(esc, cx, 10.5, math.pi, col=COLS_CASA[(k * 3 + 2) % 8], tejado=TEJADOS[(k + 2) % 6], col_cort=CORTINAS[k % 4],
+                       sil=(((0.0, "v"),), ()) if k != 1 else ((), ((0.1, "v"),)), t=t, luz=luz)
+            if r["farol"]: Lf.append(Luz(r["farol"], (255, 190, 110), 7.0, fuerza=0.8))
+    L_ = [Luz((-8.0, 20.0, 30.0), (150, 150, 255), 90.0, fuerza=0.5)] + Lf
+    for (vx, vz, vy, kw) in fuera:
+        _, lv = vecino_b(esc, vx, vz, vy, t=t, **kw)
+        if lv: L_.append(lv)
+    if luz > 0.02: L_.append(Luz((-2.4, 2.0, -3.6), (255, 200, 140), 7.5, fuerza=0.9 * luz))
+    if velas: L_.append(Luz((0.0, 1.4, -0.8), (255, 170, 90), 3.5, fuerza=0.7))
+    return L_
+
+def placa(img, cam, pos, texto, col=(255, 255, 255), size=40, minimo=26):
+    """nombre de usuario flotando sobre la cabeza (como en los juegos online)"""
+    q = proyectar(cam, pos)
+    if not q or not (-100 < q[0] < W + 100): return img
+    s = int(clamp(size * 3.2 / q[2], minimo, 70))
+    d = ImageDraw.Draw(img); tw = d.textlength(texto, font=fj(s))
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).rounded_rectangle((q[0] - tw / 2 - 14, q[1] - s * 0.72, q[0] + tw / 2 + 14, q[1] + s * 0.72), 12, fill=(0, 0, 0, 150))
+    img = Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
+    ImageDraw.Draw(img).text((q[0], q[1]), texto, font=fj(s), fill=col, anchor="mm")
+    return img
+
+def numero_juego(img, n, t, y=330, col=ROJO):
+    """número grande del bloque (1, 2, 3…) dentro de un bloque de color con canto, que entra con rebote"""
+    p = ease_back(seg(t, 0.0, 0.35))
+    if p <= 0: return img
+    d = ImageDraw.Draw(img); l = 110 * p; prof = 22 * p; cx = W / 2
+    d.rounded_rectangle((cx - l, y - l + prof, cx + l, y + l + prof), 26, fill=_osc(col, 0.45))
+    d.rounded_rectangle((cx - l, y - l, cx + l, y + l), 26, fill=col, outline=(255, 255, 255), width=8)
+    d.text((cx, y + 4), str(n), font=font(int(170 * p) + 1), fill=(255, 255, 255), anchor="mm", stroke_width=9, stroke_fill=(20, 10, 40))
+    return img
+
+def rotulo_pueblo_b(img, amenaza, t, p=1.0, y=330):
+    """fotograma 0: "EN ESTE PUEBLO…" + la amenaza (la última línea en amarillo)"""
+    if p <= 0: return img
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(lay); a = int(255 * p); s = 1 + 0.015 * math.sin(t * 10)
+    def fit(txt, fs):
+        while fs > 40 and dl.textlength(txt, font=font(fs)) > 980: fs -= 4
+        return fs
+    tit = tr("EN ESTE PUEBLO…")
+    dl.text((W / 2, y), tit, font=font(int(fit(tit, 100) * s)), fill=(255, 255, 255, a), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0, a))
+    for i, ln in enumerate(amenaza):
+        ln = tr(ln); col = (255, 214, 0, a) if i == len(amenaza) - 1 else (255, 255, 255, a)
+        dl.text((W / 2, y + 160 + i * 138), ln, font=font(int(fit(ln, 124) * s)), fill=col, anchor="mm", stroke_width=12, stroke_fill=(0, 0, 0, a))
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")
+
+def tarjeta_pueblo_b(img, t, pregunta=("¿TE QUEDARÍAS", "A VIVIR AQUÍ?")):
+    """cierre: logo BLOKITOS + pregunta + COMENTA + SÍGUEME PARA MÁS"""
+    img = _panel(img, (40, 330, 1040, 1180), 34, fill=(8, 4, 20, 200), outline=(255, 255, 255, 80), width=4)
+    d = ImageDraw.Draw(img); p = ease_back(seg(t, 0.0, 0.35))
+    d.text((W / 2, 430), tr("EN ESTE PUEBLO…"), font=font(int(70 * p) + 1), fill=(255, 255, 255), anchor="mm", stroke_width=7, stroke_fill=(0, 0, 0))
+    for i, ln in enumerate(pregunta):
+        ln = tr(ln); fs = 112
+        while fs > 40 and d.textlength(ln, font=font(fs)) > 930: fs -= 4
+        d.text((W / 2, 590 + i * 135), ln, font=font(int(fs * p) + 1), fill=(255, 214, 0) if i else (255, 255, 255), anchor="mm", stroke_width=11, stroke_fill=(0, 0, 0))
+    c = ease_back(seg(t, 0.5, 0.85)) * (1 + 0.04 * math.sin(t * 9))
+    if c > 0:
+        d.text((W / 2, 900), tr("COMENTA") + " ↓", font=font(int(80 * c) + 1), fill=(255, 255, 255), anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
+        hw, hh = 330 * c, 62 * c
+        d.rounded_rectangle((W / 2 - hw, 1070 - hh, W / 2 + hw, 1070 + hh), 30, fill=(230, 30, 60), outline=(255, 255, 255), width=5)
+        d.text((W / 2, 1070), tr("SÍGUEME PARA MÁS"), font=font(int(58 * c) + 1), fill=(255, 255, 255), anchor="mm")
+    return logo_blokitos(img, 540, 210, 0.8, t=t, p=seg(t, 0.3, 1.0))

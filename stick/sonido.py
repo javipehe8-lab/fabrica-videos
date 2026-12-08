@@ -285,9 +285,19 @@ def main(voz, out):
             tela_ = lambda d=0.7: bp(rng.normal(0, 1, int(SR * d)), 700, 4000) * np.sin(np.pi * T(d) / d) ** 2 * 0.35   # cortina que se corre
             grava_ = lambda: bp(rng.normal(0, 1, int(SR * 0.12)), 1800, 6000) * np.exp(-T(0.12) * 30) * 0.25   # paso en el empedrado (sin grave)
             pasos_ = lambda n, a0, dt=0.55: [put(sfx, grava_(), a0 + i * dt + rng.uniform(-0.05, 0.05), 0.5) for i in range(n)]
+            # (8/12/2026, rehecho en estilo BLOKITOS) sonidos de juego inventados: notificación del chat y "pop" de aviso. Sin música.
+            notif_ = lambda: sum(np.pad(np.sin(2 * np.pi * f * T(0.35)) * np.exp(-T(0.35) * 12) * 0.35, (int(SR * k_ * 0.07), int(SR * 0.5)))[:int(SR * 0.5)] for k_, f in enumerate((1567.98, 2093.0)))
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
             if n not in ("final", "familia"): put(sfx, viento_(D), a, 0.8); put(sfx, grillos_(D), a, 0.9)
-            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, campana(2.4), a + 0.6, 0.6)
-            if n == "llegas": pasos_(int(D * 0.55 / 0.55), a + 0.1); put(sfx, susurro(1.2), a + D * 0.7, 0.3)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, notif_(), a + 0.1, 0.8); put(sfx, campana(2.4), a + 0.9, 0.5)
+            if n == "llegas":
+                pasos_(int(D * 0.55 / 0.55), a + 0.1); put(sfx, pop_(), a + 0.12, 0.8); put(sfx, notif_(), a + D * 0.62, 0.8)
+            if n in ("uno", "dos", "tres", "cuatro"): put(sfx, pop_(), a + 0.05, 0.6)          # el número del bloque entra con un "pop" de juego
+            if n in ("familia", "tuvela"): put(sfx, notif_(), a + D * (0.45 if n == "familia" else 0.3), 0.6)
             if n == "uno": pasos_(5, a + 0.4, 0.5); pasos_(4, a + D * 0.4, 0.5); put(sfx, riser(D * 0.4), a + D * 0.55, 0.25)
             if n == "dos":
                 for i in range(3): put(sfx, campana(2.4), a + 0.3 + i * 1.6, 0.8)
@@ -295,7 +305,7 @@ def main(voz, out):
             if n == "tres": pasos_(8, a + 0.2, 0.35); put(sfx, chirrido_(1.0), a + D * 0.5, 0.6)
             if n == "familia": put(sfx, viento_(D) * 0.5, a, 0.6); put(sfx, parada_cinta(1.6), a + D * 0.6, 0.4)
             if n == "cuatro": put(sfx, susurro(1.4), a + D * 0.5, 0.35)
-            if n == "detras": put(sfx, impact(), a + D * 0.6, 1.1); put(sfx, sting(1.4) * 0.7, a + D * 0.6, 0.8)
+            if n == "detras": put(sfx, impact(), a + D * 0.55, 1.0); put(sfx, sting(1.4) * 0.7, a + D * 0.55, 0.8)
             if n == "giro": put(sfx, coro(1.6), a + 0.3, 0.5); put(sfx, campana(2.4), a + D * 0.6, 0.5)
             if n == "tuvela": put(sfx, susurro(1.4), a + D * 0.55, 0.4)
             if n == "cortina": put(sfx, chirrido_(0.8), a + 0.3, 0.4); put(sfx, tela_(0.8), a + D * 0.62, 1.0); put(sfx, caida(1.8), a + D * 0.8, 0.8)
@@ -2398,6 +2408,7 @@ def main(voz, out):
     vol = np.convolve(np.abs(mixv), np.ones(2400) / 2400, mode="same")
     duck = 1 - 0.7 * np.clip(vol / 0.04, 0, 1)
     duck = np.convolve(duck, np.ones(4800) / 4800, mode="same")   # sin cortes bruscos
+    if os.environ.get("EP", "").startswith("pueblo"): sfx = sfx * 0.85     # sin música: Javi añade un sonido de Shorts; la voz manda
     mix = mixv * 1.25 + sfx * 0.45 * (0.45 + 0.55 * duck) + mus * duck * 0.45
     mix = np.tanh(mix * 0.8) / np.tanh(0.8)
     st = np.stack([mix, mix], 1)

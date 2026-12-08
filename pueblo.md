@@ -32,7 +32,7 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 - Descripción: 2 frases + "¿Te quedarías a vivir aquí? 👇" + `\n\n#terror #historiasdeterror #pueblo #misterio #miedo #creepy #animacion #shorts`.
 
 ## Técnica
-- Motor 3D estilo PS2 (`stick/motor3d.py`, `stick/escenarios3d.py`, `stick/turno3d.py`). Piezas nuevas reutilizables en `stick/pueblo3d.py`: `casa_pueblo(...)`, `calle_pueblo(...)`, `plaza(...)`, `iglesia(...)`, `pozo(...)`, `vecino(...)` (figura quieta mirando), `numero_bloque(img, n)` (número grande para los bloques).
+- **Desde el episodio 1 rehecho: piezas BLOKITOS de `stick/bloques3d.py` (sección PUEBLO DE BLOQUES) y SIN `ESTILO` (nada de filtro PS2), como el piloto bloque1.** Antes: motor 3D estilo PS2 (`stick/motor3d.py`, `stick/escenarios3d.py`, `stick/turno3d.py`). Piezas antiguas reutilizables en `stick/pueblo3d.py`: `casa_pueblo(...)`, `calle_pueblo(...)`, `plaza(...)`, `iglesia(...)`, `pozo(...)`, `vecino(...)` (figura quieta mirando), `numero_bloque(img, n)` (número grande para los bloques).
 - Prefijo de archivos y EP: `pueblo` · serie en la cola: `pueblo`. `stick/guionpuebloK.py`, `stick/escenaspuebloK.py`; `bash hacer_episodio.sh puebloK` → `videos/pueblo/En_Este_Pueblo_K.mp4` (añade el caso al script).
 - `MUSICA = "ninguna"` (ver "Cambio de Javi").
 
@@ -48,3 +48,4 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 
 ## Emitidos
 - **1 · Las cortinas abiertas** (8/12/2026, 21:00): 4 reglas (los vecinos miran dentro; una vela por persona en Nochebuena; si cierras, el pueblo entero espera fuera; no mires a un vecino a los ojos por el vidrio: mira lo que tienes detrás). Giro: dos velas en tu ventana y vives solo… y alguien a tu espalda cierra la cortina. Rótulo 0: "TODAS ABIERTAS. / MENOS UNA." Música: piano. Piezas nuevas en `stick/pueblo3d.py` (calle, casa, ventana con cortinas/siluetas/velas, iglesia, sala, vecino, habitante, rótulos).
+  - **Rehecho el 8/12/2026 en estilo BLOKITOS** (sin música, `VEL_NARRADOR = 1.18`, ~70 s; cola en estado "manual" para que Javi lo suba con un sonido de Shorts). Piezas de pueblo de bloques reutilizables en `stick/bloques3d.py` (sección PUEBLO DE BLOQUES): `escena_pueblo_b`, `calle_b`, `casa_b`, `ventana_b` (cortinas, siluetas "v"/"alto", velas), `iglesia_b`, `pozo_b`, `plaza_b`, `sala_b`, `vecino_b` (cara "mirada": ojos que brillan), `habitante_b` (cara "hueca"), `placa`, `numero_juego`, `rotulo_pueblo_b`, `tarjeta_pueblo_b`. Truco de fotograma 0: vecinos de espaldas mirando la casa cerrada… con la cabeza girada del todo hacia la cámara, y el chat del juego hablándote.
