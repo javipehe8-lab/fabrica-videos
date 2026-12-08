@@ -274,6 +274,32 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- En este pueblo… · 1 (Las cortinas abiertas) ----  ambiente de pueblo: viento, grillos, campanas lejanas, puertas. Sin golpes repetidos
+        if os.environ.get("EP") == "pueblo1":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * T(d))) * 0.11
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4300, 5300) * (np.sin(2 * np.pi * 17 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.6 * T(d)) > -0.3) * 0.04
+            def chirrido_(d=0.9):                          # puerta de madera que chirría
+                tt = T(d); f = 380 + 260 * np.sin(np.pi * tt / d) + 30 * np.sin(2 * np.pi * 23 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.5 * rng.normal(0, 1, len(tt))), 300, 3000) * np.sin(np.pi * tt / d) * 0.18
+            tela_ = lambda d=0.7: bp(rng.normal(0, 1, int(SR * d)), 700, 4000) * np.sin(np.pi * T(d) / d) ** 2 * 0.35   # cortina que se corre
+            grava_ = lambda: bp(rng.normal(0, 1, int(SR * 0.12)), 1800, 6000) * np.exp(-T(0.12) * 30) * 0.25   # paso en el empedrado (sin grave)
+            pasos_ = lambda n, a0, dt=0.55: [put(sfx, grava_(), a0 + i * dt + rng.uniform(-0.05, 0.05), 0.5) for i in range(n)]
+            if n not in ("final", "familia"): put(sfx, viento_(D), a, 0.8); put(sfx, grillos_(D), a, 0.9)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, campana(2.4), a + 0.6, 0.6)
+            if n == "llegas": pasos_(int(D * 0.55 / 0.55), a + 0.1); put(sfx, susurro(1.2), a + D * 0.7, 0.3)
+            if n == "uno": pasos_(5, a + 0.4, 0.5); pasos_(4, a + D * 0.4, 0.5); put(sfx, riser(D * 0.4), a + D * 0.55, 0.25)
+            if n == "dos":
+                for i in range(3): put(sfx, campana(2.4), a + 0.3 + i * 1.6, 0.8)
+            if n == "velas": put(sfx, violines(1.4), a + D * 0.56, 0.7)
+            if n == "tres": pasos_(8, a + 0.2, 0.35); put(sfx, chirrido_(1.0), a + D * 0.5, 0.6)
+            if n == "familia": put(sfx, viento_(D) * 0.5, a, 0.6); put(sfx, parada_cinta(1.6), a + D * 0.6, 0.4)
+            if n == "cuatro": put(sfx, susurro(1.4), a + D * 0.5, 0.35)
+            if n == "detras": put(sfx, impact(), a + D * 0.6, 1.1); put(sfx, sting(1.4) * 0.7, a + D * 0.6, 0.8)
+            if n == "giro": put(sfx, coro(1.6), a + 0.3, 0.5); put(sfx, campana(2.4), a + D * 0.6, 0.5)
+            if n == "tuvela": put(sfx, susurro(1.4), a + D * 0.55, 0.4)
+            if n == "cortina": put(sfx, chirrido_(0.8), a + 0.3, 0.4); put(sfx, tela_(0.8), a + D * 0.62, 1.0); put(sfx, caida(1.8), a + D * 0.8, 0.8)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.7)
+            continue
         # ---- Servidor vacío (juego de bloques) · 1 ----  sonidos de juego inventados (BLOKITOS), sin golpes repetidos
         if os.environ.get("EP") == "bloque1":
             def pop_(sube=True):                          # unirse / entrar al servidor: dos notas brillantes

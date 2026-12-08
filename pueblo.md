@@ -32,7 +32,7 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 - `MUSICA`: "piano" o "caja" (misterio), sin repetir la del episodio anterior.
 
 ## Banco de ideas (usa la primera sin [HECHA])
-1. **Las cortinas abiertas**: nadie las cierra de noche; si ven una cerrada, entran a ver por qué.
+1. [HECHA] **Las cortinas abiertas**: nadie las cierra de noche; si ven una cerrada, entran a ver por qué.
 2. **El sitio vacío en la mesa**: cada familia pone un plato de más; un día alguien se sienta.
 3. **Las campanas a las 3:07**: suenan solas; quien las cuenta y le salen 4 en vez de 3, desaparece.
 4. **El censo**: cada año viene alguien a contar a los vecinos… y siempre sale uno más.
@@ -42,3 +42,4 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
 8. **Las fotos de grupo**: nunca se hacen; en la última que se hizo salen dos personas que nadie conocía… y hoy viven en el pueblo.
 
 ## Emitidos
+- **1 · Las cortinas abiertas** (8/12/2026, 21:00): 4 reglas (los vecinos miran dentro; una vela por persona en Nochebuena; si cierras, el pueblo entero espera fuera; no mires a un vecino a los ojos por el vidrio: mira lo que tienes detrás). Giro: dos velas en tu ventana y vives solo… y alguien a tu espalda cierra la cortina. Rótulo 0: "TODAS ABIERTAS. / MENOS UNA." Música: piano. Piezas nuevas en `stick/pueblo3d.py` (calle, casa, ventana con cortinas/siluetas/velas, iglesia, sala, vecino, habitante, rótulos).
