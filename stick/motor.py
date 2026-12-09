@@ -482,3 +482,6 @@ EN.update({"TIMBRE": "DOORBELL", "Hay alguien en tu puerta": "Someone is at your
            "Papá": "Dad", "en línea": "online", "¿ENTONCES QUIÉN?": "THEN WHO?", "¿DÓNDE ESTÁ?": "WHERE IS HE?",
            "SI A LAS 3 PAPÁ NOEL": "IF AT 3AM SANTA", "TOCA TU TIMBRE…": "RINGS YOUR DOORBELL…", "NO LE": "DON'T LET", "ABRAS": "HIM IN",
            "¿TÚ LE HABRÍAS ABIERTO?": "WOULD YOU HAVE OPENED?"})
+EN.update({"FIGURITAS": "FIGURINES", "TU CUARTO": "YOUR ROOM", "TU PIJAMA": "YOUR PAJAMAS", "SI A LAS 3 TU NACIMIENTO": "IF AT 3AM YOUR NATIVITY",
+           "TIENE UNA FIGURITA DE MÁS…": "HAS ONE FIGURINE TOO MANY…", "NO LA": "DON'T", "CUENTES": "COUNT IT",
+           "¿TÚ LAS HABRÍAS CONTADO?": "WOULD YOU HAVE COUNTED?"})

@@ -927,6 +927,31 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am42":
+            def clink_(f0=2600):                                                              # porcelana que tintinea
+                x = T(0.4); return (np.sin(2 * np.pi * f0 * x) + 0.6 * np.sin(2 * np.pi * f0 * 1.47 * x)) * np.exp(-x * 14) * 0.3
+            def arrastre_(d):                                                                 # porcelana arrastrándose, a tirones
+                x = bp(rng.normal(0, 1, int(SR * d)), 700, 3200)
+                return x * np.clip(np.sin(2 * np.pi * 2.2 * T(d)), 0, 1) ** 2 * 0.5
+            if n == "nacimiento":
+                put(sfx, sting(1.2) * 0.5, a, 0.8); put(sfx, clink_(), a + 0.1, 0.6)
+            if n == "mira":
+                put(sfx, arrastre_(0.6) * 0.5, a + 0.3, 0.4); put(sfx, riser(1.6) * 0.4, a + D * 0.5, 0.5)
+            if n == "cuentas":
+                put(sfx, clink_(2400), a + D * 0.5, 0.7); put(sfx, clink_(2900), a + D * 0.72, 0.7)
+            if n == "mama":
+                put(sfx, susurro(D) * 0.15, a, 0.3); put(sfx, sting(1.0) * 0.6, a + 1.6, 0.7)
+            if n == "arrastre":
+                put(sfx, arrastre_(D), a, 0.75); put(sfx, susurro(D) * 0.15, a, 0.3)
+            if n == "cuenta":
+                for k_ in range(3): put(sfx, clink_(2300 + 300 * k_), a + D * (0.3 + 0.12 * k_), 0.6)
+                put(sfx, sting(1.3) * 0.8, a + D * 0.86, 0.9); put(sfx, boom(1.4, 55), a + D * 0.86, 0.9)
+            if n == "vacia":
+                put(sfx, chime() * 0.3, a + 0.2, 0.3)
+            if n == "pijama":
+                put(sfx, clink_(), a + 0.3, 0.5); put(sfx, sting(1.2) * 0.7, a + D * 0.6, 0.8)
+            if n == "final": put(sfx, arrastre_(D * 0.4) * 0.4, a, 0.4); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am41":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             def dingdong_():                                                                   # el timbre: dos notas
