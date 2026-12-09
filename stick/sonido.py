@@ -340,6 +340,32 @@ def main(voz, out):
             if n == "cara": put(sfx, glitch(0.9) * 0.6, a + D * 0.12, 0.6); put(sfx, violines(1.4), a + D * 0.3, 0.7); put(sfx, notif_(), a + D * 0.55, 0.6)
             if n == "final": put(sfx, pop_(False), a + 0.1, 0.7); put(sfx, caida(1.8), a + 0.2, 0.6)
             continue
+        # ---- Leyendas · 5 (La Misa de las Ánimas) ----  iglesia de noche: viento, rezo de muchas voces, coro grave, campana. Sin golpes repetidos
+        if os.environ.get("EP") == "leyenda5":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * T(d))) * 0.12
+            def rezo_(d):                                   # murmullo de muchas voces rezando bajito
+                x = sum(bp(rng.normal(0, 1, int(SR * d)), 300 + 90 * j, 1400 + 120 * j) * (0.5 + 0.5 * np.sin(2 * np.pi * (2.3 + 0.7 * j) * T(d) + j)) for j in range(4))
+                return x * 0.05
+            def organo_(d, f0=73.4):                        # acorde de órgano grave, sostenido (dron, sin pulsos)
+                tt = T(d); x = sum(np.sin(2 * np.pi * f0 * r * tt) / (1 + i) for i, r in enumerate((1, 1.5, 2, 2.38, 3)))
+                return lp(x, 900) * np.minimum(1, tt / 0.8) * np.minimum(1, (d - tt) / 0.8) * 0.07
+            vela_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 2500, 7000) * (rng.random(int(SR * d)) > 0.9985) * 0.6
+            pisada_ = lambda: bp(rng.normal(0, 1, int(SR * 0.1)), 1500, 5000) * np.exp(-T(0.1) * 35) * 0.3
+            if n == "plaza": put(sfx, viento_(D), a, 0.9)
+            elif n != "final": put(sfx, rezo_(D), a, 0.8 if n not in ("caras", "mira") else 0.35); put(sfx, vela_(D), a, 0.5)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, coro(1.6), a + 0.2, 0.6); put(sfx, organo_(D), a, 0.8)
+            if n == "plaza":
+                for i in range(int(D / 0.55)): put(sfx, pisada_(), a + 0.1 + i * 0.55, 0.6)
+                put(sfx, campana(2.4), a + 0.4, 0.8); put(sfx, campana(2.4), a + 2.2, 0.6)
+            if n == "llena": put(sfx, organo_(D, 65.4), a, 0.8); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, riser(D * 0.4), a + D * 0.55, 0.3)
+            if n == "caras": put(sfx, coro(1.6), a + D * 0.5, 0.7); put(sfx, violines(1.4), a + D * 0.55, 0.5)
+            if n == "mira":
+                for i in range(int(D * 0.3 / 0.28)): put(sfx, pisada_(), a + 0.05 + i * 0.28, 0.8)
+                put(sfx, inverso(1.0), a + D * 0.3, 0.5); put(sfx, sting(1.4) * 0.7, a + D * 0.33, 0.7)
+                put(sfx, impact(), a + D * 0.6, 1.1); put(sfx, portazo(1.4), a + D * 0.62, 0.7); put(sfx, susurro(1.6), a + D * 0.65, 0.5)
+            if n == "siguiente": put(sfx, campana(2.4), a + 0.2, 0.5); put(sfx, organo_(D, 61.7), a, 0.9); put(sfx, caida(1.8), a + D * 0.6, 0.5); put(sfx, sting(1.2) * 0.6, a + D * 0.72, 0.7)
+            if n == "final": put(sfx, coro(1.6), a + 0.3, 0.5); put(sfx, campana(2.4), a + 0.8, 0.5)
+            continue
         # ---- Leyendas · 4 (La Lechuza) ----
         if os.environ.get("EP") == "leyenda4":
             viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * T(d))) * 0.12

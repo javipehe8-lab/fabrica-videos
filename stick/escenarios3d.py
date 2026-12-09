@@ -1499,3 +1499,238 @@ def polvo(img, t, p=1.0, n=40, semilla=5, col=(196, 180, 150)):
         s = rr.uniform(3, 9)
         d.rectangle((x0 + 10 * math.sin(t * 3 + i), y, x0 + 10 * math.sin(t * 3 + i) + s, y + s * 1.6), fill=tuple(int(c * (0.5 + 0.5 * p)) for c in col))
     return img
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 5 (La Misa de las Ánimas): capilla colonial de pueblo andino en Nochebuena, bancas llenas de difuntos ----------
+# Coordenadas: fachada en z=0 (por fuera mira a +z, grosor hasta z=-0.4); nave x=-IG_X..IG_X, z=-0.4..-IG_Z, techo a 7 m.
+# Puerta doble x=-1.1..1.1 (alto 3.2). Pasillo central x=-0.8..0.8; bancas cada IG_PASO desde z=-2.6 hasta -12.5 (filas 0..9),
+# mirando al altar (-z). Presbiterio elevado z<-14.2 con altar en z=-15.6 y retablo dorado al fondo.
+#     esc = escena(niebla=((14, 12, 18), 6, 30), amb=0.1); L = iglesia(esc, velas=1.0)
+#     cab = anima(esc, x, z_banca, t=t, gira=0.0)        # difunto sentado en una banca (gira=pi: mira hacia la puerta)
+#     lucia(esc, pose, x, z, yaw)                         # la protagonista (ruana roja, pelo largo)
+# =====================================================================================================
+IG_X, IG_Z, IG_ALTO, IG_PASO = 4.6, 17.0, 7.0, 1.1
+PIEDRA = (92, 86, 80)
+CAL_IG = (168, 160, 146)
+ORO = (176, 136, 58)
+PIEL_ANIMA = (150, 160, 162)
+LUTO = (30, 28, 34)
+RUANA = (150, 34, 40)
+
+def banca_z(fila):
+    return -2.6 - fila * IG_PASO
+
+def vela(esc, x, y, z, alto=0.3, r=0.035, llama=1.0, t=0.0, semilla=0):
+    """vela blanca con llama (emite). Devuelve la posición de la llama."""
+    _caja_en(esc, x - r, y, z - r, x + r, y + alto, z + r, (226, 220, 200))
+    f = 0.75 + 0.25 * math.sin(t * 13 + semilla * 1.7) * math.sin(t * 7.3 + semilla)
+    if llama > 0:
+        h = 0.07 * (0.8 + 0.2 * f)
+        esc.add(caja(r * 1.2, h, r * 1.2, tuple(int(v * llama) for v in (255, 200, 90))), mover(x, y + alto + h / 2 + 0.01, z), emite=True, sesgo=0.06)
+        esc.add(caja(r * 0.6, h * 0.5, r * 0.6, tuple(int(v * llama) for v in (255, 250, 210))), mover(x, y + alto + h * 0.35, z), emite=True, sesgo=0.09)
+    return (x, y + alto + 0.06, z)
+
+def poinsettia(esc, x, y, z, s=1.0):
+    """flor de Nochebuena en maceta (hojas rojas en estrella)"""
+    _caja_en(esc, x - 0.14 * s, y, z - 0.14 * s, x + 0.14 * s, y + 0.25 * s, z + 0.14 * s, (120, 70, 40))
+    for k in range(7):
+        a = k * 2 * math.pi / 7
+        esc.add(caja(0.09 * s, 0.03 * s, 0.26 * s, (190, 26, 34)), cadena(mover(x, y + 0.32 * s, z), rot_y(a), rot_x(-0.35), mover(0, 0, 0.12 * s)), sesgo=0.05)
+    esc.add(esfera(0.07 * s, (60, 100, 50), 1), mover(x, y + 0.3 * s, z))
+
+def iglesia(esc, velas=1.0, puerta=0.0, dia=0.0, t=0.0, exterior=True, filas=10, semilla=3):
+    """capilla colonial de pueblo andino por dentro y por fuera (plaza empedrada, torre con campana, cerros).
+    velas: luz de las velas del altar (0-1); puerta: 0 cerrada, 1 abierta. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    X, Z, A = IG_X, IG_Z, IG_ALTO
+    # suelo de la nave en losas y paredes (fondo)
+    esc.add(subdividir(plano(2 * X, Z, PIEDRA), 10), mover(0, 0, -0.4 - Z / 2 + 0.2), fondo=True)
+    for i in range(int(Z / 1.0)):                                                              # alfombra roja del pasillo
+        esc.add(plano(1.1, 1.0, (96, 24, 28)), mover(0, 0.012, -0.9 - i * 1.0), fondo=True, sesgo=5.0)
+    esc.add(subdividir(pared(Z, A, CAL_IG), 8), cadena(mover(-X, 0, -0.4 - Z / 2), rot_y(math.pi / 2)), fondo=True)
+    esc.add(subdividir(pared(Z, A, CAL_IG), 8), cadena(mover(X, 0, -0.4 - Z / 2), rot_y(-math.pi / 2)), fondo=True)
+    esc.add(subdividir(pared(2 * X, A, CAL_IG), 6), mover(0, 0, -0.4 - Z), fondo=True)
+    esc.add(subdividir(pared(2 * X, A, (70, 50, 40)), 6), cadena(mover(0, A, -0.4 - Z / 2), rot_x(math.pi / 2), escala(1, Z / A, 1), mover(0, -A / 2, 0)), fondo=True)
+    for k in range(9):                                                                         # vigas del techo
+        _caja_en(esc, -X, A - 0.35, -1.2 - k * 1.9, X, A - 0.05, -0.9 - k * 1.9, (56, 38, 28))
+    # pilastras y ventanas altas (vidrio azul de noche)
+    for k in range(5):
+        zc = -2.2 - k * 3.2
+        for s in (-1, 1):
+            _caja_en(esc, s * X - 0.25 * s - 0.0, 0, zc - 0.35, s * X, A, zc + 0.35, (150, 142, 128))
+            vz = zc - 1.6
+            if vz > -Z + 0.5:
+                vcol = tuple(int(lerp(a, b, dia)) for a, b in zip((40, 56, 100), (200, 190, 170)))
+                _caja_en(esc, s * X - 0.06 * s, 3.6, vz - 0.45, s * X - 0.02 * s, 5.4, vz + 0.45, vcol, emite=True, sesgo=0.1)
+                _caja_en(esc, s * X - 0.08 * s, 5.4, vz - 0.3, s * X - 0.03 * s, 5.7, vz + 0.3, vcol, emite=True, sesgo=0.1)
+    # muro de la entrada (por dentro y por fuera) con la puerta doble
+    _caja_en(esc, -X - 0.4, 0, -0.4, -1.1, A, 0.0, CAL_IG)
+    _caja_en(esc, 1.1, 0, -0.4, X + 0.4, A, 0.0, CAL_IG)
+    _caja_en(esc, -1.1, 3.2, -0.4, 1.1, A, 0.0, CAL_IG)
+    for s in (-1, 1):                                                                          # hojas de la puerta
+        Dm = cadena(mover(s * 1.1, 0, -0.05), rot_y(s * 1.45 * puerta))
+        esc.add(caja(1.1, 3.2, 0.1, (84, 54, 34), base=True), cadena(Dm, mover(-s * 0.55, 0, 0)), sesgo=0.1)
+        for j in range(3): esc.add(caja(0.9, 0.06, 0.12, (60, 38, 24)), cadena(Dm, mover(-s * 0.55, 0.6 + j * 1.0, 0)), sesgo=0.15)
+    # presbiterio, altar, retablo dorado, cristo, velas y flores de Nochebuena
+    zp = -14.2
+    _caja_en(esc, -X, 0, -0.4 - Z, X, 0.45, zp, (112, 96, 84))
+    _caja_en(esc, -X, 0, zp, X, 0.22, zp + 0.4, (112, 96, 84))
+    _caja_en(esc, -1.3, 0.45, -16.0, 1.3, 1.45, -15.2, (210, 204, 190))                             # mantel del altar
+    _caja_en(esc, -1.35, 1.0, -15.21, 1.35, 1.12, -15.17, ORO, sesgo=0.05)
+    zr = -0.4 - Z + 0.12
+    _caja_en(esc, -3.2, 0.45, zr - 0.05, 3.2, 6.6, zr + 0.1, (120, 88, 40))                          # retablo
+    for i in range(4):
+        for j in range(3):
+            cx_, cy_ = -2.4 + i * 1.6, 1.6 + j * 1.7
+            _caja_en(esc, cx_ - 0.6, cy_ - 0.7, zr + 0.1, cx_ + 0.6, cy_ + 0.7, zr + 0.18, ORO, sesgo=0.05)
+            if not (i in (1, 2) and j >= 1):
+                _caja_en(esc, cx_ - 0.35, cy_ - 0.55, zr + 0.18, cx_ + 0.35, cy_ + 0.45, zr + 0.22, (60, 40, 30), sesgo=0.06)   # nicho con santo
+                _caja_en(esc, cx_ - 0.1, cy_ - 0.5, zr + 0.22, cx_ + 0.1, cy_ + 0.15, zr + 0.28, (150, 120, 100), sesgo=0.08)
+                esc.add(esfera(0.09, (190, 160, 130), 1), mover(cx_, cy_ + 0.25, zr + 0.25), sesgo=0.08)
+    _caja_en(esc, -0.08, 2.6, zr + 0.22, 0.08, 5.4, zr + 0.3, (50, 34, 24), sesgo=0.1)                   # cruz
+    _caja_en(esc, -0.75, 4.5, zr + 0.22, 0.75, 4.66, zr + 0.3, (50, 34, 24), sesgo=0.1)
+    _caja_en(esc, -0.1, 3.4, zr + 0.3, 0.1, 4.5, zr + 0.38, (190, 170, 150), sesgo=0.12)                 # el cristo
+    esc.add(esfera(0.12, (190, 170, 150), 1), mover(0, 4.6, zr + 0.36), sesgo=0.12)
+    for s in (-1, 1): segmento(esc, (s * 0.08, 4.45, zr + 0.34), (s * 0.68, 4.6, zr + 0.34), 0.04, 0.03, (190, 170, 150), n=4, sesgo=0.12)
+    llamas = []
+    for k in range(6):
+        vx = -1.1 + k * 0.44
+        llamas.append(vela(esc, vx, 1.45, -15.5, alto=0.35 + 0.12 * (k in (2, 3)), llama=velas, t=t, semilla=k))
+    for s in (-1, 1):                                                                          # candelabros altos
+        _caja_en(esc, s * 2.2 - 0.05, 0.45, -15.0 - 0.05, s * 2.2 + 0.05, 1.9, -15.0 + 0.05, ORO)
+        llamas.append(vela(esc, s * 2.2, 1.9, -15.0, alto=0.4, r=0.05, llama=velas, t=t, semilla=7 + s))
+        poinsettia(esc, s * 1.7, 0.45, -14.5); poinsettia(esc, s * 3.0, 0.45, -15.4, s=1.2)
+    # bancas de madera a los dos lados del pasillo
+    for f in range(filas):
+        zb = banca_z(f)
+        for s in (-1, 1):
+            x0, x1 = (0.8, X - 0.4) if s > 0 else (-X + 0.4, -0.8)
+            _caja_en(esc, x0, 0.42, zb - 0.22, x1, 0.48, zb + 0.22, (92, 60, 40))                   # asiento
+            _caja_en(esc, x0, 0.48, zb + 0.2, x1, 1.0, zb + 0.26, (78, 50, 32))                       # respaldo (detrás, hacia +z)
+            for xp in (x0 + 0.05, x1 - 0.05): _caja_en(esc, xp - 0.04, 0.0, zb - 0.22, xp + 0.04, 1.02, zb + 0.26, (66, 42, 28))
+    # por fuera: plaza empedrada, fachada encalada con frontón y rosetón, torre con campana, cerros andinos
+    if exterior:
+        esc.add(subdividir(plano(120, 120, (70, 68, 66)), 24), mover(0, -0.01, 60.0), fondo=True)
+        for i in range(10):
+            for j in range(-4, 5):
+                if (i + j) % 2: esc.add(plano(1.9, 1.9, (80, 76, 72)), mover(j * 2.0, 0.0, 1.2 + i * 2.0), fondo=True, sesgo=4.0)
+        _caja_en(esc, -X - 0.4, 0, 0.0, -1.1, A, 0.25, (196, 190, 176))
+        _caja_en(esc, 1.1, 0, 0.0, X + 0.4, A, 0.25, (196, 190, 176))
+        _caja_en(esc, -1.1, 3.2, 0.0, 1.1, A, 0.25, (196, 190, 176))
+        for k in range(5):                                                                     # frontón escalonado
+            w_ = X + 0.4 - k * 1.0
+            _caja_en(esc, -w_, A + k * 0.45, -0.3, w_, A + (k + 1) * 0.45, 0.25, (196, 190, 176))
+        _caja_en(esc, -0.05, A + 2.25, 0.0, 0.05, A + 3.2, 0.12, (60, 50, 40)); _caja_en(esc, -0.35, A + 2.8, 0.0, 0.35, A + 2.9, 0.12, (60, 50, 40))
+        luzr = 0.25 + 0.75 * velas
+        esc.add(esfera(0.75, tuple(int(v * luzr) for v in (230, 170, 80)), 1), cadena(mover(0, 5.1, 0.24), escala(1, 1, 0.08)), emite=True, sesgo=0.1)
+        _caja_en(esc, -1.35, 3.2, 0.25, 1.35, 3.45, 0.4, (150, 140, 126), sesgo=0.1)                  # arco de la puerta
+        for s in (-1, 1): _caja_en(esc, s * 1.35 - 0.12, 0, 0.25, s * 1.35 + 0.12, 3.45, 0.4, (150, 140, 126), sesgo=0.1)
+        tx = X + 0.4                                                                           # torre a la derecha
+        _caja_en(esc, tx, 0, -2.4, tx + 2.6, 11.0, 0.25, (186, 180, 166))
+        _caja_en(esc, tx + 0.5, 8.4, 0.25, tx + 2.1, 10.2, 0.27, (20, 18, 22), emite=True, sesgo=0.05)   # hueco del campanario
+        esc.add(prisma(0.18, 0.42, 0.7, (120, 96, 50), n=8), mover(tx + 1.3, 9.8, 0.0), sesgo=0.1)        # campana
+        _caja_en(esc, tx - 0.1, 11.0, -2.5, tx + 2.7, 11.3, 0.35, (150, 144, 130))
+        esc.add(prisma(0.05, 1.5, 2.2, (120, 60, 46), n=4), cadena(mover(tx + 1.3, 13.4, -1.1), rot_y(math.pi / 4)), sesgo=0.1)
+        for k in range(7):                                                                     # cerros de Boyacá
+            cx = -70 + k * 24 + rr.uniform(-6, 6)
+            esc.add(esfera(1.0, (30, 34, 44), 1), cadena(mover(cx, 0, -60), escala(rr.uniform(16, 26), rr.uniform(14, 24), 8)), sesgo=-5)
+        for s in (-1, 1):                                                                      # casas bajas de la plaza
+            for k in range(3):
+                hx = s * (8.5 + k * 0.2); hz = 3.0 + k * 5.5
+                _caja_en(esc, hx - 1.4 * (s < 0) - 0.0, 0, hz - 2.4, hx + 1.4 * (s > 0), 3.0, hz + 2.4, (176, 168, 150))
+                _caja_en(esc, hx - 1.6 * (s < 0) - 0.2 * (s > 0), 3.0, hz - 2.6, hx + 1.6 * (s > 0) + 0.2 * (s < 0), 3.25, hz + 2.6, (128, 54, 40))
+        if dia < 0.3: luna(esc, -14.0, 22.0, -50.0, r=2.6)
+    L_ = []
+    if velas > 0.02:
+        L_.append(Luz((0, 2.4, -14.6), (255, 180, 100), 15.0, fuerza=1.1 * velas))
+        L_.append(Luz((0, 3.0, -8.0), (255, 170, 100), 11.0, fuerza=0.55 * velas))
+        L_.append(Luz((0, 2.5, -2.5), (240, 160, 100), 7.0, fuerza=0.3 * velas))
+    L_.append(Luz((-6.0, 8.0, -6.0), (110, 130, 200), 20.0, fuerza=0.35 + 0.5 * dia))                  # luna por las ventanas
+    if exterior: L_.append(Luz((-14.0, 20.0, 30.0), (130, 150, 210), 80.0, fuerza=0.6 + 0.4 * dia))
+    if puerta > 0.05 and velas > 0.02: L_.append(Luz((0, 2.0, 1.5), (255, 176, 100), 7.0, fuerza=0.8 * puerta * velas))
+    return L_
+
+def cabeza_anima(esc, cab, u, gira=0.0, ojos=1.0, boca=0.0, mantilla=True, piel=PIEL_ANIMA, pelo=(26, 24, 26), t=0.0, mira=(0.0, 0.0)):
+    """extra de la cabeza de un difunto: cara gris pálida, cuencas negras hundidas con una pupila blanca que brilla,
+    labios grises, venas oscuras y mantilla negra (o pelo). gira: giro de la cabeza (rad, pi = mira hacia atrás);
+    boca: 0 cerrada, 1 abierta. mira: (dx, dy) desplaza las pupilas. Devuelve la matriz de la cara."""
+    HR = u(L["head"] * 0.75)
+    H_ = cadena(cab, rot_y(gira))
+    esc.add(esfera(HR * 1.04, piel, 1), cadena(H_, escala(0.9, 1.1, 0.95)))
+    rx, ry, rz = HR * 0.9 * 1.04, HR * 1.1 * 1.04, HR * 0.95 * 1.04
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    k = HR / 0.1                                                                               # escala de los detalles
+    for dx in (-1, 1):
+        ox, oy = dx * 0.036 * k, 0.012 * k
+        add(caja(0.05 * k, 0.04 * k, 0.008 * k, (4, 2, 6)), ox, oy, -0.003 * k, emite=True, sesgo=0.04)          # cuenca negra (óvalo)
+        add(caja(0.034 * k, 0.058 * k, 0.008 * k, (4, 2, 6)), ox, oy - 0.004 * k, -0.002 * k, emite=True, sesgo=0.045)
+        add(caja(0.062 * k, 0.016 * k, 0.008 * k, (92, 96, 108)), ox, oy - 0.036 * k, -0.003 * k, sesgo=0.035)   # ojera
+        add(caja(0.007 * k, 0.05 * k, 0.006 * k, (20, 16, 22)), ox + dx * 0.004 * k, oy - 0.06 * k, 0.0, sesgo=0.05)  # lágrima negra
+        if ojos > 0:
+            g = tuple(int(v * ojos) for v in (230, 240, 255))
+            add(caja(0.011 * k, 0.011 * k, 0.008 * k, g), ox + mira[0] * 0.01 * k, oy + mira[1] * 0.01 * k, 0.003 * k, emite=True, sesgo=0.08)
+        add(caja(0.052 * k, 0.008 * k, 0.008 * k, (54, 52, 58)), ox, oy + 0.036 * k, 0.001 * k, rz_=-dx * 0.25, sesgo=0.07)   # ceja
+        add(caja(0.005 * k, 0.045 * k, 0.005 * k, (86, 90, 104)), dx * 0.06 * k, -0.025 * k, 0.0, rz_=dx * 0.3, sesgo=0.05)  # pómulo hundido
+    for j, (vx, vy, a) in enumerate(((-0.04, 0.07, 0.5), (0.05, -0.045, -0.7), (-0.055, -0.05, 0.9))):          # venas
+        add(caja(0.003 * k, 0.03 * k, 0.004 * k, (76, 84, 112)), vx * k, vy * k, 0.0, rz_=a, sesgo=0.05)
+    add(caja(0.014 * k, 0.04 * k, 0.012 * k, tuple(int(v * 0.88) for v in piel)), 0, -0.008 * k, 0.006 * k, sesgo=0.06)   # nariz
+    hb = (0.01 + 0.045 * boca) * k
+    add(caja(0.04 * k, hb + 0.01 * k, 0.008 * k, (96, 96, 104)), 0, -0.06 * k - hb / 2, -0.002 * k, sesgo=0.05)     # labios grises
+    add(caja(0.03 * k, hb, 0.008 * k, (6, 2, 6)), 0, -0.06 * k - hb / 2, 0.001 * k, emite=True, sesgo=0.07)
+    if mantilla:                                                                               # velo negro de encaje
+        esc.add(esfera(HR * 1.14, (22, 20, 26), 1), cadena(H_, mover(0, HR * 0.12, -HR * 0.16), escala(0.98, 1.06, 0.98)), sesgo=-0.01)
+        for s in (-1, 1):
+            esc.add(caja(HR * 0.45, HR * 2.2, HR * 0.5, (22, 20, 26)), cadena(H_, mover(s * HR * 0.86, -HR * 0.7, -HR * 0.15), rot_z(s * 0.12)), sesgo=0.0)
+        esc.add(caja(HR * 2.1, HR * 1.6, HR * 0.4, (22, 20, 26)), cadena(H_, mover(0, -HR * 0.9, -HR * 0.7)), sesgo=-0.02)
+    else:
+        esc.add(esfera(HR * 1.08, pelo, 1), cadena(H_, mover(0, HR * 0.3, -HR * 0.22), escala(1.0, 0.86, 0.95)), sesgo=-0.01)
+    return H_
+
+def anima(esc, x, z, yaw=math.pi, t=0.0, gira=0.0, ojos=1.0, boca=0.0, mujer=None, semilla=0, vela_=False, de_pie=False,
+          p=None, mira=(0.0, 0.0), alto=1.0, ropa=None):
+    """difunto de la Misa de las Ánimas, sentado en la banca de z (de cara al altar con yaw=pi) o de pie (de_pie=True, pose p).
+    mujer: mantilla negra (por defecto alterna con la semilla). vela_: sostiene una vela encendida. Devuelve la matriz de la cara."""
+    mujer = (semilla % 2 == 0) if mujer is None else mujer
+    tonos = [LUTO, (40, 38, 46), (52, 44, 40), (36, 40, 48)]
+    ropa = ropa or tonos[semilla % 4]
+    caras = {}
+    def extra(e, cab, u): caras["c"] = cabeza_anima(e, cab, u, gira=gira, ojos=ojos, boca=boca, mantilla=mujer, t=t, mira=mira)
+    piel = tuple(int(v * (0.94 + 0.06 * ((semilla * 7) % 3) / 2)) for v in PIEL_ANIMA)
+    if de_pie:
+        humano(esc, p or dict(STAND, a1u=4, a2u=-4), x=x, z=z, yaw=yaw, ropa=ropa, piel=piel, pantalon=(26, 24, 28), cara="ninguna",
+               extra_cabeza=extra, alto=alto)
+    else:
+        sentado(esc, x, z + 0.02 * math.cos(yaw), yaw=yaw, asiento=0.48, ropa=ropa, piel=piel, pantalon=(26, 24, 28), cara="ninguna",
+                extra_cabeza=extra, brazos=(28, 70, 28, 70) if vela_ else (20, 40, 20, 40), alto=alto)
+    if vela_:
+        fx, fz = x + 0.28 * math.sin(yaw), z + 0.28 * math.cos(yaw)
+        vela(esc, fx, 0.95 if not de_pie else 1.05, fz, alto=0.22, r=0.025, t=t, semilla=semilla)
+    return caras.get("c")
+
+def pelo_largo(col=(24, 18, 16)):
+    """extra_cabeza para humano(): melena larga y oscura (Lucía)"""
+    def f(e, cab, u):
+        e.add(esfera(u(26), col, 1), cadena(cab, mover(0, u(6), -u(6)), escala(1.0, 0.95, 0.95)), sesgo=-0.01)
+        e.add(caja(u(46), u(62), u(14), col), cadena(cab, mover(0, -u(26), -u(14))), sesgo=-0.01)
+    return f
+
+def lucia(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, sentada=False, muerta=False, t=0.0, gira=0.0):
+    """Lucía (Leyenda 5): ruana roja de lana y melena oscura. muerta=True: piel de difunta y cuencas negras.
+    Devuelve la matriz de la cabeza (o de la cara si muerta)."""
+    caras = {}
+    if muerta:
+        def extra(e, cab, u):
+            caras["c"] = cabeza_anima(e, cab, u, gira=gira, mantilla=False, pelo=(24, 18, 16), t=t)
+            pelo_largo()(e, cab, u)
+        piel, cara_ = PIEL_ANIMA, "ninguna"
+    else:
+        extra, piel, cara_ = pelo_largo(), (196, 150, 118), cara
+    if sentada:
+        cab = sentado(esc, x, z, yaw=yaw, ropa=RUANA, piel=piel, pantalon=(40, 36, 44), cara=cara_, extra_cabeza=extra, brazos=(20, 40, 20, 40))
+    else:
+        cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=RUANA, piel=piel, pantalon=(40, 36, 44), cara=cara_, extra_cabeza=extra)
+    return caras.get("c", cab)
