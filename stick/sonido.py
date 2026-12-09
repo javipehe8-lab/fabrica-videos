@@ -927,6 +927,21 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am43":
+            vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
+            viento_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 500) * 0.35
+            if n == "abuela":
+                put(sfx, sting(1.2) * 0.5, a, 0.7); put(sfx, vibra_(0.45), a + 0.05, 0.8); put(sfx, vibra_(0.45), a + 1.25, 0.8)
+            if n == "nieve": put(sfx, viento_(D), a, 0.45)
+            if n == "abreme": put(sfx, viento_(D), a, 0.35); put(sfx, sting(1.0) * 0.5, a + D * 0.8, 0.6)
+            if n == "sofa": put(sfx, susurro(D) * 0.12, a, 0.3); put(sfx, riser(1.6) * 0.4, a + D * 0.5, 0.5)
+            if n == "ventana":
+                put(sfx, whoosh(0.3), a + D * 0.3 - 0.25, 0.9); put(sfx, glitch(0.3) * 0.4, a + D * 0.3, 0.5); put(sfx, viento_(D * 0.7), a + D * 0.3, 0.3)
+            if n == "vacio": put(sfx, sting(1.2) * 0.7, a + D * 0.45, 0.8); put(sfx, viento_(D), a, 0.25)
+            if n == "detras":
+                put(sfx, riser(D * 0.6) * 0.5, a, 0.6); put(sfx, sting(1.4) * 0.9, a + D * 0.6, 1.0); put(sfx, boom(1.4, 55), a + D * 0.6, 0.9)
+            if n == "final": put(sfx, viento_(D * 0.5) * 0.4, a, 0.4); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am42":
             def clink_(f0=2600):                                                              # porcelana que tintinea
                 x = T(0.4); return (np.sin(2 * np.pi * f0 * x) + 0.6 * np.sin(2 * np.pi * f0 * 1.47 * x)) * np.exp(-x * 14) * 0.3
