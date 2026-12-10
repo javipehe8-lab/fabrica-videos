@@ -969,6 +969,23 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am44":
+            def cascabel_(f0=3100):                                                           # el cascabel del gorro del duende
+                x = T(0.5); return sum(np.sin(2 * np.pi * f0 * m * x) * (0.6 ** i) for i, m in enumerate((1, 1.52, 2.31))) * np.exp(-x * 9) * 0.22
+            tela_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 900, 4000) * np.clip(np.sin(2 * np.pi * 1.7 * T(d)), 0, 1) * 0.35
+            if n == "almohada": put(sfx, sting(1.2) * 0.5, a, 0.8); put(sfx, cascabel_(), a + 0.15, 0.6)
+            if n == "titere": put(sfx, tela_(0.5), a + 0.2, 0.4); put(sfx, cascabel_(3300), a + D * 0.45, 0.5)
+            if n == "confiesa": put(sfx, susurro(D) * 0.12, a, 0.3); put(sfx, sting(1.0) * 0.6, a + D * 0.45, 0.7)
+            if n == "cerca":
+                for q in (0.0, 0.33, 0.66): put(sfx, cascabel_(2900 + 300 * q), a + D * q + 0.05, 0.6)
+                put(sfx, riser(D * 0.4) * 0.4, a + D * 0.6, 0.5)
+            if n == "peso": put(sfx, tela_(0.6), a + D * 0.55, 0.6); put(sfx, cascabel_(2700), a + D * 0.7, 0.5); put(sfx, susurro(D) * 0.12, a, 0.3)
+            if n == "pregunta": put(sfx, riser(D * 0.5) * 0.4, a, 0.5); put(sfx, tela_(0.4), a + D * 0.57, 0.6)
+            if n == "pesa": put(sfx, tela_(0.5), a + 0.1, 0.5); put(sfx, sting(1.2) * 0.7, a + D * 0.64, 0.8)
+            if n == "brazo":
+                put(sfx, sting(1.4) * 0.9, a + D * 0.45, 1.0); put(sfx, boom(1.4, 55), a + D * 0.45, 0.9); put(sfx, susurro(D) * 0.18, a + D * 0.5, 0.4)
+            if n == "final": put(sfx, cascabel_(2600), a + 0.2, 0.5); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am43":
             vibra_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 120, 260) * (np.sin(2 * np.pi * 9 * T(d)) > 0) * 0.9
             viento_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 500) * 0.35
