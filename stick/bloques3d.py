@@ -112,7 +112,13 @@ def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, ca
     base = cadena(mover(x, y, z), rot_y(yaw), escala(s))
     sw = math.sin(p.get("paso", 0.0) * 2 * math.pi) * 0.6 if "paso" in p else 0.0
     # piernas
+    if p.get("sentado"):                  # sentado (silla_b): muslos hacia delante y espinillas al suelo. Usa y = SENT_Y * alto
+        for lado in (-1, 1):
+            esc.add(caja(0.38, 0.38, 0.72, av["piernas"]), cadena(base, mover(lado * 0.21, 0.82, 0.3)))
+            esc.add(caja(0.38, 0.7, 0.4, av["piernas"]), cadena(base, mover(lado * 0.21, 0.48, 0.5)))
+            esc.add(caja(0.39, 0.16, 0.44, _osc(av["piernas"], 0.55)), cadena(base, mover(lado * 0.21, 0.21, 0.52)))
     for lado in (-1, 1):
+        if p.get("sentado"): break
         M = cadena(base, mover(lado * 0.21, 0.82, 0), rot_x(sw * lado), mover(0, -0.41, 0))
         esc.add(caja(0.38, 0.82, 0.4, av["piernas"]), M)
         esc.add(caja(0.39, 0.16, 0.42, _osc(av["piernas"], 0.55)), cadena(M, mover(0, -0.33, 0.01)))
@@ -122,6 +128,7 @@ def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, ca
     for lado in (-1, 1):
         ang = -sw * lado
         if lado == 1 and p.get("brazo"): ang = -2.6 * p["brazo"] + 0.25 * math.sin(p.get("saluda", 0.0) * 6)
+        if p.get("mesa"): ang = -1.15 * p["mesa"]          # brazos hacia delante (sobre la mesa, o cargando algo)
         M = cadena(base, mover(lado * 0.61, 1.56, 0), rot_x(ang), rot_z(lado * 0.04), mover(0, -0.38, 0))
         esc.add(caja(0.36, 0.8, 0.38, av["torso"] if av.get("mangas") else av["brazos"]), M)
     # cabeza
@@ -630,3 +637,137 @@ def tarjeta_pueblo_b(img, t, pregunta=("¿TE QUEDARÍAS", "A VIVIR AQUÍ?")):
         d.rounded_rectangle((W / 2 - hw, 1070 - hh, W / 2 + hw, 1070 + hh), 30, fill=(230, 30, 60), outline=(255, 255, 255), width=5)
         d.text((W / 2, 1070), tr("SÍGUEME PARA MÁS"), font=font(int(58 * c) + 1), fill=(255, 255, 255), anchor="mm")
     return logo_blokitos(img, 540, 210, 0.8, t=t, p=seg(t, 0.3, 1.0))
+
+# =====================================================================================================
+# COMEDOR DE BLOQUES (En este pueblo… 2, "El plato de más", 10/12/2026). Reutilizable:
+#   silla_b(esc, x, z, yaw, col)                     # silla de bloques (mira a +z local); sentar a alguien: avatar_bloque(..., y=SENT_Y, pose=dict(sentado=1))
+#   plato_b(esc, x, z, lleno=True, t=t)              # plato con comida y vapor (t=None: sin vapor)
+#   L, info = comedor_b(esc, familia=[...], t=t)     # comedor con mesa larga, familia sentada detrás, silla de más en la cabecera, árbol y ventana
+#   pila_sillas_b(esc, cx, cz, n)                    # montón de sillas viejas tiradas (junto al pozo)
+#   arbol_b(esc, x, z, t)                            # arbolito de Navidad de bloques con luces que parpadean
+# =====================================================================================================
+SENT_Y = -0.13                              # altura del avatar sentado en silla_b
+COL_MANTEL = (180, 30, 50)
+
+def silla_b(esc, x, z, yaw=0.0, col=(120, 74, 44), y=0.0, inclina=0.0, ladea=0.0):
+    M = cadena(mover(x, y, z), rot_y(yaw), rot_z(ladea), rot_x(inclina))
+    osc = _osc(col, 0.7)
+    _bx(esc, M, -0.4, 0.45, -0.4, 0.4, 0.55, 0.4, col)
+    for sx in (-1, 1):
+        for sz in (-1, 1): _bx(esc, M, sx * 0.34 - 0.05, 0.0, sz * 0.34 - 0.05, sx * 0.34 + 0.05, 0.45, sz * 0.34 + 0.05, osc)
+    for sx in (-1, 1): _bx(esc, M, sx * 0.34 - 0.06, 0.55, -0.44, sx * 0.34 + 0.06, 1.55, -0.34, osc)
+    for yy in (0.95, 1.4): _bx(esc, M, -0.4, yy, -0.43, 0.4, yy + 0.14, -0.35, col, sesgo=0.02)
+    return M
+
+def plato_b(esc, x, z, y=0.95, lleno=True, t=None, comida=(170, 90, 40)):
+    _bx(esc, np.eye(4), x - 0.3, y, z - 0.3, x + 0.3, y + 0.04, z + 0.3, (236, 232, 226), sesgo=0.05)
+    if lleno:
+        _bx(esc, np.eye(4), x - 0.16, y + 0.04, z - 0.13, x + 0.16, y + 0.19, z + 0.13, comida, sesgo=0.08)
+        _bx(esc, np.eye(4), x + 0.05, y + 0.04, z + 0.12, x + 0.2, y + 0.1, z + 0.24, (90, 180, 60), sesgo=0.09)
+    if t is not None and lleno:
+        for i in range(3):
+            ph = (t * 0.45 + i / 3.0) % 1.0; s = 0.1 * (1 - ph) + 0.02
+            xx = x + 0.08 * math.sin(t * 2 + i * 2.1)
+            _bx(esc, np.eye(4), xx - s, y + 0.3 + ph * 0.8, z - s, xx + s, y + 0.3 + ph * 0.8 + 2 * s, z + s, (210, 214, 236), emite=True, sesgo=0.2)
+
+def arbol_b(esc, x, z, t=0.0, s=1.0):
+    I = np.eye(4)
+    _bx(esc, I, x - 0.12 * s, 0, z - 0.12 * s, x + 0.12 * s, 0.4 * s, z + 0.12 * s, (90, 56, 34))
+    cols = [(255, 60, 80), (255, 214, 0), (40, 220, 255), (255, 120, 220)]
+    for k, w in enumerate((1.3, 1.0, 0.7, 0.4)):
+        y0 = (0.4 + k * 0.42) * s
+        _bx(esc, I, x - w / 2 * s, y0, z - w / 2 * s, x + w / 2 * s, y0 + 0.42 * s, z + w / 2 * s, (30, 120, 60) if k % 2 == 0 else (24, 100, 50))
+        for j in range(3):
+            on = (int(t * 3) + j + k) % 3 != 0
+            c = cols[(j + k) % 4] if on else _osc(cols[(j + k) % 4], 0.3)
+            ax = x + (j - 1) * w / 3 * s
+            _bx(esc, I, ax - 0.05, y0 + 0.08 * s, z + w / 2 * s, ax + 0.05, y0 + 0.18 * s, z + w / 2 * s + 0.04, c, emite=True, sesgo=0.1)
+    _bx(esc, I, x - 0.12, 2.08 * s, z - 0.06, x + 0.12, 2.32 * s, z + 0.06, AMARILLO, emite=True)
+
+COMEDOR_MESA = (-2.1, 2.1, -2.6, -1.6, 0.95)        # x0, x1, z0, z1, alto de la mesa
+
+def comedor_b(esc, familia=(), t=0.0, extra=dict(), ancho=4.2, col_pared=(236, 196, 140), col_mantel=COL_MANTEL, luz=1.0,
+              arbol=True, ventana_vecino=False, platos_familia=True, col_silla=(120, 74, 44), lampara=1.0, ventana_cabecera=0, colgante=True):
+    """comedor de bloques de noche (Nochebuena). familia: [(x, av, kw)] sentados detrás de la mesa mirando a +z (hacia la cámara).
+    extra: dict(dx=desplazamiento de la silla de más en la cabecera, x+; ocupa=av|None, lleno=True, col, ladea, gira) .
+    Devuelve (luces, info) con info['silla'], info['plato'] (posiciones de la silla y el plato de más)."""
+    I = np.eye(4); H_ = 3.4; X0, X1, ZB, ZF = -4.4, 4.4, -4.8, 3.0
+    x0m, x1m = -ancho / 2, ancho / 2; z0m, z1m, hm = COMEDOR_MESA[2], COMEDOR_MESA[3], COMEDOR_MESA[4]
+    for i in range(9):                                                                             # suelo de tablones (dos tonos)
+        for j in range(8):
+            esc.add(plano(0.98, 0.98, (120, 70, 40) if (i + j) % 2 else (100, 58, 34)), mover(X0 + 0.49 + i * 0.98, 0.0, ZB + 0.49 + j * 0.98), False, True)
+    wx0, wx1, wy0, wy1 = -1.0, 1.0, 1.3, 2.7                                                       # ventana del fondo
+    pw = _osc(col_pared, 0.55 + 0.45 * luz)
+    _bx(esc, I, X0, 0, ZB - 0.2, wx0, H_, ZB, pw); _bx(esc, I, wx1, 0, ZB - 0.2, X1, H_, ZB, pw)
+    _bx(esc, I, wx0, 0, ZB - 0.2, wx1, wy0, ZB, pw); _bx(esc, I, wx0, wy1, ZB - 0.2, wx1, H_, ZB, pw)
+    for (a0, b0, a1, b1) in ((wx0 - 0.12, wy0 - 0.12, wx0, wy1 + 0.12), (wx1, wy0 - 0.12, wx1 + 0.12, wy1 + 0.12), (wx0, wy1, wx1, wy1 + 0.12),
+                             (wx0, wy0 - 0.12, wx1, wy0), (-0.05, wy0, 0.05, wy1)):
+        _bx(esc, I, a0, b0, ZB - 0.05, a1, b1, ZB + 0.06, (40, 26, 40), sesgo=0.1)
+    _bx(esc, I, X0 - 0.2, 0, ZB, X0, H_, ZF, _osc(pw, 0.85))
+    if ventana_cabecera:                       # ventana detrás de la cabecera (x+), con ventana_cabecera vecinos mirando desde fuera
+        vz0, vz1, vy0, vy1 = -3.0, -1.2, 1.15, 2.95; pl = _osc(pw, 0.85)
+        _bx(esc, I, X1, 0, ZB, X1 + 0.2, H_, vz0, pl); _bx(esc, I, X1, 0, vz1, X1 + 0.2, H_, ZF, pl)
+        _bx(esc, I, X1, 0, vz0, X1 + 0.2, vy0, vz1, pl); _bx(esc, I, X1, vy1, vz0, X1 + 0.2, H_, vz1, pl)
+        for (a0, b0, a1, b1) in ((vz0 - 0.12, vy0 - 0.12, vz0, vy1 + 0.12), (vz1, vy0 - 0.12, vz1 + 0.12, vy1 + 0.12), (vz0, vy1, vz1, vy1 + 0.12),
+                                 (vz0, vy0 - 0.12, vz1, vy0), ((vz0 + vz1) / 2 - 0.05, vy0, (vz0 + vz1) / 2 + 0.05, vy1)):
+            _bx(esc, I, X1 - 0.06, b0, a0, X1 + 0.05, b1, a1, (40, 26, 40), sesgo=0.1)
+        for j in range(int(ventana_cabecera)):
+            vecino_b(esc, X1 + 1.1 + 0.5 * (j // 2), lerp(vz0 + 0.45, vz1 - 0.45, (j % 2)), -math.pi / 2, k=j + 2, alto=0.95 + 0.05 * (j % 2))
+        _bx(esc, I, X1 + 6.0, 0, -9.0, X1 + 6.4, 4.5, 5.0, (30, 40, 90))
+    else:
+        _bx(esc, I, X1, 0, ZB, X1 + 0.2, H_, ZF, _osc(pw, 0.85))
+    _bx(esc, I, X0 - 0.2, H_, ZB - 0.2, X1 + 0.2, H_ + 0.2, ZF, _osc(pw, 0.5), fondo=True)
+    _bx(esc, I, X0, 0, ZB, X1, 0.25, ZB + 0.08, _osc(pw, 0.6), sesgo=0.02)                             # zócalo
+    # fuera de la ventana: noche, una casa de enfrente y (opcional) un vecino mirando
+    _bx(esc, I, -6.0, 0, ZB - 9.0, 6.0, 4.5, ZB - 8.6, (30, 40, 90))
+    for k in (-1, 1): _bx(esc, I, k * 2.2 - 0.6, 1.6, ZB - 8.55, k * 2.2 + 0.6, 2.8, ZB - 8.5, LUZ_VEN, emite=True)
+    Lv = []
+    if ventana_vecino:
+        vecino_b(esc, 0.15, ZB - 1.1, 0.0, k=3)
+    # mesa con mantel
+    for sx in (x0m + 0.2, x1m - 0.2):
+        for sz in (z0m + 0.2, z1m - 0.2): _bx(esc, I, sx - 0.08, 0, sz - 0.08, sx + 0.08, hm - 0.1, sz + 0.08, (90, 54, 30))
+    _bx(esc, I, x0m, hm - 0.12, z0m, x1m, hm, z1m, col_mantel)
+    _bx(esc, I, x0m - 0.02, hm - 0.42, z1m, x1m + 0.02, hm, z1m + 0.04, _osc(col_mantel, 0.8), sesgo=0.02)      # caída del mantel
+    for vx in (-0.5, 0.5):                                                                         # velas de la mesa
+        fl = 1 + 0.25 * math.sin(t * 11 + vx * 5)
+        _bx(esc, I, vx - 0.05, hm, -2.15, vx + 0.05, hm + 0.3, -2.05, (250, 246, 230), emite=True, sesgo=0.1)
+        _bx(esc, I, vx - 0.035, hm + 0.3, -2.13, vx + 0.035, hm + 0.3 + 0.12 * fl, -2.07, (255, 170, 40), emite=True, sesgo=0.15)
+    # familia sentada detrás de la mesa
+    for (fx, av, kw) in familia:
+        fr_ = kw.get("frente", False); yw = math.pi if fr_ else 0.0          # frente=True: sentado del lado de delante, de espaldas a +z
+        silla_b(esc, fx, -1.0 if fr_ else -3.2, yw, col_silla)
+        avatar_bloque(esc, av, fx, -1.05 if fr_ else -3.15, SENT_Y * kw.get("alto", 1.0), yaw=yw, pose=dict(sentado=1, mesa=kw.get("mesa", 0.0)), **{k: v for k, v in kw.items() if k in ("alto", "cabeza_yaw", "cabeza_inc")})
+        if platos_familia: plato_b(esc, fx, -1.9 if fr_ else -2.3, hm, lleno=kw.get("lleno", True))
+    # la silla de más, en la cabecera (x+), y su plato
+    e = dict(dx=0.0, ocupa=None, lleno=True, col=col_silla, ladea=0.0, gira=0.0, vapor=True); e.update(extra or {})
+    sx_, sz_ = x1m + 0.75 + e["dx"], -2.1
+    silla_b(esc, sx_, sz_, -math.pi / 2 + e["gira"], e["col"], ladea=e["ladea"])
+    if e["ocupa"]:
+        avatar_bloque(esc, e["ocupa"], sx_ + 0.05, sz_, SENT_Y * e.get("alto", 1.0), yaw=-math.pi / 2 + e["gira"], pose=dict(sentado=1),
+                      alto=e.get("alto", 1.0), cabeza_yaw=e.get("cabeza_yaw", 0.0), cabeza_inc=e.get("cabeza_inc", 0.0))
+    px_ = x1m - 0.4
+    plato_b(esc, px_, sz_, hm, lleno=e["lleno"], t=t if e["vapor"] else None)
+    _bx(esc, I, px_ - 0.04, hm, sz_ + 0.36, px_ + 0.04, hm + 0.02, sz_ + 0.62, (200, 200, 210), sesgo=0.06)     # cubiertos
+    if arbol: arbol_b(esc, -3.5, -3.9, t)
+    # lámpara colgante sobre la mesa
+    if colgante: _bx(esc, I, -0.03, 2.75, -2.13, 0.03, H_, -2.07, (30, 24, 30), sesgo=0.1)
+    if colgante: _bx(esc, I, -0.35, 2.5, -2.45, 0.35, 2.75, -1.75, _osc((255, 214, 140), 0.25 + 0.75 * lampara), emite=True, sesgo=0.1)
+    L_ = [Luz((0.0, 2.3, -2.1), (255, 200, 140), 6.5, fuerza=1.0 * lampara * luz), Luz((0.0, 1.6, -1.0), (255, 170, 90), 3.5, fuerza=0.5),
+          Luz((-6.0, 12.0, 8.0), (140, 140, 255), 40.0, fuerza=0.35)]
+    if arbol: L_.append(Luz((-3.2, 1.4, -3.4), (255, 120, 160), 3.0, fuerza=0.5))
+    return L_, dict(silla=(sx_, 1.0, sz_), plato=(px_, hm, sz_), cabeza_extra=(sx_ + 0.05, 1.85, sz_))
+
+def pila_sillas_b(esc, cx, cz, n=28, semilla=7, r0=1.7, r1=3.6, cols=None):
+    """montón de sillas viejas alrededor de (cx, cz): unas de pie, otras tumbadas o encima de otras. Devuelve las posiciones."""
+    r = np.random.default_rng(semilla); pos = []
+    cols = cols or [_osc(c, 0.65) for c in COLS_CASA] + [(120, 74, 44), (100, 60, 36)]
+    for i in range(n):
+        a = r.uniform(0, 2 * math.pi); d = r.uniform(r0, r1)
+        x, z = cx + d * math.cos(a), cz + d * math.sin(a)
+        capa = 1 if (i % 3 == 2 and pos) else 0
+        if capa: x, z = pos[r.integers(len(pos))][:2]; x += r.uniform(-0.2, 0.2)
+        silla_b(esc, x, z, r.uniform(0, 2 * math.pi), cols[i % len(cols)], y=0.55 * capa, ladea=r.uniform(-0.5, 0.5) if capa else 0.0,
+                inclina=r.choice([0.0, 0.0, 1.45]) if not capa else r.uniform(-0.3, 0.3))
+        pos.append((x, z, capa))
+    return pos
