@@ -18,6 +18,7 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
   - Recordatorio (parrilla.md): si Hilos 5 y 6 siguen por debajo de 45 % "se quedaron viendo" y 700 visitas, se retira.
 - **06/12/2026**: Hilos 4 (espejo del velorio, 49 s) 601 visitas y 37,6 % se quedaron viendo; Hilos 3, 196. Sigue muy por debajo del resto. Si Hilos 5 (hoy) no pasa de 45 % y 700 visitas, se retira (ver parrilla.md).
 - **07/12/2026 (análisis)**: Hilos 4 (velorio) 602 visitas, 37,7 % se quedaron viendo, 40,8 % visto, 8 me gusta/1.000. Hilos 5 (sonámbula) sale el **13/12** (no el 6/12): la prueba de los 2 próximos Hilos sigue en pie con el 5 y el 6. Lo que más sube en la competencia esta semana es la **Navidad con un familiar que no es quien dice** ("Mi madre apareció después de dos años pero no era ella" 1,9 K en 14 h; "Nunca te quedes solo en Nochebuena" 3,3 K en 13 h): las ideas 6-9 son de Nochebuena/posadas y van primero. Mantén 40-50 s y la figura ≥ 40 % de la altura en el fotograma 0.
+- **10/12/2026 (análisis)**: Hilos 4 (velorio) se queda en ~602 visitas (esta semana +239, 45,3 % se quedaron viendo, 45,4 % visto). Hilos 5 (sonámbula) sale el 13/12 con la figura a cámara en plano medio: es la prueba de verdad del arreglo del fotograma 0. Lo que mejor funciona en el canal esta semana es **una CARA grande y bien iluminada** (Papá Noel: 58,3 % se quedaron viendo) y lo que peor, los fotogramas oscuros o con objetos (Leyenda del Saco 29,6 %, zapatos 39,8 %). En la competencia arrasan las **"experiencias perturbadoras en Navidad"** contadas en primera persona (1,1-1,2 M en días, 2 min, cientos de comentarios con experiencias de la gente) y el dibujo luminoso "Si tu hija pide agua de madrugada" (839 K, 27 s). Por eso, desde el Hilo 6: la cara de la figura del fotograma 0 tiene que estar **bien iluminada (vela, linterna, luces del árbol) y más clara que el fondo**, nunca en penumbra; y la descripción y el primer comentario piden "Cuéntame tu experiencia más rara en Navidad 👇". Ideas 6-9 nuevas, navideñas, van primero.
 
 ## Qué tiene que tener cada historia (OBLIGATORIO)
 - Retorcida y **creíble**: algo que podría haber pasado de verdad o que suena a leyenda de pueblo/familia. Nada de monstruos genéricos. Ej.: "Mi abuela desapareció tres días. La que volvió me reconoce."
@@ -44,24 +45,28 @@ Historias de terror contadas como un post de un **foro propio del canal** (ficci
 3. [HECHA] Compramos una casa barata. En el desván hay fotos nuestras… de antes de que la viéramos.
 4. [HECHA] En el pueblo de mi abuelo tapan todos los espejos en los velorios. En el suyo se olvidaron de uno. En el reflejo, él seguía de pie junto al ataúd. Mirándome.
 5. [HECHA] Mi hermana es sonámbula. Anoche la grabé: estuvo dos horas de pie mirando mi cama. Lo raro no es eso. En el video, en mi cama no hay nadie. (Fotograma 0: la hermana en camisón, plano medio, mirando a cámara.)
-6. Mi tía llegó a la cena de Nochebuena y se sentó a mi lado. A mitad de la cena mi prima me escribió desde el hospital: "Mi mamá está internada desde ayer, ¿con quién están cenando?". (Fotograma 0: la tía sonriendo a cámara con la copa en alto, plano medio, los ojos sin parpadear.)
-7. Mi mamá pone el mismo nacimiento desde 1998. Este año apareció un pastor que nadie compró. Tiene la cara de mi hermano, el que se perdió en la feria del pueblo en el 2003. (Fotograma 0: la figurita del pastor en primer plano, cara a cámara, enorme.)
-8. Mi hijo le pidió a Santa "que la señora de mi cuarto se vaya a su casa". Le pregunté qué señora. Me dijo: "La que duerme contigo cuando papá trabaja de noche". (Fotograma 0: el niño señalando a cámara desde la cama.)
-9. En el pueblo de mi abuela, en diciembre, nadie abre a los que piden posada después de medianoche. Anoche cantaron posada en nuestra puerta a las 3. Era la voz de mi abuelo. Lo enterramos en octubre. (Fotograma 0: el abuelo al otro lado de la mirilla, vela en la mano.)
-10. La señora que cuida a mi abuelo por las noches dice que él se levanta a las 3 y se queda de pie en la puerta de mi cuarto. Mi abuelo no camina desde 2019. (Fotograma 0: el abuelo de pie en el marco de la puerta, cara visible.)
-11. Mi prima volvió del campamento y ahora duerme con los ojos abiertos. Anoche se sentó en la cama y dijo mi nombre completo. El de antes de que me adoptaran. (Fotograma 0: la prima sentada, ojos muy abiertos, a cámara.)
-12. En el pueblo de mi papá, en Nochebuena se deja la puerta abierta "para el que viene a cenar". Este año mi tío la cerró. A las 3 tocaron… con la voz de mi abuela muerta. (Fotograma 0: la abuela al otro lado del vidrio de la puerta, pegada al cristal.)
-13. Mi tía tiene una foto de toda la familia de cada Navidad desde 1990. En todas, al fondo, sale la misma señora que nadie conoce. Este año está en primera fila.
-14. Mi mamá me dejó un audio de 3 minutos el día que murió. Lo escucho cada cumpleaños. Este año el audio dura 4 minutos.
-15. En Nochebuena mi abuela siempre pone 13 platos. Somos 12. Este año le pregunté para quién era el otro. Me dijo: "Para el que se sienta cuando apagamos la luz".
-16. Mi hermano gemelo murió al nacer. Mi madre sigue poniendo dos cepillos de dientes. Uno siempre está mojado.
-17. El vigilabebés capta otra casa. Hoy, en esa casa, alguien ha dicho el nombre de mi hija.
-18. En el pueblo de mi madre nadie sale el día de difuntos. Este año yo sí salí.
-19. Mi novio habla dormido en un idioma que no existe. Mi abuela lo oyó una noche, lo entendió… y se fue de casa.
-20. Hice de canguro. Me pidieron no abrir la habitación del fondo "porque duerme el otro niño". Solo tienen uno.
-21. Mi madre me reconoce por teléfono, pero no cuando me ve. Dice que la que va a verla "lleva mi cara".
-22. En el grupo de WhatsApp de la familia hay un número que nadie añadió. Manda fotos de nuestra casa. Desde dentro.
-23. Llevo una semana despertándome con tierra bajo las uñas. Hoy he encontrado el agujero en el jardín. Tiene mi tamaño.
+6. Mi abuela grabó un video para la cena de Navidad antes de morir, para ponerlo en la tele. Lo pusimos. Al final dice: "Y tú, la niña de la silla roja, ¿quién eres?". Mi hija nació cuatro meses después de su muerte. Y estaba en la silla roja. (Fotograma 0: la abuela en la tele, cara grande a cámara, iluminada por la pantalla.)
+7. En el amigo secreto de la oficina éramos 13. En la foto de la cena salimos 14. El regalo que me tocó a mí lo envolvió alguien con mi letra, y dentro estaba mi gafete. (Fotograma 0: el compañero de más en primera fila, sonriendo a cámara con un gorro de Santa.)
+8. Mi hermana de 6 años juega a las escondidas en Nochebuena con un primo que nadie más ve. Ayer me dijo: "Dice que ahora te toca contar a ti. Él ya se escondió… en tu cuarto". (Fotograma 0: la hermana a cámara, dedo en los labios, cara iluminada por las luces del árbol.)
+9. El velador del cementerio de mi pueblo pone luces de Navidad en una sola tumba cada diciembre, siempre una nueva. Este año la tumba tiene mi nombre. Y la fecha es el 24. (Fotograma 0: el velador con el farol junto a la cara, mirando a cámara.)
+10. Mi tía llegó a la cena de Nochebuena y se sentó a mi lado. A mitad de la cena mi prima me escribió desde el hospital: "Mi mamá está internada desde ayer, ¿con quién están cenando?". (Fotograma 0: la tía sonriendo a cámara con la copa en alto, plano medio, los ojos sin parpadear.)
+11. Mi mamá pone el mismo nacimiento desde 1998. Este año apareció un pastor que nadie compró. Tiene la cara de mi hermano, el que se perdió en la feria del pueblo en el 2003. (Fotograma 0: la figurita del pastor en primer plano, cara a cámara, enorme.)
+12. Mi hijo le pidió a Santa "que la señora de mi cuarto se vaya a su casa". Le pregunté qué señora. Me dijo: "La que duerme contigo cuando papá trabaja de noche". (Fotograma 0: el niño señalando a cámara desde la cama.)
+13. En el pueblo de mi abuela, en diciembre, nadie abre a los que piden posada después de medianoche. Anoche cantaron posada en nuestra puerta a las 3. Era la voz de mi abuelo. Lo enterramos en octubre. (Fotograma 0: el abuelo al otro lado de la mirilla, vela en la mano.)
+14. La señora que cuida a mi abuelo por las noches dice que él se levanta a las 3 y se queda de pie en la puerta de mi cuarto. Mi abuelo no camina desde 2019. (Fotograma 0: el abuelo de pie en el marco de la puerta, cara visible.)
+15. Mi prima volvió del campamento y ahora duerme con los ojos abiertos. Anoche se sentó en la cama y dijo mi nombre completo. El de antes de que me adoptaran. (Fotograma 0: la prima sentada, ojos muy abiertos, a cámara.)
+16. En el pueblo de mi papá, en Nochebuena se deja la puerta abierta "para el que viene a cenar". Este año mi tío la cerró. A las 3 tocaron… con la voz de mi abuela muerta. (Fotograma 0: la abuela al otro lado del vidrio de la puerta, pegada al cristal.)
+17. Mi tía tiene una foto de toda la familia de cada Navidad desde 1990. En todas, al fondo, sale la misma señora que nadie conoce. Este año está en primera fila.
+18. Mi mamá me dejó un audio de 3 minutos el día que murió. Lo escucho cada cumpleaños. Este año el audio dura 4 minutos.
+19. En Nochebuena mi abuela siempre pone 13 platos. Somos 12. Este año le pregunté para quién era el otro. Me dijo: "Para el que se sienta cuando apagamos la luz".
+20. Mi hermano gemelo murió al nacer. Mi madre sigue poniendo dos cepillos de dientes. Uno siempre está mojado.
+21. El vigilabebés capta otra casa. Hoy, en esa casa, alguien ha dicho el nombre de mi hija.
+22. En el pueblo de mi madre nadie sale el día de difuntos. Este año yo sí salí.
+23. Mi novio habla dormido en un idioma que no existe. Mi abuela lo oyó una noche, lo entendió… y se fue de casa.
+24. Hice de canguro. Me pidieron no abrir la habitación del fondo "porque duerme el otro niño". Solo tienen uno.
+25. Mi madre me reconoce por teléfono, pero no cuando me ve. Dice que la que va a verla "lleva mi cara".
+26. En el grupo de WhatsApp de la familia hay un número que nadie añadió. Manda fotos de nuestra casa. Desde dentro.
+27. Llevo una semana despertándome con tierra bajo las uñas. Hoy he encontrado el agujero en el jardín. Tiene mi tamaño.
 
 ## Emitidos
 - 1 · 26/11 21:00 · fondo carretera · «Mi abuela desapareció 3 días… y volvió DIFERENTE» (youtube.com/shorts/mSFDuuLoDZc)

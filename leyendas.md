@@ -21,9 +21,14 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (hasta
   - **Más corto: 7 escenas, 30-38 s** (antes 8 y 35-42 s). Escena 1 = dato más aterrador; escena 2 = de dónde + arranque del encuentro en la misma frase; el giro antes del segundo 25.
   - **Especial Navidad hasta el 6/1**: alterna una leyenda navideña (Misa de las Ánimas, Krampus, Gato de Navidad, Mari Lwyd; se admiten de fuera del mundo hispano, con su bandera) con una hispana. El encuentro propio ocurre en Nochebuena/Navidad en un pueblo hispano concreto, para que siga siendo nuestro.
   - Título: prueba alguna vez el formato de contraste ("Dos … Solo uno …") en vez de "La leyenda de X: regla", para diferenciarnos de los canales que copian la regla.
+- **10/12/2026 (análisis)**: **El Hombre del Saco es el peor vídeo del canal: 317 visitas en 2 días y 29,6 % se quedaron viendo** (el resto de la semana: 40-61 %). Su fotograma 0 tenía la cara en primer plano, como se pidió, pero **oscura** (gris verdoso, en penumbra), con un rótulo de 3 líneas + 2 banderas apretado encima: no se lee nada en medio segundo. Pascualita (1.622; 53,6 %; 47,5 % visto) y Silbón (1.409; 51,8 %; 55 %) siguen igual. En cambio, la cara de **Papá Noel** del 3AM 41 (grande, blanca y roja, iluminada) engancha al 58,3 %. Competencia: las leyendas en Shorts están saturadas (La Llorona, Nahual, Tlahuelpuchis, Silbón… 1-2 K cada una en días), mientras que lo navideño con un personaje reconocible (Papá Noel, el elfo, Krampus) y las experiencias en Navidad suman 0,2-1,2 M. Por eso, OBLIGATORIO desde la Leyenda 6:
+  - **Cara de la criatura ILUMINADA y con contraste**: luz frontal fuerte (vela, farol, luna llena delante, `aclarar`), cara más clara que el fondo y ojos que brillen; nunca un primer plano en penumbra.
+  - **Rótulo del fotograma 0 de 2 líneas como mucho**: NOMBRE + regla corta en la misma línea o en la segunda; una sola bandera pequeña (la del país donde ocurre el encuentro).
+  - Prioriza leyendas con un personaje reconocible de un vistazo (Krampus, Grýla, Xtabay, el diablo de la pastorela) antes que las ya muy contadas por otros canales (Coco, Llorona, Silbón, Hombre del Saco).
+  - La serie lleva 5 episodios y 1 semana: el cambio de formato se decide en el análisis del 17/12 (6 episodios y 2 semanas, ver parrilla.md). Si la Lechuza y la Misa también quedan por debajo de 45 %, se sustituye.
 
 ## Formato de cada episodio (OBLIGATORIO)
-1. **Fotograma 0:** la criatura VISIBLE, oscura y amenazante en su sitio típico (llano, río, camino de tierra, cerro, cementerio…), con un rótulo grande arriba: `"<NOMBRE DE LA LEYENDA>"` + la bandera del país dibujada al lado (franjas de colores sencillas). Nunca un escenario luminoso o bonito.
+1. **Fotograma 0:** primer plano de la CARA de la criatura, amenazante pero **iluminada y con contraste** (más clara que el fondo, ojos que brillan; desde el 10/12/2026), en su sitio típico (llano, río, camino de tierra, cerro, cementerio…), con un rótulo grande arriba de **2 líneas como mucho**: `"<NOMBRE DE LA LEYENDA>"` + la regla corta, y UNA bandera pequeña (franjas de colores sencillas). Nunca un escenario bonito ni una cara en penumbra.
 2. **Primera frase = el dato más aterrador de la leyenda**, en una línea (ej.: "Si oyes su silbido cerca, estás a salvo. Si lo oyes lejos… ya está detrás de ti.").
 3. **Escena 2:** quién es y de dónde, en UNA frase ("En los llanos de Venezuela y Colombia lo llaman El Silbón.").
 4. **Escenas 3-6:** un encuentro concreto contado como leyenda ("Dicen que un arriero, en 1980…", "Cuentan en Ecatepec que…"): personaje con nombre inventado y una regla de la leyenda (lo que NO hay que hacer). Rompe la regla y la criatura aparece. Nunca digas que es una noticia ni uses nombres de personas reales.
@@ -49,35 +54,41 @@ Cada episodio cuenta UNA leyenda popular real de un país hispanohablante (hasta
 3. [HECHA] **El Hombre del Saco 🇪🇸🇨🇱** — hombre flaco con un saco que se lleva a quien anda solo de noche; dentro del saco se oyen voces que te llaman. Regla: si alguien te llama desde dentro de un saco, no te acerques a abrirlo.
 4. [HECHA] **La Lechuza 🇲🇽** — bruja que se convierte en lechuza enorme con cara de anciana y se posa en las casas. Regla: si una lechuza te mira desde tu ventana como una persona, no le devuelvas la mirada ni la insultes.
 5. [HECHA] **La Misa de las Ánimas 🇪🇸🇨🇴** (especial Navidad) — en la Misa de Gallo de un pueblo, quien llega tarde encuentra la iglesia llena de gente que no conoce: son los difuntos del año. Regla: si en la misa de medianoche no reconoces a nadie, sal antes de que acabe y no mires atrás.
-6. **Krampus 🇦🇹🇩🇪** (especial Navidad; fuera del mundo hispano, se cuenta como "la leyenda que llegó de los Alpes") — bestia de cuernos y cadenas que sale en diciembre a buscar a los que se portaron mal. Regla: si oyes cadenas y cencerros en tu calle en diciembre, no te asomes a la ventana.
-7. **La Carreta Nagua 🇳🇮** — carreta sin bueyes que pasa de madrugada con las ruedas chirriando; la guía la Muerte. Regla: si la oyes pasar frente a tu casa, no te asomes a ver quién la lleva.
-8. **El Gato de Navidad 🇮🇸** (especial Navidad) — gato enorme que ronda las casas en Nochebuena y se lleva a quien no estrenó ropa. Regla: si en Nochebuena ves unos ojos gigantes en la ventana, no te quites la ropa nueva. (Título distinto al de otros canales: no uses "si no estrenas ropa".)
-9. **La Mano Peluda 🇲🇽** — una mano cubierta de pelo que sale de debajo de la cama o de la tierra de los panteones y agarra los tobillos. Regla: si de noche sientes algo peludo en el tobillo, no bajes la mano a tocarlo.
-10. **La Mari Lwyd 🏴** (especial Navidad, Gales) — una calavera de caballo con sábana blanca que llega en Navidad cantando a las puertas y exige entrar con un duelo de versos. Regla: si en Navidad una calavera canta a tu puerta, no te quedes sin respuesta.
-11. **La Dama Tapada 🇪🇨** — mujer elegante con la cara cubierta por un velo que se aparece a los hombres que vuelven tarde por Guayaquil; los lleva lejos y se descubre. Regla: si una mujer con velo te pide que la sigas, no le levantes el velo.
-12. **La Planchada 🇲🇽** — enfermera de uniforme impecable que atiende de madrugada a los pacientes del Hospital Juárez. Regla: si una enfermera que nadie conoce te atiende a las 3, no le preguntes su nombre.
-13. **El Chupacabras 🇵🇷** — criatura de espinas en el lomo y ojos rojos que deja animales secos. Regla: si tus perros dejan de ladrar de golpe, no salgas al patio con linterna.
-14. **La Ciguapa 🇩🇴** — mujer del monte con los pies al revés; sus huellas engañan. Regla: si encuentras huellas descalzas en el monte, no las sigas: vas hacia ella.
-15. **El Tunche 🇵🇪** — espíritu de la selva amazónica que silba entre los árboles. Regla: si lo oyes silbar, no le contestes con otro silbido.
-16. **La Cegua 🇨🇷🇳🇮** — mujer hermosa que pide que la lleves en el caballo o el auto; al mirarla de cerca tiene cara de calavera de caballo. Regla: no subas a nadie en el camino de noche.
-17. **El Lobisón 🇦🇷🇺🇾🇵🇾** — el séptimo hijo varón se convierte en bestia los viernes de luna llena. Regla: un viernes de luna llena no le abras la puerta al séptimo hermano.
-18. **La Viuda 🇨🇴🇨🇱** — mujer de luto que aparece en la orilla de los caminos a los hombres que vuelven tarde. Regla: si te pide que la acompañes, no le preguntes por su marido.
-19. **El Cuero 🇨🇱🇦🇷** — un cuero de vaca extendido que flota en las lagunas del sur y envuelve a quien se baña. Regla: si ves un cuero flotando en la laguna, no te metas al agua a sacarlo.
-20. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
-21. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
-22. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
-23. **La Patasola 🇨🇴** — mujer de una sola pierna en el monte. Regla: si oyes a alguien saltar a tu alrededor, no grites nombres.
-24. **El Muqui 🇵🇪** — duende de las minas andinas. Regla: si te ofrece un trato bajo tierra, no le des la mano.
-25. **La Sayona 🇻🇪** — mujer de blanco que se aparece a los infieles. Regla: si una mujer te pide que la acompañes por el camino, no la mires a la cara.
-26. **El Cadejo 🇸🇻🇬🇹🇭🇳🇳🇮** — perro enorme de ojos rojos que sigue a los que caminan de noche. Regla: si lo ves detrás, no corras.
-27. **La Santa Compaña 🇪🇸** — procesión de almas en Galicia. Regla: si se cruza contigo, no cojas la vela que te ofrecen.
-28. **El Pombero 🇵🇾🇦🇷** — dueño del monte que silba en la siesta y en la noche. Regla: si lo oyes, deja tabaco o miel; nunca lo nombres.
-29. **La Siguanaba 🇬🇹🇸🇻** — mujer hermosa de espaldas en el río; de frente, cara de caballo. Regla: no la sigas.
-30. **El Nahual 🇲🇽** — brujo que se convierte en animal. Regla: si un perro o un coyote te mira como persona, no le digas tu nombre.
-31. **La Tunda 🇨🇴🇪🇨** — se convierte en alguien que amas para llevarte a la selva. Regla: si tu madre te llama desde el monte, no vayas.
-32. **El Sombrerón 🇬🇹** — hombrecito de sombrero gigante que trenza el pelo de las mujeres dormidas. Regla: si amaneces con trenzas, no salgas de casa.
-33. **El Familiar 🇦🇷** — perro negro que cuida ingenios azucareros a cambio de un trabajador. Regla: no trabajes solo de noche en el cañaveral.
-34. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
+6. **La Xtabay 🇲🇽** (Yucatán) — mujer hermosa que peina su pelo largo bajo una ceiba de noche y llama a los hombres que vuelven tarde; quien la sigue amanece entre las espinas del monte. Regla: si una mujer te llama desde la ceiba, no le contestes por tu nombre. Fotograma 0: su cara iluminada por la luna entre el pelo negro, sonrisa quieta.
+7. **Grýla 🇮🇸** (especial Navidad) — la giganta de las montañas que baja en Navidad con su saco a buscar a quien se porta mal; sus trece hijos, los muchachos de Yule, vigilan antes las casas. Encuentro propio: un pastor chileno que pasa la Nochebuena en una granja de Islandia (adulto, nunca niños en peligro). Regla: si en Navidad cuentas trece figuras en la ventana, no abras a la catorce. Fotograma 0: la cara enorme de Grýla asomada a la ventana, iluminada por la vela de dentro.
+8. **El Mohán 🇨🇴** — hombre de barba larga y pelo enmarañado que vive en las cuevas del río Magdalena y toca el tiple para atraer a las lavanderas. Regla: si oyes música en el río de noche, no te acerques a la orilla. Fotograma 0: su cara barbuda saliendo del agua, iluminada por un farol de pescador.
+9. **El Diablo de la Pastorela 🇲🇽** (especial Navidad) — cuentan que en una pastorela de pueblo el actor que hacía de diablo no llegó… pero el diablo salió a escena igual, y nadie se dio cuenta hasta que no se quitó la máscara. Regla: si en la pastorela el diablo no se quita la máscara al final, no le aplaudas. Fotograma 0: la máscara roja de cuernos en primer plano, con ojos de verdad detrás, iluminada por los focos.
+10. **La Mula Herrada 🇨🇴🇻🇪** — una mula negra que galopa de noche por las calles empedradas haciendo sonar sus herraduras; la monta el alma de una mujer en pena. Regla: si oyes cascos en tu calle a medianoche, no te asomes a ver quién la monta. Fotograma 0: la cabeza de la mula con ojos de brasa y la jinete pálida detrás, iluminadas por un farol de la calle.
+11. **Hans Trapp 🇫🇷** (especial Navidad, Alsacia) — un hombre rico y cruel desterrado que se disfraza de espantapájaros relleno de paja y ronda las casas en Navidad. Encuentro propio: una familia argentina que pasa la Navidad en un pueblo de Alsacia (adultos). Regla: si en Navidad ves un espantapájaros nuevo en el campo, no lo saludes. Fotograma 0: la cara de paja con ojos humanos, iluminada por las luces de una casa.
+12. **Krampus 🇦🇹🇩🇪** (especial Navidad; fuera del mundo hispano, se cuenta como "la leyenda que llegó de los Alpes") — bestia de cuernos y cadenas que sale en diciembre a buscar a los que se portaron mal. Regla: si oyes cadenas y cencerros en tu calle en diciembre, no te asomes a la ventana.
+13. **La Carreta Nagua 🇳🇮** — carreta sin bueyes que pasa de madrugada con las ruedas chirriando; la guía la Muerte. Regla: si la oyes pasar frente a tu casa, no te asomes a ver quién la lleva.
+14. **El Gato de Navidad 🇮🇸** (especial Navidad) — gato enorme que ronda las casas en Nochebuena y se lleva a quien no estrenó ropa. Regla: si en Nochebuena ves unos ojos gigantes en la ventana, no te quites la ropa nueva. (Título distinto al de otros canales: no uses "si no estrenas ropa".)
+15. **La Mano Peluda 🇲🇽** — una mano cubierta de pelo que sale de debajo de la cama o de la tierra de los panteones y agarra los tobillos. Regla: si de noche sientes algo peludo en el tobillo, no bajes la mano a tocarlo.
+16. **La Mari Lwyd 🏴** (especial Navidad, Gales) — una calavera de caballo con sábana blanca que llega en Navidad cantando a las puertas y exige entrar con un duelo de versos. Regla: si en Navidad una calavera canta a tu puerta, no te quedes sin respuesta.
+17. **La Dama Tapada 🇪🇨** — mujer elegante con la cara cubierta por un velo que se aparece a los hombres que vuelven tarde por Guayaquil; los lleva lejos y se descubre. Regla: si una mujer con velo te pide que la sigas, no le levantes el velo.
+18. **La Planchada 🇲🇽** — enfermera de uniforme impecable que atiende de madrugada a los pacientes del Hospital Juárez. Regla: si una enfermera que nadie conoce te atiende a las 3, no le preguntes su nombre.
+19. **El Chupacabras 🇵🇷** — criatura de espinas en el lomo y ojos rojos que deja animales secos. Regla: si tus perros dejan de ladrar de golpe, no salgas al patio con linterna.
+20. **La Ciguapa 🇩🇴** — mujer del monte con los pies al revés; sus huellas engañan. Regla: si encuentras huellas descalzas en el monte, no las sigas: vas hacia ella.
+21. **El Tunche 🇵🇪** — espíritu de la selva amazónica que silba entre los árboles. Regla: si lo oyes silbar, no le contestes con otro silbido.
+22. **La Cegua 🇨🇷🇳🇮** — mujer hermosa que pide que la lleves en el caballo o el auto; al mirarla de cerca tiene cara de calavera de caballo. Regla: no subas a nadie en el camino de noche.
+23. **El Lobisón 🇦🇷🇺🇾🇵🇾** — el séptimo hijo varón se convierte en bestia los viernes de luna llena. Regla: un viernes de luna llena no le abras la puerta al séptimo hermano.
+24. **La Viuda 🇨🇴🇨🇱** — mujer de luto que aparece en la orilla de los caminos a los hombres que vuelven tarde. Regla: si te pide que la acompañes, no le preguntes por su marido.
+25. **El Cuero 🇨🇱🇦🇷** — un cuero de vaca extendido que flota en las lagunas del sur y envuelve a quien se baña. Regla: si ves un cuero flotando en la laguna, no te metas al agua a sacarlo.
+26. **La Llorona 🇲🇽** — "¡Ay, mis hijos!" junto al río. Regla: si la oyes llorar, no te asomes al agua.
+27. **La Luz Mala 🇦🇷** — luz que flota en el campo de noche. Regla: nunca la sigas ni la señales con el dedo.
+28. **El Charro Negro 🇲🇽** — jinete elegante que ofrece llevarte o prestarte dinero. Regla: nunca subas a su caballo ni aceptes su oro.
+29. **La Patasola 🇨🇴** — mujer de una sola pierna en el monte. Regla: si oyes a alguien saltar a tu alrededor, no grites nombres.
+30. **El Muqui 🇵🇪** — duende de las minas andinas. Regla: si te ofrece un trato bajo tierra, no le des la mano.
+31. **La Sayona 🇻🇪** — mujer de blanco que se aparece a los infieles. Regla: si una mujer te pide que la acompañes por el camino, no la mires a la cara.
+32. **El Cadejo 🇸🇻🇬🇹🇭🇳🇳🇮** — perro enorme de ojos rojos que sigue a los que caminan de noche. Regla: si lo ves detrás, no corras.
+33. **La Santa Compaña 🇪🇸** — procesión de almas en Galicia. Regla: si se cruza contigo, no cojas la vela que te ofrecen.
+34. **El Pombero 🇵🇾🇦🇷** — dueño del monte que silba en la siesta y en la noche. Regla: si lo oyes, deja tabaco o miel; nunca lo nombres.
+35. **La Siguanaba 🇬🇹🇸🇻** — mujer hermosa de espaldas en el río; de frente, cara de caballo. Regla: no la sigas.
+36. **El Nahual 🇲🇽** — brujo que se convierte en animal. Regla: si un perro o un coyote te mira como persona, no le digas tu nombre.
+37. **La Tunda 🇨🇴🇪🇨** — se convierte en alguien que amas para llevarte a la selva. Regla: si tu madre te llama desde el monte, no vayas.
+38. **El Sombrerón 🇬🇹** — hombrecito de sombrero gigante que trenza el pelo de las mujeres dormidas. Regla: si amaneces con trenzas, no salgas de casa.
+39. **El Familiar 🇦🇷** — perro negro que cuida ingenios azucareros a cambio de un trabajador. Regla: no trabajes solo de noche en el cañaveral.
+40. **El Tue Tue 🇨🇱** — pájaro que grita "tue tue" de noche. Regla: si lo oyes en el techo, no le respondas.
 
 ## Emitidas
 - Leyenda 1 (30/11/2026): **El Silbón** 🇻🇪🇨🇴 — Ramiro, arriero, oye el silbido cerca y se calma; luego lo oye lejos y se queda quieto. Al amanecer solo queda su sombrero. Música "tension". Piezas nuevas en escenarios3d.py: llano(), luna(), palma(), criatura_silbon(), llanero(), bandera()/banderas(), rotulo_leyenda(), tarjeta_leyenda(), notas().
