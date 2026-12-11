@@ -382,6 +382,32 @@ def main(voz, out):
             if n == "cara": put(sfx, glitch(0.9) * 0.6, a + D * 0.12, 0.6); put(sfx, violines(1.4), a + D * 0.3, 0.7); put(sfx, notif_(), a + D * 0.55, 0.6)
             if n == "final": put(sfx, pop_(False), a + 0.1, 0.7); put(sfx, caida(1.8), a + 0.2, 0.6)
             continue
+        # ---- Leyendas · 6 (La Xtabay) ----  monte de Yucatán de noche: grillos, viento en la ceiba, el peine, pelo que se arrastra. Sin golpes repetidos
+        if os.environ.get("EP") == "leyenda6":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.18 * T(d))) * 0.11
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.7 * T(d)) > -0.2) * 0.045
+            def peine_(n=3, gap=0.75):                      # el peine bajando por el pelo: barrido suave de seda
+                x = np.zeros(int(SR * (n * gap + 0.6)))
+                for i in range(n):
+                    tt = T(0.55); y = bp(rng.normal(0, 1, len(tt)), 2500, 8000) * np.sin(np.pi * tt / 0.55) ** 2 * 0.22
+                    x[int(SR * i * gap):int(SR * i * gap) + len(y)] += y
+                return x
+            def pelo_(d):                                   # pelo que se arrastra y se enreda: roce áspero que va y viene
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 900, 4000) * (0.5 + 0.5 * np.sin(2 * np.pi * 2.7 * tt) * np.sin(2 * np.pi * 0.9 * tt)) * 0.22
+            pisada_ = lambda: bp(rng.normal(0, 1, int(SR * 0.09)), 800, 3500) * np.exp(-T(0.09) * 40) * 0.35
+            if n != "final": put(sfx, viento_(D), a, 0.8); put(sfx, grillos_(D), a, 0.8 if n not in ("pelo",) else 0.25)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, peine_(4, 0.9), a + 0.3, 0.8); put(sfx, susurro(1.4), a + D * 0.6, 0.45)
+            if n == "camino":
+                for i in range(int(D / 0.6)): put(sfx, pisada_(), a + 0.1 + i * 0.6, 0.6)
+            if n == "ceiba": put(sfx, peine_(3, 0.8), a + 0.1, 0.9); put(sfx, susurro(1.4), a + D * 0.55, 0.5); put(sfx, riser(D * 0.4), a + D * 0.6, 0.3)
+            if n == "nombre": put(sfx, violines(1.4), a + D * 0.55, 0.45)
+            if n == "pelo":
+                put(sfx, pelo_(D), a + 0.1, 1.0); put(sfx, inverso(1.0), a + 0.2, 0.5)
+                put(sfx, impact(), a + D * 0.5, 1.1); put(sfx, coro(1.6), a + D * 0.5, 0.6); put(sfx, susurro(1.6), a + D * 0.55, 0.5)
+                for i in range(int(D * 0.45 / 0.55)): put(sfx, pisada_(), a + D * 0.52 + i * 0.55, 0.5)
+            if n == "espinas": put(sfx, caida(1.8), a + D * 0.3, 0.5); put(sfx, pelo_(1.5), a + D * 0.4, 0.4); put(sfx, sting(1.2) * 0.6, a + D * 0.7, 0.7)
+            if n == "final": put(sfx, peine_(2, 0.8), a + 0.3, 0.6); put(sfx, coro(1.6), a + 0.6, 0.4)
+            continue
         # ---- Leyendas · 5 (La Misa de las Ánimas) ----  iglesia de noche: viento, rezo de muchas voces, coro grave, campana. Sin golpes repetidos
         if os.environ.get("EP") == "leyenda5":
             viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * T(d))) * 0.12

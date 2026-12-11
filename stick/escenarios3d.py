@@ -1734,3 +1734,239 @@ def lucia(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, sentada=False, muerta=Fa
     else:
         cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=RUANA, piel=piel, pantalon=(40, 36, 44), cara=cara_, extra_cabeza=extra)
     return caras.get("c", cab)
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 6 (La Xtabay): el monte de Yucatán de noche, camino blanco, albarradas y la ceiba ----------
+# Coordenadas: camino blanco (sascab) a lo largo de z en x≈0 (ancho 3), albarradas de piedra en x=±ALB_X (hueco junto a la ceiba).
+# Ceiba en CEIBA (tronco con espinas y copa plana en sombrilla); la Xtabay de pie delante del tronco en POS_XTABAY.
+#     esc = escena(niebla=((16, 20, 30), 9, 55), amb=0.14); L = monte_yucatan(esc)
+#     c, F = criatura_xtabay(esc, *POS_XTABAY, yaw=0.25, t=t, peina=1.0)   # c = centro de la cara (mundo)
+#     cab, luz = campesino(esc, pose, x, z, yaw, farol=1.0)                    # Mateo (camisa blanca, sombrero de palma)
+# =====================================================================================================
+SASCAB = (176, 168, 146)
+MONTE_SUELO = (40, 48, 32)
+ALB_X = 2.3
+CEIBA = (-4.6, -11.6)
+POS_XTABAY = (-3.1, -9.9)
+PIEL_XT = (238, 222, 208)
+HUIPIL = (236, 232, 220)
+BORDADOS = [(210, 40, 70), (40, 150, 80), (245, 190, 40), (60, 100, 200), (230, 90, 30)]
+
+def ceiba(esc, x, z, alto=10.0, semilla=0, col=(112, 118, 100), copa=(30, 44, 30), espinas=True):
+    """ceiba (yaxché): tronco recto y grueso con contrafuertes y espinas cónicas, ramas horizontales y copa plana en sombrilla"""
+    h = alto * 0.62
+    esc.add(prisma(0.78, 0.5, h, col, n=9), mover(x, h, z))
+    for k in range(6):                                                                   # contrafuertes (raíces tabla)
+        a = k * math.pi / 3 + semilla
+        ry = math.pi / 2 - a
+        for (hh, dd, rr) in ((1.0, 1.7, 0.95), (1.9, 0.9, 0.7)):
+            esc.add(caja(0.11, hh, dd, tuple(v - 30 for v in col), base=True), cadena(mover(x + math.cos(a) * rr, 0, z + math.sin(a) * rr), rot_y(ry)))
+    if espinas:
+        for k in range(46):                                                              # espinas cónicas del tronco
+            a = k * 2.399 + semilla; yy = 0.6 + (k * 0.37) % (h - 1.0)
+            r = 0.78 - (0.28) * yy / h
+            p0 = (x + math.cos(a) * r, yy, z + math.sin(a) * r)
+            p1 = (x + math.cos(a) * (r + 0.16), yy + 0.03, z + math.sin(a) * (r + 0.16))
+            segmento(esc, p0, p1, 0.045, 0.004, (88, 92, 76), n=4, sesgo=0.05)
+    top = (x, h, z)
+    for k in range(7):                                                                   # ramas casi horizontales y copa plana
+        a = semilla + k * 2 * math.pi / 7 + 0.3 * math.sin(k * 1.7)
+        Lr = 4.2 + 1.4 * math.sin(k * 2.3 + semilla)
+        q = (x + math.cos(a) * Lr, h + 1.4 + 0.5 * math.sin(k * 1.1), z + math.sin(a) * Lr)
+        segmento(esc, top, q, 0.34, 0.14, col, n=6)
+        q2 = (q[0] + math.cos(a + 0.4) * 2.2, q[1] + 0.5, q[2] + math.sin(a + 0.4) * 2.2)
+        segmento(esc, q, q2, 0.14, 0.06, col, n=5)
+        for c_ in (q, q2):
+            esc.add(esfera(1.7, copa, 1), cadena(mover(c_[0], c_[1] + 0.55, c_[2]), escala(1.5, 0.38, 1.3)), sesgo=-0.3)
+    esc.add(esfera(3.0, copa, 1), cadena(mover(x, h + 2.2, z), escala(1.6, 0.35, 1.6)), sesgo=-0.3)
+
+def albarrada(esc, x, z0, z1, hueco=None, semilla=0):
+    """muro bajo de piedras apiladas en seco (Yucatán) a lo largo de z; hueco=(za, zb) sin piedras"""
+    import random as _r
+    rr = _r.Random(semilla); z = z0
+    while z > z1:
+        if not (hueco and hueco[1] <= z <= hueco[0]):
+            g = rr.randint(104, 146); c = (g, g - 4, g - 14)
+            esc.add(caja(0.5, rr.uniform(0.36, 0.5), 0.62, c, base=True), cadena(mover(x + rr.uniform(-0.05, 0.05), 0, z), rot_y(rr.uniform(-0.2, 0.2))))
+            g = rr.randint(110, 156)
+            esc.add(caja(0.42, 0.34, 0.5, (g, g - 6, g - 16), base=True), cadena(mover(x + rr.uniform(-0.06, 0.06), 0.42, z - 0.3), rot_y(rr.uniform(-0.3, 0.3))), sesgo=0.02)
+        z -= 0.62
+
+def espino(esc, x, z, s=1.0, semilla=0, col=(36, 30, 24), espina=(150, 140, 110)):
+    """matorral de espinos del monte: ramas finas y retorcidas que salen del suelo, llenas de espinas"""
+    for k in range(7):
+        a = semilla + k * 0.9
+        p0 = (x, 0.0, z)
+        p1 = (x + math.cos(a) * 0.7 * s, (0.6 + 0.3 * math.sin(k * 2.1)) * s, z + math.sin(a) * 0.7 * s)
+        p2 = (p1[0] + math.cos(a + 0.7) * 0.6 * s, p1[1] + 0.35 * s, p1[2] + math.sin(a + 0.7) * 0.6 * s)
+        segmento(esc, p0, p1, 0.045 * s, 0.03 * s, col, n=4)
+        segmento(esc, p1, p2, 0.03 * s, 0.012 * s, col, n=4)
+        for j in range(4):
+            f = (j + 1) / 5; P = tuple(p1[i] + (p2[i] - p1[i]) * f if j % 2 else p0[i] + (p1[i] - p0[i]) * f for i in range(3))
+            Q = (P[0] + 0.12 * s * math.cos(a + 1.6 + j), P[1] + 0.06 * s, P[2] + 0.12 * s * math.sin(a + 1.6 + j))
+            segmento(esc, P, Q, 0.014 * s, 0.002, espina, n=3, sesgo=0.03)
+
+def monte_yucatan(esc, dia=0.0, luna_pos=(9.0, 16.0, -52.0), semilla=1, con_ceiba=True, camino=True):
+    """el monte de Yucatán de noche: camino blanco, albarradas, matorral, palmas de huano y la ceiba. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(160, 160, MONTE_SUELO), 32), mover(0, 0, -40), fondo=True)
+    if camino:
+        for i in range(44):
+            z = 14 - i * 2.0
+            esc.add(plano(3.0 + 0.3 * math.sin(i * 1.3), 2.02, SASCAB), mover(0.2 * math.sin(i * 0.35), 0.01, z - 1.0), fondo=True, sesgo=6.0)
+        albarrada(esc, -ALB_X, 12.0, -42.0, hueco=(-8.0, -13.0), semilla=semilla)
+        albarrada(esc, ALB_X, 12.0, -42.0, semilla=semilla + 1)
+    if con_ceiba: ceiba(esc, *CEIBA, semilla=0.4)
+    for k in range(30):
+        lado = -1 if k % 2 else 1
+        mx, mz = lado * rr.uniform(3.2, 22), rr.uniform(-55, 10)
+        if math.hypot(mx - CEIBA[0], mz - CEIBA[1]) < 3.2: continue
+        mata(esc, mx, mz, r=rr.uniform(0.6, 1.4), col=(26 + rr.randint(0, 10), 38 + rr.randint(0, 10), 26))
+    for k in range(9):
+        lado = -1 if k % 2 else 1
+        palma(esc, lado * rr.uniform(7, 26), rr.uniform(-60, -6), alto=rr.uniform(4.5, 7), semilla=k + 3, col=(18, 24, 20))
+    for k in range(6):
+        lado = 1 if k % 2 else -1
+        mezquite(esc, lado * rr.uniform(5, 16), rr.uniform(-40, 4), alto=3.2, semilla=k, copa=(28, 40, 26))
+    luz_cielo = 1.0 - dia
+    if luz_cielo > 0.3 and luna_pos:
+        luna(esc, *luna_pos, r=3.2); estrellas(esc, luna_pos, semilla=semilla)
+    L_ = [Luz(tuple(np.array(luna_pos, float) * 0.5), (160, 180, 235), 90.0, fuerza=0.8 * luz_cielo + 0.1)]
+    if dia > 0: L_.append(Luz((-20.0, 12.0, 30.0), (250, 180, 150), 80.0, fuerza=0.85 * dia))
+    return L_
+
+def criatura_xtabay(esc, x, z, yaw=0.0, y=0.0, t=0.0, peina=0.0, sonrisa=0.3, ojos=1.0, pelo_vivo=0.0, gira=0.0, alto=1.0,
+                    mira=(0.0, 0.0), paso=None, flor=True):
+    """La Xtabay: mujer hermosa con huipil blanco bordado de flores y un pelo negro larguísimo (hasta las rodillas).
+    peina: 0 brazos quietos, 1 se peina con la mano derecha. sonrisa: 0-1 (desde 0.7 enseña los dientes, demasiado ancha).
+    ojos: brillo de los iris dorados. pelo_vivo: 0 pelo quieto, 1 el pelo se levanta y se mueve solo como tentáculos.
+    gira: giro de la cabeza (rad). paso: fase de caminar (None = quieta). Devuelve (centro de la cara, matriz de la cara)."""
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(alto))
+    def P(lx, ly, lz): return tuple((base @ np.array([lx, ly, lz, 1.0]))[:3])
+    sw = 0.0 if paso is None else math.sin(paso * 2 * math.pi)
+    # vestido: huipil sobre el fustán, hasta los tobillos
+    esc.add(prisma(0.2, 0.34, 1.42, HUIPIL, n=9), cadena(base, mover(0, 1.42, 0), rot_z(0.03 * sw)))
+    esc.add(caja(0.36, 0.42, 0.21, HUIPIL, base=True), cadena(base, mover(0, 1.04, 0)), sesgo=0.01)
+    for k in range(5):                                                                   # bordado del cuello (cuadrado de flores)
+        bx = -0.12 + k * 0.06
+        esc.add(caja(0.045, 0.045, 0.01, BORDADOS[k % 5]), cadena(base, mover(bx, 1.36, 0.108)), sesgo=0.05)
+        esc.add(caja(0.03, 0.03, 0.01, BORDADOS[(k + 2) % 5]), cadena(base, mover(bx, 1.30, 0.108)), sesgo=0.05)
+    for yb, rb, n in ((0.74, 0.268, 14), (0.1, 0.33, 16)):                              # bordados del huipil y del fustán
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            esc.add(caja(0.08, 0.07, 0.012, BORDADOS[k % 5]), cadena(base, mover(math.sin(a) * rb, yb, math.cos(a) * rb), rot_y(a)), sesgo=0.04)
+    for lado in (-1, 1):                                                                 # pies descalzos asomando
+        esc.add(caja(0.08, 0.05, 0.16, PIEL_XT), cadena(base, mover(lado * 0.09, 0.025, 0.2 + 0.08 * lado * sw)), sesgo=0.02)
+    # brazos
+    hom_i, hom_d = P(-0.2, 1.42, 0.0), P(0.2, 1.42, 0.0)
+    if paso is None:
+        ci, mi = P(-0.25, 1.13, 0.05), P(-0.2, 0.86, 0.13)
+    else:
+        ci, mi = P(-0.25, 1.13, 0.05 - 0.08 * sw), P(-0.22, 0.86, 0.06 - 0.16 * sw)
+    ph = 0.5 + 0.5 * math.sin(t * 3.2)
+    if peina > 0:
+        cd = P(0.36, lerp(1.13, 1.42, peina), lerp(0.05, 0.02, peina))
+        md = P(lerp(0.2, 0.2, peina), lerp(0.86, 1.62 - 0.42 * ph, peina), lerp(0.13, -0.02, peina))
+    else:
+        cd, md = P(0.25, 1.13, 0.05 + 0.08 * sw), P(0.2, 0.86, 0.13 + 0.16 * sw)
+    for h_, c_, m_ in ((hom_i, ci, mi), (hom_d, cd, md)):
+        segmento(esc, h_, c_, 0.045 * alto, 0.038 * alto, HUIPIL, n=5)
+        segmento(esc, c_, m_, 0.034 * alto, 0.026 * alto, PIEL_XT, n=5)
+        esc.add(esfera(0.04 * alto, PIEL_XT, 1), mover(*m_))
+    if peina > 0:                                                                        # peineta de carey en la mano
+        esc.add(caja(0.12 * alto, 0.05 * alto, 0.02 * alto, (120, 70, 36)), cadena(mover(*md), rot_y(yaw)), sesgo=0.05)
+    segmento(esc, P(0, 1.44, 0), P(0, 1.56, 0.01), 0.045 * alto, 0.04 * alto, PIEL_XT, n=5)
+    # cabeza y cara
+    H_ = cadena(base, mover(0, 1.67, 0.01), rot_y(gira), rot_z(0.06 * math.sin(t * 0.7)))
+    esc.add(esfera(0.11, PIEL_XT, 1), cadena(H_, escala(0.9, 1.12, 0.95)))
+    rx, ry, rz = 0.099, 0.123, 0.104
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        ox, oy = dx * 0.036, 0.014
+        add(caja(0.05, 0.026, 0.008, (12, 6, 8)), ox, oy, -0.002, emite=True, sesgo=0.035)                  # ojo almendrado oscuro
+        add(caja(0.024, 0.024, 0.008, tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 214, 96))), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.002, emite=True, sesgo=0.07)
+        add(caja(0.008, 0.018, 0.008, (8, 4, 4)), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.005, emite=True, sesgo=0.09)       # pupila de gato
+        add(caja(0.05, 0.008, 0.008, (14, 10, 12)), ox, oy + 0.012, 0.002, rz_=-dx * 0.12, sesgo=0.08)   # delineado / pestañas
+        add(caja(0.012, 0.006, 0.008, (14, 10, 12)), ox + dx * 0.027, oy + 0.016, 0.002, rz_=-dx * 0.6, sesgo=0.08)
+        add(caja(0.044, 0.006, 0.006, (30, 20, 20)), ox, oy + 0.032, 0.001, rz_=-dx * 0.22, sesgo=0.07)  # cejas finas y arqueadas
+        add(caja(0.03, 0.012, 0.004, (236, 190, 180)), dx * 0.05, -0.03, -0.001, sesgo=0.03)             # mejillas
+    add(caja(0.014, 0.036, 0.01, tuple(int(v * 0.93) for v in PIEL_XT)), 0, -0.012, 0.004, sesgo=0.06)    # nariz
+    ancho = 0.022 + 0.026 * sonrisa
+    hb = 0.008 + 0.018 * max(0.0, sonrisa - 0.6)
+    my = -0.052
+    add(caja(ancho * 2, 0.012 + hb, 0.008, (170, 26, 46)), 0, my, 0.0, sesgo=0.06)                         # labios rojos
+    for dx in (-1, 1): add(caja(0.016, 0.008, 0.008, (170, 26, 46)), dx * (ancho + 0.004), my + 0.004 + 0.006 * sonrisa, 0.0, rz_=dx * 0.5, sesgo=0.06)
+    if sonrisa > 0.6:
+        add(caja(ancho * 1.8, hb + 0.004, 0.008, (20, 6, 8)), 0, my, 0.002, emite=True, sesgo=0.08)
+        add(caja(ancho * 1.7, hb * 0.55, 0.008, (246, 244, 236)), 0, my + hb * 0.25, 0.004, sesgo=0.1)  # dientes
+    # pelo: casquete negro y mechones larguísimos que enmarcan la cara (vivos con pelo_vivo)
+    PELO = (16, 12, 14)
+    esc.add(esfera(0.118, PELO, 1), cadena(H_, mover(0, 0.03, -0.022), escala(0.96, 1.02, 1.0)), sesgo=-0.01)
+    for dx in (-1, 1):                                                                   # raya en medio: dos bandas de pelo sobre la frente
+        esc.add(caja(0.09, 0.03, 0.02, PELO), cadena(H_, mover(dx * 0.045, 0.098, 0.068), rot_x(-0.75), rot_z(dx * 0.35)), sesgo=0.02)
+    N = 26
+    for i in range(N):
+        a = math.pi + (i / (N - 1) - 0.5) * 2 * 2.25                                         # alrededor de la nuca, hasta las sienes
+        frente = math.cos(a) > 0.2
+        hx_, hz_ = 0.108 * math.sin(a), 0.1 * math.cos(a) - 0.01
+        largo = (0.9 if frente else 1.15) * (1.0 + 0.35 * pelo_vivo)
+        out = 0.12 + (0.05 if frente else 0.0) + pelo_vivo * (1.0 + 0.5 * math.sin(t * 2.6 + i * 1.7))
+        M = cadena(H_, mover(hx_, 0.05, hz_), rot_y(a), rot_x(-out))
+        Ls = largo / 3
+        for j in range(3):
+            c_ = PELO if (i + j) % 3 else (34, 26, 30)
+            esc.add(caja(0.038, Ls * 1.04, 0.014, c_), cadena(M, mover(0, -Ls / 2, 0)), sesgo=0.0 if not frente else 0.03)
+            bend = 0.04 * math.sin(t * 1.5 + i) + pelo_vivo * 0.7 * math.sin(t * 4.2 + i * 0.9 + j * 1.3)
+            M = cadena(M, mover(0, -Ls, 0), rot_x(-bend), rot_z(pelo_vivo * 0.4 * math.sin(t * 3 + i + j)))
+    if flor:                                                                             # flor roja de tulipán (hibisco) en el pelo
+        for k in range(5):
+            a = k * 2 * math.pi / 5
+            esc.add(esfera(0.026, (220, 30, 60), 1), cadena(H_, mover(-0.1 + 0.02 * math.cos(a), 0.07 + 0.02 * math.sin(a), 0.04), escala(1, 1, 0.5)), sesgo=0.05)
+        esc.add(esfera(0.012, (250, 210, 60), 0), cadena(H_, mover(-0.1, 0.07, 0.055)), sesgo=0.07)
+    c = tuple((H_ @ np.array([0, 0.0, 0.1, 1.0]))[:3])
+    return c, H_
+
+def campesino(esc, p, x, z, yaw=0.0, cara="neutral", sonrisa=0.0, farol=None, sombrero=True, y=0.0,
+              camisa=(222, 218, 204), pantalon=(64, 62, 70), piel=(170, 122, 88)):
+    """campesino de Yucatán (Mateo): camisa blanca, sombrero de palma y farol opcional. sonrisa > 0: sonrisa boba (hechizado).
+    Devuelve (cabeza, luz del farol o None)."""
+    def extra(e, cab, u):
+        if sombrero: sombrero_llanero((206, 184, 128))(e, cab, u)
+        if sonrisa > 0:
+            HR = u(L["head"] * 0.75)
+            e.add(caja(u(13) * (0.6 + 0.4 * sonrisa), u(2) + u(2.5) * sonrisa, u(3), (40, 14, 14)), cadena(cab, mover(0, -u(15), HR * 0.86)), sesgo=0.08)
+            e.add(caja(u(11) * (0.6 + 0.4 * sonrisa), u(1.4) * sonrisa, u(3), (236, 230, 216)), cadena(cab, mover(0, -u(14) + u(0.8) * sonrisa, HR * 0.88)), sesgo=0.09)
+            for dx in (-1, 1): e.add(caja(u(4), u(2), u(3), (40, 14, 14)), cadena(cab, mover(dx * u(7.5) * (0.6 + 0.4 * sonrisa), -u(13.5), HR * 0.85), rot_z(dx * 0.6)), sesgo=0.08)
+    cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=camisa, piel=piel, pantalon=pantalon, cara=cara, pelo=(28, 22, 18), extra_cabeza=extra)
+    if farol is None: return cab, None
+    s = 1.75 / 3.06; u = lambda v: v / 100 * s
+    a = math.radians(p.get("a2u", 0))
+    hx, hy, hz = u(26), 0.98 - 0.5 * (1 - math.cos(a)) * 0.6, 0.55 * math.sin(a) * 0.6
+    px = x + hx * math.cos(yaw) + hz * math.sin(yaw); pz = z - hx * math.sin(yaw) + hz * math.cos(yaw)
+    esc.add(caja(0.1, 0.16, 0.1, (40, 36, 30)), mover(px, y + hy - 0.12, pz))
+    esc.add(caja(0.075, 0.1, 0.075, tuple(int(v * max(0.15, farol)) for v in (255, 214, 130))), mover(px, y + hy - 0.12, pz), emite=True, sesgo=0.05)
+    luz = Luz((px, y + hy, pz), (255, 196, 120), 7.0, fuerza=0.95 * farol) if farol > 0.05 else None
+    return cab, luz
+
+def rotulo_corto(img, nombre, pais, regla=None, p=1.0, y=230, t=0.0):
+    """rótulo del fotograma 0 en 2 líneas (aprendizaje del 10/12/2026): NOMBRE en rojo con UNA bandera pequeña al lado
+    y la regla corta en amarillo debajo. Sin 'LA LEYENDA DE'."""
+    if p <= 0: return img
+    d = ImageDraw.Draw(img)
+    s = 0.6 + 0.4 * min(1.0, p)
+    bw = int(112 * s); gap = int(26 * s)
+    fs = 156
+    while fs > 70 and d.textlength(tr(nombre), font=font(int(fs * s))) + bw + gap > W - 80: fs -= 4
+    tw = d.textlength(tr(nombre), font=font(int(fs * s)))
+    x0 = W / 2 - (tw + gap + bw) / 2
+    d.text((x0, y), tr(nombre), font=font(int(fs * s)), fill=(235, 36, 36), anchor="lm", stroke_width=12, stroke_fill=(0, 0, 0))
+    bandera(img, pais, x0 + tw + gap, y - int(bw / 3), bw, ondea=1.0, t=t)
+    if regla:
+        fs = 84
+        while fs > 44 and d.textlength(tr(regla), font=font(int(fs * s))) > W - 80: fs -= 2
+        d.text((W / 2, y + 118 * s), tr(regla), font=font(int(fs * s)), fill=(255, 214, 0), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
+    return img
