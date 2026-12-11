@@ -995,6 +995,23 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am46":
+            def obtur_():                                                                     # el obturador y el zumbido del flash
+                x = T(0.5)
+                clic = bp(rng.normal(0, 1, len(x)), 2000, 7000) * (np.exp(-x * 90) + 0.7 * np.exp(-np.clip(x - 0.08, 0, None) * 90) * (x > 0.08))
+                return clic * 0.8 + np.sin(2 * np.pi * (3000 + 3000 * x) * x) * np.exp(-x * 6) * 0.08
+            zumbido_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 90, 180) * 0.25            # el motor del refri
+            if n == "foto": put(sfx, sting(1.2) * 0.45, a, 0.7)
+            if n == "guante": put(sfx, susurro(D) * 0.1, a, 0.3); put(sfx, sting(1.0) * 0.5, a + D * 0.5, 0.6)
+            if n == "agua": put(sfx, zumbido_(D), a, 0.5); put(sfx, whoosh(0.4), a + 0.1, 0.4)
+            if n == "cambio": put(sfx, zumbido_(D), a, 0.3); put(sfx, glitch(0.5) * 0.4, a + D * 0.5 - 0.4, 0.5); put(sfx, sting(1.2) * 0.7, a + D * 0.5, 0.8)
+            if n == "pijama": put(sfx, riser(D * 0.6) * 0.4, a, 0.5); put(sfx, sting(1.0) * 0.6, a + D * 0.65, 0.7)
+            if n == "sala": put(sfx, susurro(D) * 0.14, a, 0.35)
+            if n == "hombro":
+                put(sfx, riser(D * 0.7) * 0.5, a + D * 0.15, 0.6); put(sfx, sting(1.4) * 0.9, a + D * 0.92, 1.0)
+                put(sfx, obtur_(), a + D * 0.92, 1.0); put(sfx, boom(1.4, 55), a + D * 0.92, 0.8)
+            if n == "final": put(sfx, susurro(D * 0.5) * 0.15, a, 0.3); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am45":
             tela_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 900, 4000) * np.clip(np.sin(2 * np.pi * 1.4 * T(d)), 0, 1) * 0.35   # la manta que roza
             if n == "arropa": put(sfx, sting(1.2) * 0.45, a, 0.7); put(sfx, tela_(0.8), a + 0.3, 0.5)
