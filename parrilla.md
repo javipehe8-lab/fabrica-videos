@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 19:00 | todos | Si oyes esto a las 3AM | tres_am.md | 31/10/2026 |
 | 21:00 | lun, mié, vie | **Si oyes esto a las 3AM (2.º episodio del día)** | tres_am.md | 4/12/2026 |
-| 21:00 | mar, jue, sáb | **En este pueblo…** (60-110 s, a prueba) | pueblo.md | 8/12/2026 |
+| 21:00 | mar, jue, sáb | **En este pueblo…** (55-60 s desde el 11/12, a prueba) | pueblo.md | 8/12/2026 |
 | 21:00 | dom | Hilos Malditos (a prueba) | hilos.md | 26/11/2026; desde el 4/12 solo domingos |
 | 23:00 | mar, jue, sáb | **Leyendas** | leyendas.md | 3/12/2026 (antes Reglas, reglas.md) |
 
@@ -20,3 +20,4 @@
 - **06/12/2026**: Javi pide historias "En este pueblo…" de 1-2 min: nueva serie a prueba en la franja libre de 21:00 (mar/jue/sáb). Piloto "Servidor vacío" (bloques) publicado; si funciona, se le busca franja.
 - **07/12/2026 (análisis)**: sin cambio de formato a las 23:00: Leyendas lleva 4 episodios y 4 días (hacen falta 6 y 2 semanas); engancha como 3AM (52-53 %) pero retiene menos (48-55 % visto) → baja a 30-38 s y especial Navidad hasta el 6/1. Hilos 5 sale el 13/12: la prueba de retirada sigue con Hilos 5 y 6.
 - **10/12/2026 (análisis)**: sin cambio de formato a las 23:00: Leyendas lleva 5 episodios y 1 semana (hacen falta 6 y 2 semanas → se decide el 17/12). Alerta: El Hombre del Saco 317 visitas y 29,6 % se quedaron viendo (el peor del canal); Silbón 51,8 % y Pascualita 53,6 % aguantan. Si Lechuza y Misa también quedan por debajo de 45 %, el 17/12 se sustituye. Pueblo 1: 1.025 visitas, 38 % visto (sobre el umbral de 35 %): sigue a prueba.
+- **11/12/2026 (revisión)**: Pueblo 2: 827 visitas, 28,6 % se quedaron viendo, 27,8 % visto (bajo el umbral de 35 %): se acorta a 55-60 s y 3 reglas desde el episodio 3; si el 3 sigue por debajo, se propone a Javi retirarlo. Leyendas: La Lechuza 1.033 visitas, 45,3 % (justo sobre el 45 %); la decisión de la franja de 23:00 sigue para el 17/12.
