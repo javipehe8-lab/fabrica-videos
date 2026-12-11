@@ -488,3 +488,7 @@ EN.update({"FIGURITAS": "FIGURINES", "TU CUARTO": "YOUR ROOM", "TU PIJAMA": "YOU
 EN.update({"HUECO": "HOLLOW", "¿HUECO?": "HOLLOW?", "DÍA 1": "DAY 1", "DÍA 2": "DAY 2", "DÍA 3": "DAY 3",
            "SI A LAS 3 EL DUENDE": "IF AT 3AM THE ELF", "SE MUEVE SOLO…": "MOVES ON ITS OWN…", "NO PREGUNTES": "DON'T ASK",
            "QUIÉN LO MUEVE": "WHO MOVES IT", "¿TÚ LE HABRÍAS PREGUNTADO?": "WOULD YOU HAVE ASKED?"})
+EN.update({"HASTA MAÑANA": "SEE YOU TOMORROW", "TE ARROPAN…": "SOMEONE TUCKS YOU IN…", "CUENTA LAS": "COUNT THE",
+           "BUENAS NOCHES": "GOODNIGHTS", "¿TÚ HABRÍAS ABIERTO LOS OJOS?": "WOULD YOU HAVE OPENED YOUR EYES?",
+           "Hoy tengo turno\nde noche": "I'm on the\nnight shift", "No pude ir\na arroparte": "I couldn't come\ntuck you in",
+           "en el hospital": "at the hospital"})

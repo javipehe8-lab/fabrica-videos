@@ -995,6 +995,19 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am45":
+            tela_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 900, 4000) * np.clip(np.sin(2 * np.pi * 1.4 * T(d)), 0, 1) * 0.35   # la manta que roza
+            if n == "arropa": put(sfx, sting(1.2) * 0.45, a, 0.7); put(sfx, tela_(0.8), a + 0.3, 0.5)
+            if n == "siempre": put(sfx, tela_(0.6), a + D * 0.6, 0.4)
+            if n == "noche": put(sfx, susurro(D) * 0.12, a, 0.3); put(sfx, tela_(0.9), a + D * 0.3, 0.6)
+            if n == "cuenta": put(sfx, susurro(D) * 0.15, a, 0.35); put(sfx, sting(1.2) * 0.8, a + D * 0.74, 0.9)
+            if n == "cuatro": put(sfx, riser(D * 0.8) * 0.4, a + D * 0.2, 0.5)
+            if n == "movil": put(sfx, glitch(0.25) * 0.3, a + D * 0.2, 0.4); put(sfx, sting(1.0) * 0.6, a + D * 0.64, 0.7)
+            if n == "manta":
+                put(sfx, tela_(D * 0.8), a, 0.6); put(sfx, riser(D * 0.6) * 0.5, a + D * 0.2, 0.6)
+                put(sfx, sting(1.4) * 0.9, a + D * 0.8, 1.0); put(sfx, boom(1.4, 55), a + D * 0.8, 0.9)
+            if n == "final": put(sfx, susurro(D * 0.5) * 0.15, a, 0.3); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am44":
             def cascabel_(f0=3100):                                                           # el cascabel del gorro del duende
                 x = T(0.5); return sum(np.sin(2 * np.pi * f0 * m * x) * (0.6 ** i) for i, m in enumerate((1, 1.52, 2.31))) * np.exp(-x * 9) * 0.22
