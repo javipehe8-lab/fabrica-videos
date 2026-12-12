@@ -106,7 +106,7 @@ def render_bloques(esc, cam, luces, cielo=CIELO_NOCHE):
 def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, cabeza_yaw=0.0, cabeza_inc=0.0):
     """avatar cuadrado propio (~2 m): piernas, torso, brazos y cabeza cúbica con cara de puntos.
     av: dict(cabeza, torso, brazos, piernas, cara: normal|ninguna|sonrisa|miedo, gorra). pose: dict(paso=fase al andar, brazo=0-1 levanta el brazo derecho,
-    saluda=fase). Devuelve dict con el centro de la cabeza y las 4 esquinas de la cara frontal (para pegar una imagen encima)."""
+    saluda=fase, mesa=0-1 brazos al frente, sentado=1, orejas=0-1 manos a los oídos). Devuelve dict con el centro de la cabeza y las 4 esquinas de la cara frontal (para pegar una imagen encima)."""
     p = pose or {}
     s = alto
     base = cadena(mover(x, y, z), rot_y(yaw), escala(s))
@@ -129,6 +129,11 @@ def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, ca
         ang = -sw * lado
         if lado == 1 and p.get("brazo"): ang = -2.6 * p["brazo"] + 0.25 * math.sin(p.get("saluda", 0.0) * 6)
         if p.get("mesa"): ang = -1.15 * p["mesa"]          # brazos hacia delante (sobre la mesa, o cargando algo)
+        if p.get("orejas"):                                 # manos a los oídos (tapándose los oídos), 0-1
+            o = p["orejas"]
+            M = cadena(base, mover(lado * 0.61, 1.56, 0.04 * o), rot_z(-lado * (math.pi - 0.62) * o), rot_x(-0.25 * o), mover(0, -0.38, 0))
+            esc.add(caja(0.34, 0.8, 0.36, av["torso"] if av.get("mangas") else av["brazos"]), M)
+            continue
         M = cadena(base, mover(lado * 0.61, 1.56, 0), rot_x(ang), rot_z(lado * 0.04), mover(0, -0.38, 0))
         esc.add(caja(0.36, 0.8, 0.38, av["torso"] if av.get("mangas") else av["brazos"]), M)
     # cabeza
@@ -771,3 +776,79 @@ def pila_sillas_b(esc, cx, cz, n=28, semilla=7, r0=1.7, r1=3.6, cols=None):
                 inclina=r.choice([0.0, 0.0, 1.45]) if not capa else r.uniform(-0.3, 0.3))
         pos.append((x, z, capa))
     return pos
+
+
+# =====================================================================================================
+# CAMPANARIO DE BLOQUES (En este pueblo… 3, "Las campanas de las 3:07", 12/12/2026). Reutilizable:
+#   campana_b(esc, x, y, z, s, col, giro)              # campana de bloques colgada de (x, y, z) que se balancea (giro en radianes)
+#   L, pos = muro_campanas_b(esc, filas, cols, t=t)    # interior del campanario: muro de piedra con vigas y campanas de colores colgadas
+#                                                      #   (destaca=índice -> esa campana con otros colores y su luz); ventana al pueblo
+#   cama_b(esc, x, z, yaw, col)                        # cama de bloques (cabecero en -z local)
+#   campanita_mano(esc, x, z, yaw, alto, t)            # campanita en la mano derecha de un avatar con pose brazo=0.42
+#   avatar_bloque(..., pose=dict(orejas=1))            # se tapa los oídos
+# =====================================================================================================
+COLS_CAMPANA = [(150, 40, 60), (40, 90, 160), (90, 140, 50), (110, 50, 140), (200, 120, 30), (40, 130, 120), (236, 80, 120), (230, 196, 50)]
+
+def campana_b(esc, x, y, z, s=1.0, col=AMARILLO, giro=0.0, yaw=0.0, badajo=True):
+    """campana de bloques colgada de (x, y, z): asa, hombro, cuerpo que se ensancha, borde y badajo. giro = balanceo (rot_z)."""
+    M = cadena(mover(x, y, z), rot_y(yaw), rot_z(giro), escala(s))
+    osc = _osc(col, 0.7)
+    _bx(esc, M, -0.08, -0.12, -0.08, 0.08, 0.0, 0.08, (60, 50, 40))
+    _bx(esc, M, -0.25, -0.3, -0.25, 0.25, -0.12, 0.25, col)
+    _bx(esc, M, -0.34, -0.62, -0.34, 0.34, -0.3, 0.34, col)
+    _bx(esc, M, -0.42, -0.86, -0.42, 0.42, -0.62, 0.42, osc)
+    _bx(esc, M, -0.47, -0.95, -0.47, 0.47, -0.86, 0.47, _osc(col, 0.85))
+    if badajo:
+        B = cadena(M, mover(0, -0.5, 0), rot_z(-giro * 0.6))
+        _bx(esc, B, -0.03, -0.55, -0.03, 0.03, 0.0, 0.03, (40, 36, 40))
+        _bx(esc, B, -0.08, -0.62, -0.08, 0.08, -0.5, 0.08, (60, 56, 60))
+    return _pt(M, 0, -0.5, 0)
+
+def muro_campanas_b(esc, filas=6, cols=7, t=0.0, destaca=None, col_destaca=None, vacios=(), balanceo=0.08, luz=1.0, ventana=True, colores=None):
+    """interior del campanario visto desde dentro: muro de piedra en z=0 (x de -cols/2*1.5 a +), vigas de madera por fila y una campana
+    colgada en cada hueco (fila 0 = la de abajo, y = 1.6 + fila*1.7). Ventana con la luna a la derecha. Devuelve (luces, posiciones)."""
+    I = np.eye(4); dx, dy = 1.5, 1.7; X0 = -cols * dx / 2 - 0.6; X1 = cols * dx / 2 + 0.6; Y1 = 1.0 + filas * dy + 1.0
+    for i in range(int((X1 - X0) / 1.0) + 1):                                                     # muro de piedra de dos tonos
+        for j in range(int(Y1 / 1.0) + 1):
+            _bx(esc, I, X0 + i, j, -0.6, X0 + i + 1, j + 1, -0.4, _osc(PIEDRA[(i + j) % 2], 0.75 + 0.1 * ((i * 7 + j * 3) % 3)), fondo=True)
+    for sx, xx in ((-1, X0), (1, X1)):                                                             # muros laterales
+        _bx(esc, I, xx - 0.2 * (sx < 0), 0, -0.6, xx + 0.2 * (sx > 0), Y1, 6.0, _osc(PIEDRA[1], 0.6))
+    if ventana:                                                                                    # ventana con la luna (muro derecho)
+        _bx(esc, I, X1 - 0.05, 3.0, 2.0, X1 + 0.1, 6.0, 4.4, (30, 26, 80), emite=True, sesgo=0.05)
+        _bx(esc, I, X1 - 0.1, 4.6, 2.6, X1 + 0.05, 5.5, 3.5, (250, 246, 220), emite=True, sesgo=0.1)
+    for i in range(int((X1 - X0) / 1.0) + 1):                                                     # suelo de tablones
+        for j in range(6):
+            esc.add(plano(1.0, 1.0, (100, 60, 36) if (i + j) % 2 else (84, 50, 30)), mover(X0 + 0.5 + i, 0.0, -0.4 + 0.5 + j), False, True)
+    pos = []; k = 0; cols_ = colores or COLS_CAMPANA
+    for f in range(filas):
+        yv = 1.6 + f * dy + 0.9
+        _bx(esc, I, X0, yv, -0.4, X1, yv + 0.22, 0.1, (110, 66, 40), sesgo=0.05)                  # viga
+        for c in range(cols):
+            idx = f * cols + c
+            if idx in vacios: k += 1; continue
+            x = -cols * dx / 2 + dx / 2 + c * dx
+            g = balanceo * math.sin(t * 2.2 + idx * 1.7)
+            col = (col_destaca or LIMA) if idx == destaca else cols_[(idx * 3) % len(cols_)]
+            pos.append(campana_b(esc, x, yv, -0.15 + 0.12, 0.85, col, g))
+    L_ = [Luz((X1 - 0.5, 5.0, 3.0), (150, 150, 255), 14.0, fuerza=0.7 * luz), Luz((0.0, Y1 * 0.5, 6.0), (160, 120, 255), 18.0, fuerza=0.45 * luz)]
+    if destaca is not None and destaca < filas * cols:
+        f, c = divmod(destaca, cols)
+        L_.append(Luz((-cols * dx / 2 + dx / 2 + c * dx, 1.6 + f * dy + 0.4, 1.2), (255, 230, 150), 2.6, fuerza=0.9))
+    return L_, pos
+
+def cama_b(esc, x, z, yaw=0.0, col=(60, 110, 200), largo=2.4, ancho=1.4):
+    """cama de bloques: patas, colchón, manta de color, almohada y cabecero (cabecero en -z local, pies en +z)"""
+    M = cadena(mover(x, 0, z), rot_y(yaw)); mad = (110, 66, 40)
+    _bx(esc, M, -ancho / 2, 0, -largo / 2, ancho / 2, 0.35, largo / 2, mad)
+    _bx(esc, M, -ancho / 2 + 0.05, 0.35, -largo / 2 + 0.05, ancho / 2 - 0.05, 0.6, largo / 2 - 0.05, (236, 232, 226))
+    _bx(esc, M, -ancho / 2 - 0.02, 0.45, -largo / 2 + 0.7, ancho / 2 + 0.02, 0.66, largo / 2 + 0.02, col)
+    _bx(esc, M, -ancho / 2 + 0.2, 0.6, -largo / 2 + 0.12, ancho / 2 - 0.2, 0.78, -largo / 2 + 0.6, (250, 250, 255))
+    _bx(esc, M, -ancho / 2 - 0.05, 0, -largo / 2 - 0.15, ancho / 2 + 0.05, 1.3, -largo / 2, _osc(mad, 0.85))
+    return M
+
+def campanita_mano(esc, x, z, yaw=0.0, alto=1.0, t=0.0, y=0.0, col=AMARILLO):
+    """campanita en la mano derecha de un avatar con pose dict(brazo=0.42) (la misma mano que la vela de vecino_b)"""
+    Mv = cadena(mover(x, y, z), rot_y(yaw), escala(alto), mover(0.61, 1.28, 0.5))
+    p = _pt(Mv, 0, 0.05, 0)
+    campana_b(esc, p[0], p[1], p[2], 0.32 * alto, col, 0.35 * math.sin(t * 9), yaw=yaw)
+    return p
