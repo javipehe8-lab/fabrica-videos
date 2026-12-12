@@ -492,3 +492,5 @@ EN.update({"HASTA MAÑANA": "SEE YOU TOMORROW", "TE ARROPAN…": "SOMEONE TUCKS 
            "BUENAS NOCHES": "GOODNIGHTS", "¿TÚ HABRÍAS ABIERTO LOS OJOS?": "WOULD YOU HAVE OPENED YOUR EYES?",
            "Hoy tengo turno\nde noche": "I'm on the\nnight shift", "No pude ir\na arroparte": "I couldn't come\ntuck you in",
            "en el hospital": "at the hospital"})
+EN.update({"REYES": "KINGS", "QUERIDOS REYES:": "DEAR THREE KINGS:", "SIN REGALO": "NO GIFT", "SI A LAS 3 LLEGAN": "IF AT 3AM",
+           "CUATRO REYES…": "FOUR KINGS ARRIVE…", "NO DEJES": "DON'T LEAVE", "TUS ZAPATOS": "YOUR SHOES", "¿TÚ TE HABRÍAS ASOMADO?": "WOULD YOU HAVE LOOKED?"})

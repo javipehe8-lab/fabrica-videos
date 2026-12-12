@@ -1042,6 +1042,25 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am47":
+            papel_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 2000, 6000) * np.clip(np.sin(2 * np.pi * 3 * T(d)), 0, 1) * 0.3   # la carta que se desliza
+            if n == "reyes": put(sfx, sting(1.2) * 0.5, a, 0.8); put(sfx, chime() * 0.4, a + 0.2, 0.6)
+            if n == "zapatos": put(sfx, chime() * 0.3, a + D * 0.3, 0.5); put(sfx, papel_(0.5), a + D * 0.6, 0.4)
+            if n == "pasos":
+                for i in range(int(D / 0.6)): put(sfx, step() * 0.7, a + 0.15 + i * 0.6, 0.6)
+                put(sfx, susurro(D) * 0.1, a, 0.3)
+            if n == "tres":
+                for i in range(3): put(sfx, step() * 0.5, a + 0.3 + i * 0.5, 0.5)
+                put(sfx, riser(D * 0.5) * 0.4, a + D * 0.5, 0.5); put(sfx, sting(1.0) * 0.6, a + D * 0.75, 0.7)
+            if n == "cuenta":
+                for i in range(3): put(sfx, beep(0.06, 700), a + 0.15 + i * D * 0.09, 0.4)
+                put(sfx, sting(1.2) * 0.8, a + 0.2 + 3 * D * 0.09, 0.9)
+            if n == "cuarto": put(sfx, susurro(D) * 0.15, a, 0.35); put(sfx, sting(1.0) * 0.5, a + D * 0.3, 0.6)
+            if n == "carta":
+                put(sfx, papel_(0.8), a + D * 0.3, 0.6); put(sfx, riser(D * 0.4) * 0.5, a + D * 0.2, 0.6)
+                put(sfx, sting(1.4) * 0.9, a + D * 0.6, 1.0); put(sfx, boom(1.4, 55), a + D * 0.6, 0.9)
+            if n == "final": put(sfx, susurro(D * 0.5) * 0.15, a, 0.3); put(sfx, sting(1.4), a + D * 0.4, 1.0)
+            continue
         if os.environ.get("EP") == "3am46":
             def obtur_():                                                                     # el obturador y el zumbido del flash
                 x = T(0.5)
