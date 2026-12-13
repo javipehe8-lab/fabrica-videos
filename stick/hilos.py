@@ -596,3 +596,171 @@ def video_rec(img, foto, hora="03:12", t=0.0, cx=540, cy=1500, ancho=900, alto=6
         ccx, ccy = x0 + fx * ancho, y0 + fy * alto
         d.ellipse((ccx - rr, ccy - rr * 0.8, ccx + rr, ccy + rr * 0.8), outline=(235, 30, 30, 255), width=10)
     return _capa_escalada(img, capa, ease_out(p), cy)
+
+# ---------------- hilo 6 (el video navideño de la abuela): mesa de Nochebuena infinita, abuela, tele, USB ----------------
+SILLA_ROJA = (176, 26, 32)
+MANTEL = (150, 24, 30)
+
+def silla(esc, x, z, yaw=0.0, col=(70, 46, 30)):
+    """silla de comedor (respaldo hacia -z si yaw=0: quien se sienta mira hacia +z)."""
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    for dx in (-0.2, 0.2):
+        for dz in (-0.2, 0.2): esc.add(caja(0.05, 0.46, 0.05, col, base=True), cadena(M, mover(dx, 0, dz)))
+    esc.add(caja(0.5, 0.06, 0.5, col, base=True), cadena(M, mover(0, 0.44, 0)))
+    esc.add(caja(0.5, 0.62, 0.05, col, base=True), cadena(M, mover(0, 0.5, -0.23)))
+    return M
+
+def mesa(T, figura=None, faros=1.0, vel=0.75, ojo_y=1.42, mira_y=1.3, roja_cada=5):
+    """fondo: la mesa de la cena de Nochebuena que no acaba. La cámara se desliza despacio por encima del mantel rojo,
+    entre platos servidos, velas encendidas y sillas vacías (una silla ROJA cada 'roja_cada'); arriba, una guirnalda de
+    luces que parpadea. Bucle continuo y simétrico."""
+    dist = T * vel; per = 1.1; idx0 = int(dist // per); off = dist % per
+    esc = Escena(niebla=((14, 8, 6), 3.0, 15.0), amb=0.08); esc.etiquetas = []; hw = 2.6; L = []
+    for i in range(-1, 18):
+        z = -(i * 1.0) + (dist % 1.0) - 0.5
+        esc.add(plano(2 * hw, 1.0, (92, 62, 42) if (int(dist) + i) % 2 else (84, 56, 38)), mover(0, 0, z), fondo=True)
+        for s in (-1, 1):
+            esc.add(pared(1.0, 3.0, (70, 96, 74)), cadena(mover(s * hw, 0, z), rot_y(-s * math.pi / 2)), fondo=True)
+            esc.add(caja(0.04, 0.9, 1.0, (70, 46, 30)), mover(s * (hw - 0.02), 0.45, z))                      # zócalo
+        esc.add(caja(1.5, 0.05, 1.0, (232, 228, 216)), mover(0, 0.74, z))                                     # mantel blanco
+        esc.add(caja(0.62, 0.012, 1.0, MANTEL), mover(0, 0.77, z))                                             # camino de mesa rojo
+        for s in (-1, 1): esc.add(caja(0.02, 0.24, 1.0, (226, 222, 210)), mover(s * 0.76, 0.62, z))           # caída del mantel
+    for k in range(-1, 13):
+        z = -(k * per) + off - 0.55; n = idx0 + k
+        for s in (-1, 1):
+            col = SILLA_ROJA if (s < 0 and n % roja_cada == 0) else (70, 46, 30)
+            silla(esc, s * 1.02, z, yaw=-s * math.pi / 2, col=col)
+            esc.add(prisma(0.17, 0.2, 0.02, (240, 240, 236), n=10), mover(s * 0.5, 0.775, z))                # plato
+            esc.add(prisma(0.09, 0.1, 0.03, (150, 90, 50), n=8), mover(s * 0.5, 0.795, z))                    # comida
+            esc.add(prisma(0.03, 0.035, 0.14, (200, 210, 220), n=6), mover(s * 0.36, 0.78, z - 0.22))         # copa
+        if n % 3 == 0:                                                                                          # coronas en las paredes
+            for s in (-1, 1):
+                esc.add(prisma(0.32, 0.32, 0.06, (30, 96, 46), n=10), cadena(mover(s * (hw - 0.04), 1.75, z), rot_z(math.pi / 2)))
+                esc.add(caja(0.06, 0.12, 0.16, (200, 30, 36)), mover(s * (hw - 0.08), 1.5, z))
+        if n % 2 == 0:                                                                                          # vela en el centro
+            esc.add(prisma(0.03, 0.03, 0.2, (236, 226, 200), n=6), mover(0, 0.78, z + 0.55))
+            esc.add(caja(0.035, 0.07, 0.035, (255, 196, 110)), mover(0, 1.02, z + 0.55), emite=True)
+            if -9 < z < 1.5: L.append(Luz((0, 1.15, z + 0.55), (255, 180, 110), 2.6, fuerza=0.75))
+        for s in (-1, 1):                                                                                       # guirnalda de luces
+            for j in range(3):
+                q = n * 3 + j; zz = z - j * per / 3
+                cols = ((255, 60, 60), (60, 220, 90), (255, 200, 60), (80, 140, 255))
+                on = 1.0 if (q + int(T * 2.5)) % 4 else 0.25
+                c = tuple(int(v * on) for v in cols[q % 4])
+                esc.add(caja(0.05, 0.07, 0.05, c), mover(s * 0.7, 2.25 - 0.08 * math.sin(j / 3 * math.pi), zz), emite=True)
+    if figura: figura(esc)
+    sway = 0.04 * math.sin(T * 0.4)
+    cam = Camara(ojo=(sway, ojo_y + 0.01 * math.sin(T * 1.7), 0.0), mira=(sway * 0.3, mira_y, -10), fov=62, roll=0.006 * math.sin(T * 0.5))
+    L += [Luz((0, 2.4, -3.0), (255, 200, 150), 8.0, fuerza=0.55), Luz((0, 2.2, 0.6), (255, 210, 170), 3.0, fuerza=0.25 * faros)]
+    return aclarar(esc.render(cam, L), 1.15, 0.9)
+
+FONDOS["mesa"] = mesa
+
+PIEL_ROSA = (232, 212, 196)
+CANAS = (236, 234, 228)
+
+def abuela(esc, x, z, yaw=0.0, ojos=1.0, mira=0.0, sonrisa=1.0, p=None, y=0.0, alto=0.86, cabeza=0.0, ropa=(124, 36, 48)):
+    """la abuela Rosa: chongo de canas, lentes, chal; ojos MUY abiertos (blancos con la pupila diminuta) y una sonrisa
+    quieta de dientes. mira: -1..1 desplaza las pupilas (izq./der.); cabeza: grados (+ = hacia abajo)."""
+    HR = L["head"] * 0.75
+    def extra(e, cab, u):
+        e.add(esfera(u(15), CANAS, 1), cadena(cab, mover(0, u(20), -u(20))))                                  # chongo
+        e.add(esfera(u(HR) * 1.03, CANAS, 1), cadena(cab, mover(0, u(9), -u(9)), escala(1.06, 0.9, 0.9)))     # pelo
+        for dx in (-1, 1):
+            e.add(caja(u(10), u(10), u(2), (250, 250, 248)), cadena(cab, mover(dx * u(12), u(4), u(HR) * 0.93)), emite=ojos > 0.5)
+            e.add(caja(u(2.6), u(2.6), u(2), (10, 8, 8)), cadena(cab, mover(dx * u(12) + mira * u(3), u(4), u(HR) * 0.97)))
+            for (w, h, ox, oy) in ((14, 1.6, 0, 10), (14, 1.6, 0, -2), (1.6, 12, -7, 4), (1.6, 12, 7, 4)):     # montura de los lentes
+                e.add(caja(u(w), u(h), u(2), (60, 40, 30)), cadena(cab, mover(dx * u(12) + u(ox) * 0.95, u(oy), u(HR) * 1.0)))
+        e.add(caja(u(4), u(2), u(2), (60, 40, 30)), cadena(cab, mover(0, u(9), u(HR) * 1.0)))
+        if sonrisa > 0:
+            e.add(caja(u(26), u(8) * sonrisa + u(1), u(2), (40, 10, 12)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))
+            e.add(caja(u(22), u(3.5) * sonrisa, u(2), (246, 242, 230)), cadena(cab, mover(0, -u(13.5), u(HR) * 0.93)))
+            for sx in (-1, 1): e.add(caja(u(4), u(4), u(2), (40, 10, 12)), cadena(cab, mover(sx * u(14), -u(12), u(HR) * 0.88)))
+        else:
+            e.add(caja(u(16), u(2.5), u(2), (90, 40, 40)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))
+    pose = p or dict(STAND, a1u=6, a1l=30, a2u=-6, a2l=30, head=cabeza)
+    cab = humano(esc, pose, x=x, z=z, yaw=yaw, ropa=ropa, pantalon=(50, 44, 46), piel=PIEL_ROSA, pelo=None, alto=alto,
+                 cara="ninguna", y=y, extra_cabeza=extra)
+    base = cadena(mover(x, y, z), rot_y(yaw)); s = alto * 1.75 / 3.06
+    yc = (L["ul"] + L["ll"] + 6 + L["torso"]) / 100 * s
+    esc.add(caja(0.2 * alto, 0.05 * alto, 0.2 * alto + 0.01, (236, 232, 222)), cadena(base, mover(0, yc - 0.03, 0.0)))      # cuello blanco
+    esc.add(caja(0.035, 0.035, 0.02, (220, 180, 60)), cadena(base, mover(0, yc - 0.1, 0.11 * alto + 0.01)), emite=True)     # broche
+    return cab
+
+def sala_abuela(esc, figura=True, mira=0.0, sonrisa=1.0, cabeza_yaw=0.0, brazo=0.0):
+    """la sala de la abuela, de día, como se grabó el video: sillón, arbolito con luces, cuadro; ella de pie a cámara."""
+    esc.add(plano(6, 6, (120, 90, 64)), mover(0, 0, -1.5), fondo=True)
+    esc.add(pared(6, 3.0, (196, 176, 140)), mover(0, 0, -2.2), fondo=True)
+    esc.add(caja(0.7, 0.5, 0.03, (90, 60, 40)), mover(-0.8, 1.7, -2.18))                                     # cuadro
+    esc.add(caja(0.6, 0.4, 0.02, (170, 150, 120)), mover(-0.8, 1.7, -2.16))
+    esc.add(caja(1.6, 0.45, 0.8, (110, 40, 40), base=True), mover(0.2, 0, -1.8))                              # sillón
+    esc.add(caja(1.6, 0.5, 0.2, (100, 36, 36), base=True), mover(0.2, 0.45, -2.1))
+    esc.add(prisma(0.02, 0.45, 1.3, (30, 90, 50), n=7), mover(1.15, 0.1, -1.7))                                # arbolito
+    r = random.Random(3)
+    for k in range(14):
+        a = r.uniform(0, 6.28); hh = r.uniform(0.25, 1.25); rr = 0.45 * (1 - hh / 1.4) + 0.03
+        esc.add(caja(0.05, 0.05, 0.05, ((255, 60, 60), (255, 210, 60), (80, 160, 255))[k % 3]),
+                mover(1.15 + rr * math.cos(a), 0.1 + hh, -1.7 + rr * math.sin(a)), emite=True)
+    if figura:
+        pose = dict(STAND, a1u=6, a1l=30, a2u=-6 - 150 * brazo, a2l=30 + 20 * brazo, head=0)
+        abuela(esc, 0.0, -0.9, yaw=cabeza_yaw, mira=mira, sonrisa=sonrisa, p=pose)
+    return [Luz((0.0, 1.6, 0.6), (255, 246, 232), 4.0, fuerza=1.25), Luz((1.4, 2.4, -0.5), (255, 220, 180), 5.0, fuerza=0.5)]
+
+def foto_abuela(mira=0.0, sonrisa=1.0, cabeza_yaw=0.0, brazo=0.0, cerca=1.0, ancho=960, alto=720):
+    """fotograma del video de la abuela (plano medio a cámara, bien iluminada)."""
+    kw = dict(mira=mira, sonrisa=sonrisa, cabeza_yaw=cabeza_yaw, brazo=brazo)
+    tmp = Escena(); tmp.etiquetas = []; Lz = sala_abuela(tmp, **kw)
+    zc = lerp(1.6, 0.9, cerca)
+    return foto_3d(lambda e: sala_abuela(e, **kw), ojo=(0.0, lerp(1.25, 1.36, cerca), zc), mira=(0.0, lerp(1.12, 1.3, cerca), -0.9), fov=lerp(46, 34, cerca), luces=Lz,
+                   niebla=((40, 30, 24), 3.0, 10.0), amb=0.4, flash=False, ancho=ancho, alto=alto)
+
+def tele_video(img, foto, t=0.0, cx=540, cy=640, ancho=980, alto=735, p=1.0, progreso=0.5, tiempo="12:41", glow=1.0, pausa=False):
+    """tele de pantalla plana encendida con un video (foto PIL): marco negro, halo de luz alrededor, líneas de barrido
+    suaves y la barra de reproducción abajo. Lo que sale en la tele ilumina la sala."""
+    if p <= 0.01: return img
+    img = img.convert("RGB")
+    if glow > 0:                                                                                               # halo de la pantalla
+        h = Image.new("L", img.size, 0); dh = ImageDraw.Draw(h)
+        for k in range(10):
+            g = 140 * glow * (1 - k / 10)
+            dh.rounded_rectangle((cx - ancho / 2 - k * 22, cy - alto / 2 - k * 22, cx + ancho / 2 + k * 22, cy + alto / 2 + k * 22), 40, fill=int(g * 0.25))
+        img = Image.composite(Image.new("RGB", img.size, (170, 190, 230)), img, h)
+    capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    x0, x1, y0, y1 = cx - ancho / 2, cx + ancho / 2, cy - alto / 2, cy + alto / 2
+    d.rectangle((x0 - 18, y0 - 18, x1 + 18, y1 + 22), fill=(10, 10, 12, 255), outline=(60, 60, 66), width=3)
+    f = foto.resize((int(ancho), int(alto))).convert("RGB")
+    lin = Image.new("L", f.size, 0); dl = ImageDraw.Draw(lin)
+    for yy in range(0, f.size[1], 6): dl.line((0, yy, f.size[0], yy), fill=40)
+    f = Image.composite(Image.new("RGB", f.size, (0, 0, 0)), f, lin)
+    capa.paste(f, (int(x0), int(y0)))
+    by = y1 - 34                                                                                               # barra de reproducción
+    d.rectangle((x0 + 30, by - 4, x1 - 30, by + 4), fill=(255, 255, 255, 90))
+    d.rectangle((x0 + 30, by - 4, x0 + 30 + (ancho - 60) * progreso, by + 4), fill=(230, 30, 30, 255))
+    d.ellipse((x0 + 30 + (ancho - 60) * progreso - 11, by - 11, x0 + 30 + (ancho - 60) * progreso + 11, by + 11), fill=(230, 30, 30, 255))
+    d.text((x0 + 30, by - 30), tiempo, font=fnt(30, "Bold"), fill=(255, 255, 255, 255), anchor="lm", stroke_width=2, stroke_fill=(0, 0, 0))
+    if pausa:
+        for sx in (-1, 1): d.rectangle((cx + sx * 26 - 12, cy - 50, cx + sx * 26 + 12, cy + 50), fill=(255, 255, 255, 200))
+    d.rectangle((cx - 90, y1 + 22, cx + 90, y1 + 40), fill=(16, 16, 18, 255))                                 # pie
+    return _capa_escalada(img, capa, ease_out(p), cy)
+
+def usb_2d(img, texto, t=0.0, cx=540, cy=1450, p=1.0, ang=-8.0, resalta=0.0):
+    """memoria USB vieja con un pedazo de cinta de papel pegado, escrito a mano (texto con \\n)."""
+    if p <= 0.01: return img
+    img = img.convert("RGB"); W_, H_ = 900, 420
+    capa = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    d.rounded_rectangle((40, 90, 760, 330), 40, fill=(30, 32, 40, 255), outline=(80, 84, 96), width=4)          # cuerpo
+    d.rectangle((760, 140, 880, 280), fill=(200, 200, 206, 255), outline=(120, 120, 126), width=4)              # conector
+    for yy in (180, 230): d.rectangle((800, yy, 830, yy + 22), fill=(60, 60, 64, 255))
+    d.polygon([(90, 120), (720, 110), (730, 310), (84, 318)], fill=(232, 220, 176, 255))                      # cinta de papel
+    lineas = texto.split("\n")
+    for i, ln in enumerate(lineas):
+        d.text((405, 215 + (i - (len(lineas) - 1) / 2) * 70), ln, font=fnt(56, "Bold"), fill=(30, 40, 110, 255), anchor="mm")
+    if resalta > 0:
+        rr = 1 + 0.03 * math.sin(t * 8)
+        d.ellipse((405 - 340 * rr, 215 - 120 * rr, 405 + 340 * rr, 215 + 120 * rr), outline=(220, 30, 30, 255), width=int(10 * min(1, resalta * 2)))
+    s = 0.6 + 0.4 * ease_out(p)
+    capa = capa.resize((int(W_ * s), int(H_ * s))).rotate(ang, expand=True, resample=Image.BICUBIC)
+    sombra = Image.new("RGBA", capa.size, (0, 0, 0, 0)); sombra.putalpha(capa.split()[3].point(lambda v: int(v * 0.6)))
+    img.paste(sombra, (int(cx - capa.size[0] / 2 + 16), int(cy - capa.size[1] / 2 + 20)), sombra)
+    img.paste(capa, (int(cx - capa.size[0] / 2), int(cy - capa.size[1] / 2)), capa)
+    return img
