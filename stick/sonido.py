@@ -1065,6 +1065,23 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am48":
+            ping_ = lambda: np.concatenate([beep(0.09, 1320), np.zeros(int(SR * 0.01)), beep(0.12, 1760)])   # alguien se une a la llamada
+            if n == "llamada": put(sfx, sting(1.2) * 0.45, a, 0.7); put(sfx, susurro(D) * 0.08, a, 0.25)
+            if n == "brindis":
+                put(sfx, chime() * 0.35, a + 0.1, 0.6)
+                for i in range(4): put(sfx, beep(0.06, 900 + 120 * i), a + D * (0.42 + 0.13 * i), 0.35)
+            if n == "tres": put(sfx, beep(0.05, 600), a + D * 0.1, 0.3); put(sfx, susurro(D) * 0.1, a + D * 0.4, 0.3)
+            if n == "cinco":
+                put(sfx, ping_(), a + D * 0.58, 0.7); put(sfx, sting(1.2) * 0.7, a + D * 0.58 + 0.2, 0.8)
+            if n == "cama": put(sfx, susurro(D) * 0.14, a, 0.35); put(sfx, sting(1.0) * 0.5, a + D * 0.55, 0.6)
+            if n == "mama": put(sfx, riser(D * 0.5) * 0.35, a + D * 0.3, 0.5)
+            if n == "mano":
+                for i in range(int(D * 0.86 / 0.7)): put(sfx, step() * 0.5, a + 0.2 + i * 0.7, 0.5)
+                put(sfx, riser(D * 0.6) * 0.5, a + D * 0.25, 0.6); put(sfx, sting(1.4) * 0.9, a + D * 0.86, 1.0)
+                put(sfx, boom(1.4, 55), a + D * 0.86, 0.9)
+            if n == "final": put(sfx, susurro(D * 0.5) * 0.15, a, 0.3); put(sfx, sting(1.4), a + D * 0.1, 1.0)
+            continue
         if os.environ.get("EP") == "3am47":
             papel_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 2000, 6000) * np.clip(np.sin(2 * np.pi * 3 * T(d)), 0, 1) * 0.3   # la carta que se desliza
             if n == "reyes": put(sfx, sting(1.2) * 0.5, a, 0.8); put(sfx, chime() * 0.4, a + 0.2, 0.6)

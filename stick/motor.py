@@ -494,3 +494,6 @@ EN.update({"HASTA MAÑANA": "SEE YOU TOMORROW", "TE ARROPAN…": "SOMEONE TUCKS 
            "en el hospital": "at the hospital"})
 EN.update({"REYES": "KINGS", "QUERIDOS REYES:": "DEAR THREE KINGS:", "SIN REGALO": "NO GIFT", "SI A LAS 3 LLEGAN": "IF AT 3AM",
            "CUATRO REYES…": "FOUR KINGS ARRIVE…", "NO DEJES": "DON'T LEAVE", "TUS ZAPATOS": "YOUR SHOES", "¿TÚ TE HABRÍAS ASOMADO?": "WOULD YOU HAVE LOOKED?"})
+EN.update({"Familia · Año Nuevo": "Family · New Year", "cámara en tu puerta": "camera at your door", "TU CAMA": "YOUR BED",
+           "DESDE TU PUERTA": "FROM YOUR DOOR", "SI A LAS 3 LA LLAMADA": "IF AT 3AM THE CALL", "TIENE UN CUADRO DE MÁS…": "HAS ONE SQUARE TOO MANY…",
+           "NO TE GIRES": "DON'T TURN", "HACIA LA PUERTA": "TOWARD THE DOOR", "¿TÚ TE HABRÍAS GIRADO?": "WOULD YOU HAVE TURNED AROUND?"})
