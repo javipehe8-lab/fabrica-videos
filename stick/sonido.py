@@ -1095,6 +1095,46 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am49":
+            def chirrido_(d=1.2):                          # la puerta de atrás que se abre despacio
+                tt = T(d); f = 300 + 220 * np.sin(np.pi * tt / d) + 25 * np.sin(2 * np.pi * 19 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.5 * rng.normal(0, 1, len(tt))), 300, 3000) * np.sin(np.pi * tt / d) * 0.2
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * T(d))) * 0.14
+            def canto_(dur):                               # el abuelo "cantando" (tarareo de "Noche de paz", 1818), como por el altavoz
+                mel = [(392, 3), (440, 1), (392, 2), (330, 6), (392, 3), (440, 1), (392, 2), (330, 6), (587, 4), (587, 2), (494, 6),
+                       (523, 4), (523, 2), (392, 6), (440, 4), (440, 2), (523, 3), (494, 1), (440, 2), (392, 3), (440, 1), (392, 2), (330, 6)]
+                out_ = np.zeros(int(SR * dur) + 3 * SR); pos = 0.0
+                for f0, n8 in mel:
+                    d_ = n8 * 0.27
+                    if pos >= dur: break
+                    tt = T(d_); f = f0 * 0.5 * (1 + 0.012 * np.sin(2 * np.pi * 5.2 * tt))
+                    ph = 2 * np.pi * np.cumsum(f) / SR
+                    v = sum(np.sin(k * ph) / k ** 1.1 for k in range(1, 9))
+                    v = v * np.minimum(1, tt / 0.05) * np.minimum(1, (d_ - tt) / 0.06)
+                    i = int(pos * SR); out_[i:i + len(v)] += v; pos += d_
+                out_ = bp(out_[:int(SR * dur)] + rng.normal(0, 0.02, int(SR * dur)), 350, 3200)
+                return out_ / (np.abs(out_).max() + 1e-9) * 0.5
+            if n == "nota":
+                put(sfx, buzz(0.5) * 0.35, a, 0.5); put(sfx, beep(0.09, 1320), a + D * 0.45, 0.6); put(sfx, beep(0.12, 1760), a + D * 0.45 + 0.1, 0.6)
+                put(sfx, sting(1.2) * 0.4, a + 0.05, 0.6)
+            if n == "recuerdo": put(sfx, chime() * 0.5, a + 0.1, 0.6); put(sfx, chirrido_(0.9) * 0.6, a + 0.2, 0.5); put(sfx, viento_(D * 0.6), a, 0.5)
+            if n == "canta":
+                tp = a + D * 0.15
+                put(sfx, beep(0.04, 900), tp - 0.05, 0.4)
+                fin_ = cuts["susurro"][0] + 0.22 * (cuts["susurro"][1] - cuts["susurro"][0])
+                put(sfx, canto_(fin_ - tp), tp, 0.55)
+            if n == "mama": put(sfx, susurro(D) * 0.06, a, 0.2)
+            if n == "susurro":
+                tc = a + D * 0.22
+                put(sfx, glitch(0.35) * 0.7, tc, 0.7); put(sfx, susurro(D * 0.6) * 0.18, tc + 0.3, 0.4)
+                put(sfx, sting(1.2) * 0.6, a + D * 0.8, 0.7)
+            if n == "mira": put(sfx, riser(D * 0.6) * 0.45, a + D * 0.3, 0.5); put(sfx, viento_(D * 0.5), a + D * 0.4, 0.5)
+            if n == "puerta":
+                put(sfx, chirrido_(D * 0.4), a + 0.1, 0.9); put(sfx, viento_(D), a + 0.2, 0.8)
+                put(sfx, riser(D * 0.4) * 0.5, a + D * 0.42, 0.6)
+                put(sfx, sting(1.4) * 0.9, a + D * 0.8, 1.0); put(sfx, boom(1.4, 55), a + D * 0.8, 0.9)
+            if n == "final": put(sfx, viento_(D * 0.6), a, 0.4); put(sfx, sting(1.4), a + D * 0.2, 1.0)
+            continue
         if os.environ.get("EP") == "3am48":
             ping_ = lambda: np.concatenate([beep(0.09, 1320), np.zeros(int(SR * 0.01)), beep(0.12, 1760)])   # alguien se une a la llamada
             if n == "llamada": put(sfx, sting(1.2) * 0.45, a, 0.7); put(sfx, susurro(D) * 0.08, a, 0.25)
