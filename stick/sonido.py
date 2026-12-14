@@ -429,6 +429,36 @@ def main(voz, out):
             if n == "cara": put(sfx, glitch(0.9) * 0.6, a + D * 0.12, 0.6); put(sfx, violines(1.4), a + D * 0.3, 0.7); put(sfx, notif_(), a + D * 0.55, 0.6)
             if n == "final": put(sfx, pop_(False), a + 0.1, 0.7); put(sfx, caida(1.8), a + 0.2, 0.6)
             continue
+        # ---- Leyendas · 7 (Grýla) ----  granja de Islandia en Nochebuena: viento helado, cascabeles lejanos, nieve crujiendo, golpes en la puerta. Sin golpes repetidos de fondo
+        if os.environ.get("EP") == "leyenda7":
+            ventisca_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 250, 1400) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.15 * T(d)) ** 2) * 0.13
+            def cascabeles_(d=1.6):                         # cascabeles lejanos, desafinados
+                x = np.zeros(int(SR * d))
+                for i in range(int(d / 0.18)):
+                    tt = T(0.25); f = 2900 + 300 * rng.random()
+                    y = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.51 * tt)) * np.exp(-tt * 18) * 0.12
+                    j = int(SR * (i * 0.18 + 0.04 * rng.random())); x[j:j + len(y)] += y[:len(x) - j]
+                return x
+            crujido_ = lambda: bp(rng.normal(0, 1, int(SR * 0.16)), 400, 2500) * np.exp(-T(0.16) * 20) * 0.45
+            toc_ = lambda: lp(rng.normal(0, 1, int(SR * 0.12)), 600) * np.exp(-T(0.12) * 35) * 1.2
+            def risitas_(d=1.4):                            # risitas agudas de los muchachos
+                tt = T(d); f = 900 + 200 * np.sin(2 * np.pi * 0.9 * tt)
+                return np.sin(2 * np.pi * np.cumsum(f) / SR) * (np.sin(2 * np.pi * 7 * tt) > 0.2) * np.exp(-tt * 1.2) * 0.12
+            if n != "final": put(sfx, ventisca_(D), a, 0.9 if n in ("granja", "gryla") else 0.5)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, susurro(1.4), a + D * 0.55, 0.45)
+            if n == "granja":
+                put(sfx, cascabeles_(2.0), a + 0.3, 0.5)
+                for i in range(int(D / 0.6)): put(sfx, crujido_(), a + 0.1 + i * 0.6, 0.6)
+            if n == "caras": put(sfx, risitas_(1.4), a + 0.3, 0.6); put(sfx, risitas_(1.2), a + D * 0.55, 0.5); put(sfx, riser(D * 0.5), a + D * 0.5, 0.3)
+            if n == "puerta":
+                for i in range(3): put(sfx, toc_(), a + 0.1 + i * 0.32, 0.9)
+                for i in range(3): put(sfx, step() * 0.6, a + D * 0.25 + i * 0.5, 0.6)
+                put(sfx, inverso(1.0), a + D * 0.6, 0.4)
+            if n == "gryla":
+                put(sfx, impact(), a + D * 0.45, 1.1); put(sfx, violines(1.4), a + D * 0.45, 0.7); put(sfx, coro(1.6), a + D * 0.5, 0.5)
+            if n == "catorce": put(sfx, risitas_(1.6), a + 0.2, 0.5); put(sfx, cascabeles_(1.4), a + D * 0.3, 0.4); put(sfx, sting(1.2) * 0.6, a + D * 0.55, 0.7)
+            if n == "final": put(sfx, cascabeles_(1.6), a + 0.3, 0.4); put(sfx, coro(1.6), a + 0.6, 0.4)
+            continue
         # ---- Leyendas · 6 (La Xtabay) ----  monte de Yucatán de noche: grillos, viento en la ceiba, el peine, pelo que se arrastra. Sin golpes repetidos
         if os.environ.get("EP") == "leyenda6":
             viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.18 * T(d))) * 0.11

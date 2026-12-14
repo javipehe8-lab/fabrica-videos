@@ -116,7 +116,7 @@ def trozos(texto):
     """[(hablante, frase limpia, marcas)]. Marcas de ritmo opcionales delante de una frase: {lento} {rapido} {grave} {susurro} {pausa}
     (se quitan del texto y de los subtítulos)."""
     res, quien = [], "NARRADOR"
-    for parte in re.split(r"(\[[A-ZÁÉÍÓÚÑ]+\])", texto):
+    for parte in re.split(r"(\[[A-ZÁÉÍÓÚÑÝ]+\])", texto):
         m = re.fullmatch(r"\[(\w+)\]", parte.strip())
         if m: quien = m.group(1); continue
         for s in nar.split_sentences(parte):

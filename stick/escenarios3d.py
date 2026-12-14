@@ -1970,3 +1970,319 @@ def rotulo_corto(img, nombre, pais, regla=None, p=1.0, y=230, t=0.0):
         while fs > 44 and d.textlength(tr(regla), font=font(int(fs * s))) > W - 80: fs -= 2
         d.text((W / 2, y + 118 * s), tr(regla), font=font(int(fs * s)), fill=(255, 214, 0), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
     return img
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 7 (Grýla): granja de Islandia en Nochebuena, nieve, aurora, la giganta y los trece muchachos de Yule ----------
+# Coordenadas: como rancho(): fachada en z=0 (mira a +z), casa x=-3.5..3.5, z=-4.25..0, muros de 2,7 m y tejado a dos aguas
+# (cumbrera a lo largo de z, a 4,4 m) cubierto de turba y nieve. Ventana x=VEN_X0..VEN_X1, y=VEN_Y0..VEN_Y1 con una vela en
+# la repisa de dentro (POS_VELA_IS); puerta x=-1.8..-0.8. Dentro: mesa, estufa de leña, catre y un arbolito de Navidad.
+#     esc = escena(niebla=((18, 24, 44), 10, 60), amb=0.15); L = granja_islandia(esc, vela_on=1.0, t=t)
+#     cabeza_gryla(esc, H, t=t)                  # cara de la giganta (H = matriz de la cabeza, mira a +z local)
+#     criatura_gryla(esc, x, z, yaw, alto=4.2)   # cuerpo entero con saco
+#     cabeza_duende(esc, x, y, z, yaw, semilla)  # uno de los trece muchachos de Yule (cara asomada a la ventana)
+# =====================================================================================================
+NIEVE_IS = (170, 180, 206)
+ROJO_IS = (150, 40, 36)
+PINO_IS = (168, 128, 88)
+TURBA = (58, 62, 40)
+PIEL_GRY = (178, 160, 128)
+POS_VELA_IS = (VEN_X0 + 0.22, VEN_Y0, -0.2)
+
+BANDERAS["IS"] = ("h", [(2, 82, 156)], [1])
+
+def _cruz_nordica(img, x, y, w, h):
+    """cruz nórdica de Islandia (roja con borde blanco) sobre el fondo azul ya pintado"""
+    d = ImageDraw.Draw(img)
+    cx = int(w * 0.36); cy = h // 2
+    for half, col in ((int(h * 0.2), (255, 255, 255)), (int(h * 0.11), (220, 30, 50))):
+        d.rectangle((x + cx - half, y, x + cx + half, y + h), fill=col)
+        d.rectangle((x, y + cy - half, x + w, y + cy + half), fill=col)
+
+_bandera_base = bandera
+def bandera(img, pais, x, y, w, ondea=0.0, t=0.0):
+    """como antes, con la cruz nórdica para Islandia"""
+    if pais != "IS": return _bandera_base(img, pais, x, y, w, ondea, t)
+    h = int(w * 2 / 3)
+    from PIL import Image as _I
+    fl = _I.new("RGB", (w, h), (2, 82, 156)); _cruz_nordica(fl, 0, 0, w, h)
+    if ondea:
+        a = np.asarray(fl).copy(); out = np.zeros_like(a)
+        for i in range(w):
+            dy = int(ondea * h * 0.06 * math.sin(i / w * 2 * math.pi + t * 4))
+            out[:, i] = np.roll(a[:, i], dy, axis=0)
+        fl = _I.fromarray(out)
+    img.paste(fl, (int(x), int(y)))
+    ImageDraw.Draw(img).rectangle((x - 3, y - 3, x + w + 3, y + h + 3), outline=(0, 0, 0), width=6)
+    return h
+
+def arbolito(esc, x, y, z, s=1.0, t=0.0, luces=1.0):
+    """arbolito de Navidad: tres conos verdes con lucecitas de colores (emiten)"""
+    for k, (r1, hh, yy) in enumerate(((0.42, 0.6, 0.75), (0.32, 0.5, 1.1), (0.2, 0.42, 1.42))):
+        esc.add(prisma(0.02 * s, r1 * s, hh * s, (34, 84, 46), n=8), mover(x, y + yy * s, z))
+    _caja_en(esc, x - 0.05 * s, y, z - 0.05 * s, x + 0.05 * s, y + 0.17 * s, z + 0.05 * s, (90, 60, 40))
+    cols = [(255, 60, 60), (255, 210, 60), (80, 200, 255), (120, 255, 120)]
+    for i in range(16):
+        a = i * 2.4; hy = 0.25 + (i % 8) * 0.13
+        r = 0.4 * (1 - (hy - 0.15) / 1.4) * s
+        on = 0.5 + 0.5 * math.sin(t * 4 + i * 1.3)
+        c = tuple(int(v * (0.35 + 0.65 * on) * luces) for v in cols[i % 4])
+        esc.add(caja(0.045 * s, 0.045 * s, 0.045 * s, c), mover(x + math.cos(a) * r, y + hy * s + 0.15 * s, z + math.sin(a) * r), emite=True, sesgo=0.06)
+    esc.add(caja(0.08 * s, 0.08 * s, 0.03 * s, (255, 220, 80)), mover(x, y + 1.66 * s, z), emite=True, sesgo=0.08)
+
+def aurora(esc, t=0.0, z=-50.0, y=22.0, ancho=90.0, fuerza=1.0):
+    """aurora boreal: cortinas verdes que ondulan en el cielo (emite="cielo": no les afecta la niebla)"""
+    for i in range(46):
+        x = -ancho / 2 + i * ancho / 45
+        o = math.sin(i * 0.35 + t * 0.6) * 4.0
+        h = 7 + 4 * math.sin(i * 0.5 + t * 0.9) ** 2
+        g = 0.45 + 0.55 * math.sin(i * 0.27 + t * 1.3) ** 2
+        c = tuple(int(v * g * fuerza) for v in (60, 220, 140))
+        esc.add(caja(ancho / 44, h, 0.5, c), mover(x, y + o, z + 6 * math.sin(i * 0.2)), emite="cielo", sesgo=-40)
+        c2 = tuple(int(v * g * fuerza) for v in (120, 60, 160))
+        esc.add(caja(ancho / 44, h * 0.35, 0.5, c2), mover(x, y + o + h * 0.65, z - 0.5 + 6 * math.sin(i * 0.2)), emite="cielo", sesgo=-41)
+
+def granja_islandia(esc, vela_on=1.0, puerta=0.0, dia=0.0, t=0.0, semilla=2, con_aurora=True, arbol=True, luna_pos=(-12.0, 15.0, -52.0)):
+    """granja islandesa de madera pintada de rojo con tejado de turba nevado, en un valle con montañas nevadas.
+    vela_on: vela de la ventana y quinqué (0-1); puerta: 0 cerrada, 1 abierta. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(160, 160, NIEVE_IS), 32), mover(0, 0, -40), fondo=True)
+    for i in range(14):                                                                              # sendero pisado hasta la puerta
+        esc.add(plano(1.4, 1.02, (140, 146, 170)), mover(-1.3 + 0.15 * math.sin(i * 0.8), 0.01, 0.6 + i * 1.0), fondo=True, sesgo=6.0)
+    _frente(esc, -0.25, 0.0, ROJO_IS)
+    _frente(esc, -0.3, -0.25, PINO_IS)
+    _caja_en(esc, -3.5, 0, -4.25, 3.5, 2.7, -4.0, ROJO_IS)
+    _caja_en(esc, -3.5, 0, -4.25, -3.25, 2.7, 0.0, ROJO_IS)
+    _caja_en(esc, 3.25, 0, -4.25, 3.5, 2.7, 0.0, ROJO_IS)
+    _caja_en(esc, -3.25, 0.01, -4.0, 3.25, 2.7, -3.95, PINO_IS)
+    _caja_en(esc, -3.25, 0.01, -4.0, -3.2, 2.7, -0.3, PINO_IS)
+    _caja_en(esc, 3.2, 0.01, -4.0, 3.25, 2.7, -0.3, PINO_IS)
+    _caja_en(esc, -3.25, 0.0, -4.0, 3.25, 0.02, -0.3, (110, 80, 56))                                  # suelo de tablas
+    for k in range(12):                                                                              # tablas de la fachada (listones)
+        lx = -3.4 + k * 0.62
+        if -1.85 < lx < -0.75 or VEN_X0 - 0.1 < lx < VEN_X1 + 0.1: continue
+        _caja_en(esc, lx, 0.0, 0.0, lx + 0.04, 2.7, 0.03, (118, 30, 28), sesgo=0.05)
+    # hastial (triángulo) delante y detrás, escalonado, y tejado a dos aguas de turba con nieve encima
+    for zz, col in ((0.0, ROJO_IS), (-4.25, ROJO_IS)):
+        for i in range(7):
+            w = 7.0 * (1 - (i + 0.5) / 7)
+            _caja_en(esc, -w / 2, 2.7 + i * 0.24, zz - 0.25, w / 2, 2.7 + (i + 1) * 0.24, zz, col)
+    _caja_en(esc, -3.25, 2.69, -4.0, 3.25, 2.72, -0.25, (92, 66, 46))                                 # techo por dentro
+    ang = math.atan2(1.7, 3.6)
+    for lado in (-1, 1):
+        R = cadena(mover(lado * 1.8, 3.55, -2.1), rot_z(-lado * ang))
+        esc.add(caja(4.2, 0.3, 4.9, TURBA), R)
+        esc.add(caja(4.25, 0.14, 4.95, (226, 232, 244)), cadena(R, mover(0, 0.2, 0)), sesgo=0.02)
+        for k in range(9):                                                                           # carámbanos en el alero
+            esc.add(caja(0.04, 0.22 + 0.1 * (k % 3), 0.04, (210, 226, 250)), cadena(R, mover(lado * 2.05, -0.25, -2.3 + k * 0.55)), sesgo=0.05)
+    # marco y repisa de la ventana (blancos), puerta de madera
+    for (x0, y0, z0, x1, y1, z1) in ((VEN_X0 - 0.1, VEN_Y0 - 0.08, -0.36, VEN_X1 + 0.1, VEN_Y0, 0.12),
+                                     (VEN_X0 - 0.12, VEN_Y1, -0.05, VEN_X1 + 0.12, VEN_Y1 + 0.1, 0.06)):
+        _caja_en(esc, x0, y0, z0, x1, y1, z1, (226, 222, 214), sesgo=0.1)
+    for vx in (VEN_X0 - 0.12, VEN_X1):
+        _caja_en(esc, vx, VEN_Y0, -0.05, vx + 0.12, VEN_Y1, 0.06, (226, 222, 214), sesgo=0.1)
+    D_ = cadena(mover(-1.8, 0, -0.12), rot_y(-1.5 * puerta))
+    esc.add(caja(1.0, 2.1, 0.08, (60, 70, 84), base=True), cadena(D_, mover(0.5, 0, 0)), sesgo=0.15)
+    for k in range(4): esc.add(caja(0.04, 2.0, 0.1, (46, 54, 66), base=True), cadena(D_, mover(0.15 + k * 0.24, 0.05, 0)), sesgo=0.2)
+    esc.add(esfera(0.12, (40, 90, 50), 1), cadena(D_, mover(0.5, 1.5, 0.1), escala(1, 1, 0.3)), sesgo=0.2)   # corona de Navidad
+    esc.add(caja(0.08, 0.06, 0.04, (220, 40, 40)), cadena(D_, mover(0.5, 1.38, 0.14)), sesgo=0.25)
+    # dentro: mesa con quinqué, estufa, catre con manta de lana, arbolito, vela en la ventana
+    li = vela_on
+    _caja_en(esc, -2.3, 0.0, -3.0, -0.9, 0.76, -2.2, (110, 76, 50))
+    _caja_en(esc, -2.35, 0.72, -3.05, -0.85, 0.78, -2.15, (130, 92, 60), sesgo=0.05)
+    _caja_en(esc, -0.75, 0.0, -2.85, -0.35, 0.48, -2.45, (96, 66, 44)); _caja_en(esc, -0.4, 0.48, -2.85, -0.35, 1.0, -2.45, (96, 66, 44))
+    vela(esc, -1.6, 0.78, -2.6, alto=0.2, r=0.04, llama=li, t=t, semilla=3)
+    _caja_en(esc, -3.15, 0.0, -1.6, -2.55, 0.9, -1.0, (34, 32, 32)); _caja_en(esc, -3.0, 0.9, -1.4, -2.9, 2.7, -1.3, (30, 28, 28))
+    _caja_en(esc, -2.56, 0.2, -1.45, -2.54, 0.45, -1.15, tuple(int(v * max(0.2, li)) for v in (255, 120, 40)), emite=True, sesgo=0.1)
+    _caja_en(esc, 1.4, 0.0, -3.9, 3.15, 0.45, -2.9, (110, 80, 56))
+    for k in range(5): _caja_en(esc, 1.4, 0.45, -3.9 + k * 0.2, 3.15, 0.52, -3.7 + k * 0.2, [(200, 200, 196), (150, 40, 40), (200, 200, 196), (40, 60, 110), (200, 200, 196)][k], sesgo=0.05)
+    if arbol: arbolito(esc, 2.5, 0.0, -1.3, s=1.0, t=t, luces=max(0.3, li))
+    vela(esc, POS_VELA_IS[0], POS_VELA_IS[1], POS_VELA_IS[2], alto=0.24, r=0.045, llama=li, t=t, semilla=1)
+    # fuera: montañas nevadas, rocas, una cerca de piedra, nieve en el suelo
+    for k in range(7):
+        cx = -70 + k * 24 + rr.uniform(-6, 6); hh = rr.uniform(14, 24)
+        esc.add(esfera(1.0, (46, 52, 74), 1), cadena(mover(cx, 0, -72), escala(rr.uniform(14, 20), hh, 8)), sesgo=-5)
+        esc.add(esfera(1.0, (176, 186, 210), 1), cadena(mover(cx, hh * 0.62, -71), escala(rr.uniform(6, 9), hh * 0.42, 6)), sesgo=-6)
+    for k in range(14):
+        lado = -1 if k % 2 else 1
+        g = rr.randint(40, 60)
+        esc.add(esfera(rr.uniform(0.3, 0.8), (g, g + 2, g + 10), 1), cadena(mover(lado * rr.uniform(4.5, 22), 0.1, rr.uniform(-32, 10)), escala(1.3, 0.6, 1.0)))
+    for k in range(18):
+        x = 4.5 + 0.0 * k; z = 10.0 - k * 1.1
+        g = rr.randint(70, 96)
+        esc.add(caja(0.5, rr.uniform(0.4, 0.6), 1.0, (g, g, g + 8), base=True), mover(x + rr.uniform(-0.1, 0.1), 0, z), sesgo=0.02)
+        esc.add(caja(0.52, 0.06, 1.02, (220, 228, 242), base=True), mover(x, 0.5, z), sesgo=0.05)
+    luz_cielo = 1.0 - dia
+    if luz_cielo > 0.3:
+        if luna_pos: luna(esc, *luna_pos, r=2.4); estrellas(esc, luna_pos, semilla=semilla)
+        if con_aurora: aurora(esc, t=t, fuerza=luz_cielo)
+    L_ = [Luz((-6.0, 8.0, -26.0), (150, 175, 235), 90.0, fuerza=0.75 * luz_cielo + 0.1),
+          Luz((0.0, 12.0, 20.0), (120, 200, 170), 60.0, fuerza=0.25 * luz_cielo)]                        # reflejo verde de la aurora
+    if li > 0.02:
+        L_.append(Luz((-1.6, 1.4, -2.5), (255, 186, 110), 6.5, fuerza=1.0 * li))
+        L_.append(Luz((POS_VELA_IS[0], 1.35, -0.45), (255, 190, 110), 2.6, fuerza=0.8 * li))
+        L_.append(Luz(((VEN_X0 + VEN_X1) / 2, 1.2, 0.9), (255, 176, 100), 2.6, fuerza=0.5 * li))
+    if dia > 0: L_.append(Luz((-20.0, 14.0, 30.0), (240, 190, 200), 80.0, fuerza=0.75 * dia))
+    return L_
+
+def nieve(img, t, n=90, semilla=7, p=1.0, viento=60.0):
+    """copos de nieve que caen (2D, delante de todo)"""
+    if p <= 0: return img
+    import random as _r
+    rr = _r.Random(semilla); d = ImageDraw.Draw(img)
+    for i in range(n):
+        x0 = rr.uniform(-100, W + 100); v = rr.uniform(90, 260); f = rr.uniform(0, 20); s = rr.uniform(3, 9)
+        y = ((t + f) * v) % (H + 100) - 50
+        x = (x0 + (t + f) * viento + 25 * math.sin(t * 1.5 + i)) % (W + 200) - 100
+        g = int(200 + 55 * (s / 9))
+        d.ellipse((x - s, y - s, x + s, y + s), fill=(g, g, min(255, g + 10)))
+    return img
+
+def cabeza_gryla(esc, H_, t=0.0, ojos=1.0, sonrisa=0.6, boca=0.0, mira=(0.0, 0.0)):
+    """cara de Grýla (giganta de los montes): cabeza de ~0,9 m, nariz larga y ganchuda con verrugas, cejas enormes,
+    ojos pequeños que brillan amarillo-verdes, boca ancha de dientes torcidos con dos colmillos, orejas puntiagudas,
+    cuernos cortos y una melena gris enmarañada con nieve. H_ = matriz de la cabeza (la cara mira a +z local).
+    Devuelve el centro de la cara (mundo)."""
+    PIEL, ARR, PELO = PIEL_GRY, (130, 100, 76), (86, 84, 88)
+    esc.add(esfera(0.4, PIEL, 1), cadena(H_, escala(0.95, 1.12, 0.92)))
+    rx, ry, rz = 0.37, 0.43, 0.36
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def Q(xl, yl, dz=0.0): return tuple((H_ @ np.array([xl, yl, S(xl, yl) + dz, 1.0]))[:3])
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    esc.add(esfera(0.2, PIEL, 1), cadena(H_, mover(0, -0.3, 0.17), escala(1.1, 0.75, 0.9)), sesgo=0.01)     # mandíbula y barbilla salidas
+    for dx in (-1, 1):
+        ox, oy = dx * 0.13, 0.07
+        add(caja(0.15, 0.1, 0.02, (14, 6, 6)), ox, oy, -0.01, emite=True, sesgo=0.04)                      # cuencas hundidas
+        add(caja(0.08, 0.08, 0.02, tuple(int(v * ojos) for v in (240, 236, 80))), ox + mira[0] * 0.02, oy + mira[1] * 0.01, 0.0, emite=True, sesgo=0.07)
+        add(caja(0.022, 0.06, 0.02, (8, 4, 2)), ox + mira[0] * 0.02, oy + mira[1] * 0.01, 0.008, emite=True, sesgo=0.09)   # pupila de cabra
+        add(caja(0.19, 0.05, 0.05, (96, 74, 60)), ox, oy + 0.085, 0.015, rz_=-dx * 0.32, sesgo=0.08)        # cejas pobladas, fruncidas
+        add(caja(0.12, 0.02, 0.02, ARR), ox, oy - 0.075, 0.0, rz_=dx * 0.1, sesgo=0.05)                    # bolsas
+        add(caja(0.016, 0.13, 0.015, ARR), dx * 0.14, -0.15, 0.0, rz_=dx * 0.35, sesgo=0.05)               # surcos de la boca
+        # orejas puntiagudas
+        esc.add(caja(0.05, 0.3, 0.14, PIEL), cadena(H_, mover(dx * 0.37, 0.06, -0.02), rot_z(-dx * 0.7), mover(0, 0.1, 0)), sesgo=0.0)
+        # cuernos cortos y retorcidos
+        p0 = tuple((H_ @ np.array([dx * 0.17, 0.4, 0.05, 1.0]))[:3]); p1 = tuple((H_ @ np.array([dx * 0.3, 0.6, -0.02, 1.0]))[:3])
+        p2 = tuple((H_ @ np.array([dx * 0.42, 0.66, 0.1, 1.0]))[:3])
+        segmento(esc, p0, p1, 0.07, 0.045, (120, 104, 84), n=5, sesgo=0.02); segmento(esc, p1, p2, 0.045, 0.01, (150, 134, 110), n=4, sesgo=0.03)
+    for j in range(3):                                                                               # arrugas de la frente
+        add(caja(0.26 - 0.04 * j, 0.012, 0.012, ARR), 0, 0.24 + j * 0.04, 0.0, sesgo=0.05)
+    # nariz larga y ganchuda, con verrugas
+    n0, n1, n2 = Q(0, 0.08, 0.0), Q(0, -0.07, 0.17), Q(0, -0.14, 0.13)
+    segmento(esc, n0, n1, 0.06, 0.05, tuple(int(v * 0.95) for v in PIEL), n=5, sesgo=0.08)
+    segmento(esc, n1, n2, 0.05, 0.02, tuple(int(v * 0.9) for v in PIEL), n=4, sesgo=0.09)
+    for (vx, vy, vz) in ((0.04, -0.02, 0.12), (-0.03, -0.08, 0.17), (0.15, -0.06, 0.0), (-0.17, 0.2, 0.0)):
+        esc.add(esfera(0.022, (150, 120, 92), 0), cadena(H_, mover(vx, vy, S(vx, vy) + vz)), sesgo=0.1)
+    # boca ancha: labios oscuros, dientes torcidos amarillos y dos colmillos de abajo
+    ancho = 0.13 + 0.07 * sonrisa
+    my = -0.24
+    hb = 0.03 + 0.03 * sonrisa + 0.12 * boca
+    add(caja(ancho * 2, hb, 0.02, (30, 10, 10)), 0, my, -0.005, emite=True, sesgo=0.05)
+    add(caja(ancho * 2.1, 0.022, 0.02, (120, 70, 66)), 0, my + hb / 2 + 0.01, 0.0, sesgo=0.06)
+    nd = 9
+    for i in range(nd):
+        xl = -ancho + (i + 0.5) * 2 * ancho / nd
+        curva = 0.03 * (xl / ancho) ** 2 * sonrisa
+        if i % 3 != 1: add(caja(2 * ancho / nd * 0.75, 0.035, 0.016, (214, 196, 120)), xl, my + hb / 2 - 0.016 + curva, 0.006, rz_=0.15 * math.sin(i * 2.1), sesgo=0.08)
+        if i % 4 != 2: add(caja(2 * ancho / nd * 0.7, 0.03, 0.016, (200, 180, 110)), xl, my - hb / 2 + 0.014 + curva, 0.006, rz_=0.2 * math.sin(i * 1.3), sesgo=0.08)
+    for dx in (-1, 1):
+        b0 = Q(dx * ancho * 0.72, my - hb / 2, 0.02); b1 = Q(dx * ancho * 0.8, my + hb / 2 + 0.07, 0.04)
+        segmento(esc, b0, b1, 0.024, 0.006, (232, 220, 170), n=4, sesgo=0.1)
+    # melena gris enmarañada, larga, con nieve
+    esc.add(esfera(0.42, PELO, 1), cadena(H_, mover(0, 0.1, -0.08), escala(1.02, 1.0, 0.95)), sesgo=-0.01)
+    N = 30
+    for i in range(N):
+        a = math.pi + (i / (N - 1) - 0.5) * 2 * 2.3
+        hx_, hz_ = 0.38 * math.sin(a), 0.34 * math.cos(a) - 0.05
+        largo = 0.9 + 0.35 * ((i * 7) % 4) / 3
+        M = cadena(H_, mover(hx_, 0.2, hz_), rot_y(a), rot_x(-0.25 - 0.1 * math.sin(i)))
+        Ls = largo / 3
+        for j in range(3):
+            c_ = PELO if (i + j) % 3 else (60, 58, 62)
+            esc.add(caja(0.09, Ls * 1.05, 0.04, c_), cadena(M, mover(0, -Ls / 2, 0)), sesgo=0.0)
+            M = cadena(M, mover(0, -Ls, 0), rot_x(-0.1 * math.sin(t * 1.2 + i + j)), rot_z(0.25 * math.sin(i * 1.7 + j)))
+    for k in range(10):                                                                              # copos pegados al pelo
+        a = k * 2.1
+        esc.add(caja(0.03, 0.03, 0.03, (236, 240, 250)), cadena(H_, mover(0.36 * math.sin(a), 0.32 + 0.1 * math.cos(a * 1.3), 0.3 * math.cos(a) - 0.05)), sesgo=0.1)
+    return tuple((H_ @ np.array([0, 0.0, 0.3, 1.0]))[:3])
+
+def criatura_gryla(esc, x, z, yaw=0.0, y=0.0, alto=4.2, t=0.0, ojos=1.0, sonrisa=0.6, boca=0.0, inclina=0.0, mano=0.0,
+                   saco=True, paso=None, gira=0.0):
+    """Grýla de cuerpo entero: giganta encorvada con harapos de piel, brazos largos de dedos huesudos y un saco a la espalda.
+    inclina: 0 erguida, 1 agachada hacia delante. mano: 0 brazo colgando, 1 brazo derecho estirado hacia delante.
+    Devuelve (centro de la cara, matriz de la cabeza)."""
+    s = alto / 4.2
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(s))
+    sw = 0.0 if paso is None else math.sin(paso * 2 * math.pi)
+    HARAPO, PIEL_C = (64, 52, 44), (78, 64, 52)
+    esc.add(prisma(0.55, 0.95, 2.2, HARAPO, n=8), cadena(base, mover(0, 2.2, 0), rot_z(0.03 * sw)))
+    for k in range(10):                                                                              # flecos de la falda
+        a = k * 2 * math.pi / 10
+        esc.add(caja(0.26, 0.4, 0.05, (54, 44, 38)), cadena(base, mover(0.93 * math.sin(a), 0.15, 0.93 * math.cos(a)), rot_y(a), rot_x(0.15)), sesgo=0.01)
+    for lado in (-1, 1):                                                                             # pezuñas
+        esc.add(caja(0.24, 0.14, 0.32, (40, 34, 30)), cadena(base, mover(lado * 0.3, 0.07, 0.4 + 0.15 * lado * sw)))
+    T_ = cadena(base, mover(0, 2.1, 0), rot_x(0.35 + 0.7 * inclina))
+    esc.add(caja(1.15, 1.15, 0.75, PIEL_C, base=True), T_)
+    esc.add(prisma(0.5, 0.75, 0.6, (90, 76, 62), n=8), cadena(T_, mover(0, 1.25, 0)), sesgo=0.01)       # capa de piel en los hombros
+    if saco:
+        esc.add(esfera(0.7, (120, 96, 64), 1), cadena(T_, mover(0, 0.55, -0.75), escala(1.0, 1.2, 0.8)))
+        segmento(esc, tuple((T_ @ np.array([-0.4, 1.1, 0.1, 1]))[:3]), tuple((T_ @ np.array([0.0, 1.3, -0.9, 1]))[:3]), 0.06 * s, 0.06 * s, (80, 62, 40), n=4)
+    for lado in (-1, 1):
+        hom = tuple((T_ @ np.array([lado * 0.62, 1.05, 0.0, 1]))[:3])
+        st = mano if lado == 1 else 0.0
+        cod = tuple((T_ @ np.array([lado * 0.78, 0.4 + 0.5 * st, 0.25 + 0.6 * st, 1]))[:3])
+        mun = tuple((T_ @ np.array([lado * 0.7, -0.35 + 1.15 * st, 0.4 + 1.3 * st, 1]))[:3])
+        segmento(esc, hom, cod, 0.17 * s, 0.13 * s, PIEL_C, n=5)
+        segmento(esc, cod, mun, 0.12 * s, 0.09 * s, PIEL_GRY, n=5)
+        dirm = np.array(mun) - np.array(cod); dirm /= np.linalg.norm(dirm) + 1e-9
+        for f in range(4):                                                                           # dedos largos y huesudos
+            off = np.array([math.cos(yaw), 0, -math.sin(yaw)]) * (f - 1.5) * 0.07 * s
+            d0 = np.array(mun) + off
+            d1 = d0 + dirm * 0.32 * s + np.array([0, -0.08 * s, 0])
+            d2 = d1 + dirm * 0.2 * s + np.array([0, -0.12 * s, 0])
+            segmento(esc, tuple(d0), tuple(d1), 0.035 * s, 0.026 * s, PIEL_GRY, n=4)
+            segmento(esc, tuple(d1), tuple(d2), 0.026 * s, 0.008 * s, (60, 50, 40), n=4)
+    H_ = cadena(T_, mover(0, 1.6, 0.25), rot_x(-0.35 - 0.6 * inclina), rot_y(gira), rot_z(0.05 * math.sin(t * 0.7)))
+    c = cabeza_gryla(esc, H_, t=t, ojos=ojos, sonrisa=sonrisa, boca=boca)
+    return c, H_
+
+def cabeza_duende(esc, x, y, z, yaw=math.pi, s=1.0, t=0.0, semilla=0, ojos=1.0, andres=False, sonrisa=1.0):
+    """una cara de los trece muchachos de Yule (jólasveinar) asomada: gorro de lana puntiagudo, nariz larga, barba,
+    ojos que brillan y una sonrisa de dientes. andres=True: la cara de Andrés (gorro de lana redondo, sin barba)."""
+    import random as _r
+    rr = _r.Random(semilla)
+    H_ = cadena(mover(x, y, z), rot_y(yaw), rot_z(0.18 * math.sin(semilla * 1.9) + 0.04 * math.sin(t * 2 + semilla)), escala(s))
+    piel = (186, 140, 104) if andres else (rr.randint(196, 226), rr.randint(160, 184), rr.randint(140, 160))
+    if andres: piel = (176, 168, 166)
+    esc.add(esfera(0.14, piel, 1), cadena(H_, escala(0.95, 1.08, 0.95)))
+    rz = 0.13
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        zz = rz * math.sqrt(max(0.0, 1 - (xl / 0.13) ** 2 - (yl / 0.15) ** 2))
+        esc.add(m, cadena(H_, mover(xl, yl, zz + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        add(caja(0.05, 0.04, 0.01, (12, 6, 6)), dx * 0.045, 0.03, -0.002, emite=True, sesgo=0.04)
+        add(caja(0.03, 0.03, 0.01, tuple(int(v * ojos) for v in ((255, 250, 220) if andres else (255, 220, 90)))), dx * 0.045, 0.03, 0.004, emite=True, sesgo=0.07)
+        add(caja(0.01, 0.016, 0.01, (6, 2, 2)), dx * 0.045, 0.03, 0.008, emite=True, sesgo=0.09)
+        add(caja(0.05, 0.012, 0.01, (60, 40, 30)), dx * 0.045, 0.065, 0.004, rz_=-dx * 0.35, sesgo=0.08)
+    nl = 0.05 if andres else rr.uniform(0.07, 0.12)
+    add(caja(0.03, 0.03, nl, tuple(int(v * 0.9) for v in piel)), 0, -0.01, nl / 2 - 0.01, sesgo=0.08)
+    an = 0.04 + 0.03 * sonrisa
+    add(caja(an * 2, 0.025 + 0.015 * sonrisa, 0.01, (26, 8, 8)), 0, -0.075, 0.0, emite=True, sesgo=0.06)
+    add(caja(an * 1.8, 0.012, 0.01, (236, 228, 200)), 0, -0.07, 0.004, sesgo=0.09)
+    if andres:
+        gorro_lana((120, 40, 36))(esc, H_, lambda v: v / 100 * 0.48)
+    else:
+        col = [(90, 90, 100), (60, 84, 60), (120, 92, 54), (70, 80, 110)][semilla % 4]
+        esc.add(prisma(0.01, 0.15, 0.32, col, n=8), cadena(H_, mover(0, 0.36, -0.02), rot_z(0.3 * math.sin(semilla))), sesgo=0.02)
+        esc.add(prisma(0.15, 0.15, 0.04, (210, 206, 196), n=10), cadena(H_, mover(0, 0.08, -0.02)), sesgo=0.03)
+        barba = (rr.randint(200, 236),) * 3 if semilla % 3 else (130, 110, 90)
+        esc.add(esfera(0.12, barba, 1), cadena(H_, mover(0, -0.12, 0.06), escala(1.0, 1.2, 0.6)), sesgo=-0.01)
+        add(caja(an * 2, 0.025 + 0.015 * sonrisa, 0.01, (26, 8, 8)), 0, -0.075, 0.03, emite=True, sesgo=0.1)    # boca por delante de la barba
+        add(caja(an * 1.8, 0.012, 0.01, (236, 228, 200)), 0, -0.07, 0.034, sesgo=0.12)
+    return H_
+
+def andres(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0):
+    """Andrés, pastor chileno: chaqueta de lana marrón y gorro de lana rojo. Devuelve la cabeza."""
+    return humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(110, 74, 50), piel=(186, 140, 104), pantalon=(40, 44, 60), cara=cara,
+                  pelo=(30, 24, 20), extra_cabeza=gorro_lana((120, 40, 36)))
