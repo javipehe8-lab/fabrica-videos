@@ -1095,6 +1095,38 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am50":
+            def dale_(n_=3):                               # "dale, dale, dale" tarareado lejos, en el patio vacío
+                out_ = np.zeros(int(SR * 0.75 * n_ + SR)); pos = 0.0
+                for i in range(n_):
+                    for f0, d_ in ((440, 0.16), (392, 0.16) if i < n_ - 1 else (330, 0.45)):
+                        tt = T(d_); f = f0 * 0.5 * (1 + 0.015 * np.sin(2 * np.pi * 5.5 * tt))
+                        ph = 2 * np.pi * np.cumsum(f) / SR
+                        v = sum(np.sin(k * ph) / k ** 1.2 for k in range(1, 8)) * np.minimum(1, tt / 0.03) * np.minimum(1, (d_ - tt) / 0.05)
+                        j = int(pos * SR); out_[j:j + len(v)] += v; pos += d_
+                    pos += 0.75 - 0.32
+                out_ = bp(out_ + rng.normal(0, 0.02, len(out_)), 300, 2600)
+                return out_ / (np.abs(out_).max() + 1e-9) * 0.5
+            tela_ = lambda d=0.35: bp(rng.normal(0, 1, int(SR * d)), 800, 5000) * np.sin(np.pi * T(d) / d) * 0.25   # roce de tela
+            if n == "ventana": put(sfx, sting(1.2) * 0.4, a + 0.05, 0.6); put(sfx, susurro(D) * 0.06, a, 0.2)
+            if n == "posada":
+                put(sfx, chime() * 0.5, a + 0.1, 0.6); put(sfx, tela_(0.4), a + D * 0.2, 0.6)
+                for i in range(3): put(sfx, whoosh(0.3), a + D * (0.45 + 0.13 * i), 0.5)
+            if n == "canto":
+                tp = a + D * 0.49
+                put(sfx, dale_(3), tp, 0.55); put(sfx, susurro(D) * 0.05, a, 0.2)
+            if n == "celular":
+                put(sfx, beep(0.05, 1400), a + 0.15, 0.4)
+                for q in (0.3, 0.72): put(sfx, beep(0.09, 1320), a + D * q, 0.6); put(sfx, beep(0.12, 1760), a + D * q + 0.1, 0.6)
+                put(sfx, riser(D * 0.28) * 0.4, a + D * 0.72, 0.5)
+            if n == "vuelve": put(sfx, sting(1.2) * 0.6, a + 0.05, 0.7); put(sfx, susurro(D * 0.6) * 0.15, a + D * 0.35, 0.4)
+            if n == "cortina": put(sfx, tela_(D * 0.4) * 1.4, a + 0.1, 0.8)
+            if n == "venda":
+                tb = a + D * 0.12
+                put(sfx, tela_(0.5), tb, 0.9); put(sfx, sting(1.4) * 0.9, tb + 0.5, 1.0); put(sfx, boom(1.4, 55), tb + 0.5, 0.8)
+                put(sfx, susurro(D * 0.45) * 0.2, a + D * 0.55, 0.5)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0)
+            continue
         if os.environ.get("EP") == "3am49":
             def chirrido_(d=1.2):                          # la puerta de atrás que se abre despacio
                 tt = T(d); f = 300 + 220 * np.sin(np.pi * tt / d) + 25 * np.sin(2 * np.pi * 19 * tt)
