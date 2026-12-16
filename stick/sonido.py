@@ -429,6 +429,59 @@ def main(voz, out):
             if n == "cara": put(sfx, glitch(0.9) * 0.6, a + D * 0.12, 0.6); put(sfx, violines(1.4), a + D * 0.3, 0.7); put(sfx, notif_(), a + D * 0.55, 0.6)
             if n == "final": put(sfx, pop_(False), a + 0.1, 0.7); put(sfx, caida(1.8), a + 0.2, 0.6)
             continue
+        # ---- Leyendas · 8 (La Siguanaba) ----  río de noche: agua, grillos, ropa que chapotea en la piedra, motor del taxi, celular, relincho. Sin golpes repetidos
+        if os.environ.get("EP") == "leyenda8":
+            rio_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 300, 1800) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.3 * T(d)) ** 2) * 0.1
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.7 * T(d)) > -0.2) * 0.04
+            lavar_ = lambda: bp(rng.normal(0, 1, int(SR * 0.25)), 500, 3000) * np.exp(-T(0.25) * 14) * 0.3
+            motor_ = lambda d: lp(np.sin(2 * np.pi * 38 * T(d)) + 0.5 * np.sin(2 * np.pi * 76 * T(d)) + 0.3 * rng.normal(0, 1, int(SR * d)), 300) * 0.06
+            vibra_ = lambda: np.concatenate([np.sin(2 * np.pi * 180 * T(0.22)) * (np.sin(2 * np.pi * 30 * T(0.22)) > 0) * 0.25, np.zeros(int(SR * 0.12))] * 2)
+            def relincho_(d=1.3):                           # relincho grave y deformado
+                tt = T(d); f = 520 * np.exp(-tt * 1.1) + 140 + 60 * np.sin(2 * np.pi * 11 * tt)
+                x = _saw(f) * np.exp(-tt * 1.4) * np.minimum(1, tt / 0.05)
+                return bp(x, 300, 3000) * 0.35
+            if n not in ("final", "giro"): put(sfx, rio_(D), a, 0.9); put(sfx, grillos_(D), a, 0.8 if n != "llama" else 0.2)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, relincho_(1.2), a + D * 0.5, 0.5)
+            if n == "taxi": put(sfx, motor_(D), a, 0.9)
+            if n == "rio":
+                for i in range(int(D / 0.9)): put(sfx, lavar_(), a + 0.2 + i * 0.9, 0.7)
+                put(sfx, susurro(1.4), a + D * 0.5, 0.4)
+            if n == "celular": put(sfx, vibra_(), a + 0.1, 0.9); put(sfx, violines(1.4), a + D * 0.6, 0.45)
+            if n == "llama":
+                put(sfx, inverso(1.0), a + 0.3, 0.4)
+                put(sfx, impact(), a + D * 0.45, 1.1); put(sfx, relincho_(1.4), a + D * 0.47, 0.8); put(sfx, coro(1.6), a + D * 0.5, 0.5)
+            if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.5, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.72, 0.7)
+            if n == "final": put(sfx, lavar_(), a + 0.3, 0.6); put(sfx, coro(1.6), a + 0.6, 0.4)
+            continue
+        # ---- Leyendas · borrador La Tunda (EP=tunda; al emitirla, cambia la clave por leyendaK) ----  manglar de Tumaco de noche: agua que lame las raíces, ranas, la palanca en el agua, el celular. Sin golpes repetidos
+        if os.environ.get("EP") == "tunda":
+            agua_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 300, 1600) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.4 * T(d)) ** 2) * 0.09
+            def ranas_(d):                                  # ranas y bichos del manglar
+                tt = T(d); x = np.zeros(len(tt))
+                for i in range(int(d / 0.45)):
+                    f = 600 + 500 * rng.random(); y = np.sin(2 * np.pi * f * T(0.12)) * (np.sin(2 * np.pi * 40 * T(0.12)) > 0) * np.exp(-T(0.12) * 20) * 0.05
+                    j = int(SR * (i * 0.45 + 0.2 * rng.random())); x[j:j + len(y)] += y[:len(x) - j]
+                return x + bp(rng.normal(0, 1, len(tt)), 4500, 5500) * (np.sin(2 * np.pi * 16 * tt) > 0.4) * 0.025
+            chapoteo_ = lambda: bp(rng.normal(0, 1, int(SR * 0.35)), 300, 2500) * np.exp(-T(0.35) * 9) * 0.35
+            vibra_ = lambda: np.concatenate([np.sin(2 * np.pi * 180 * T(0.22)) * (np.sin(2 * np.pi * 30 * T(0.22)) > 0) * 0.25, np.zeros(int(SR * 0.12))] * 2)
+            def madera_(n=3, gap=0.45):                    # la pata de molinillo en el lodo: toc hueco de madera
+                x = np.zeros(int(SR * (n * gap + 0.3)))
+                for i in range(n):
+                    y = bp(rng.normal(0, 1, int(SR * 0.1)), 500, 1800) * np.exp(-T(0.1) * 45) * 0.6
+                    x[int(SR * i * gap):int(SR * i * gap) + len(y)] += y
+                return x
+            if n != "final": put(sfx, agua_(D), a, 0.9); put(sfx, ranas_(D), a, 0.8 if n not in ("tunda",) else 0.2)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, susurro(1.4), a + D * 0.55, 0.45)
+            if n == "manglar":
+                for i in range(int(D / 1.3)): put(sfx, chapoteo_(), a + 0.2 + i * 1.3, 0.6)
+            if n == "llama": put(sfx, susurro(1.6), a + D * 0.4, 0.5); put(sfx, riser(D * 0.5), a + D * 0.5, 0.3)
+            if n == "celular": put(sfx, vibra_(), a + 0.1, 0.9); put(sfx, violines(1.4), a + D * 0.55, 0.45)
+            if n == "tunda":
+                put(sfx, inverso(1.0), a + D * 0.2, 0.4); put(sfx, madera_(3, 0.45), a + D * 0.5, 0.9)
+                put(sfx, impact(), a + D * 0.5, 1.1); put(sfx, coro(1.6), a + D * 0.55, 0.6); put(sfx, susurro(1.6), a + D * 0.6, 0.5)
+            if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.6, 0.5); put(sfx, sting(1.2) * 0.6, a + D * 0.62, 0.7)
+            if n == "final": put(sfx, madera_(2, 0.5), a + 0.3, 0.6); put(sfx, coro(1.6), a + 0.6, 0.4)
+            continue
         # ---- Leyendas · 7 (Grýla) ----  granja de Islandia en Nochebuena: viento helado, cascabeles lejanos, nieve crujiendo, golpes en la puerta. Sin golpes repetidos de fondo
         if os.environ.get("EP") == "leyenda7":
             ventisca_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 250, 1400) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.15 * T(d)) ** 2) * 0.13

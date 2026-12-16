@@ -1838,17 +1838,19 @@ def monte_yucatan(esc, dia=0.0, luna_pos=(9.0, 16.0, -52.0), semilla=1, con_ceib
     return L_
 
 def criatura_xtabay(esc, x, z, yaw=0.0, y=0.0, t=0.0, peina=0.0, sonrisa=0.3, ojos=1.0, pelo_vivo=0.0, gira=0.0, alto=1.0,
-                    mira=(0.0, 0.0), paso=None, flor=True):
+                    mira=(0.0, 0.0), paso=None, flor=True, ropa=HUIPIL, cara_fn=None):
     """La Xtabay: mujer hermosa con huipil blanco bordado de flores y un pelo negro larguísimo (hasta las rodillas).
     peina: 0 brazos quietos, 1 se peina con la mano derecha. sonrisa: 0-1 (desde 0.7 enseña los dientes, demasiado ancha).
     ojos: brillo de los iris dorados. pelo_vivo: 0 pelo quieto, 1 el pelo se levanta y se mueve solo como tentáculos.
-    gira: giro de la cabeza (rad). paso: fase de caminar (None = quieta). Devuelve (centro de la cara, matriz de la cara)."""
+    gira: giro de la cabeza (rad). paso: fase de caminar (None = quieta).
+    ropa: color del vestido (por defecto el huipil). cara_fn(esc, H_, t): dibuja otra cabeza en lugar de la cara humana
+    (p. ej. la cara de caballo de la Siguanaba; el pelo largo se mantiene). Devuelve (centro de la cara, matriz de la cara)."""
     base = cadena(mover(x, y, z), rot_y(yaw), escala(alto))
     def P(lx, ly, lz): return tuple((base @ np.array([lx, ly, lz, 1.0]))[:3])
     sw = 0.0 if paso is None else math.sin(paso * 2 * math.pi)
     # vestido: huipil sobre el fustán, hasta los tobillos
-    esc.add(prisma(0.2, 0.34, 1.42, HUIPIL, n=9), cadena(base, mover(0, 1.42, 0), rot_z(0.03 * sw)))
-    esc.add(caja(0.36, 0.42, 0.21, HUIPIL, base=True), cadena(base, mover(0, 1.04, 0)), sesgo=0.01)
+    esc.add(prisma(0.2, 0.34, 1.42, ropa, n=9), cadena(base, mover(0, 1.42, 0), rot_z(0.03 * sw)))
+    esc.add(caja(0.36, 0.42, 0.21, ropa, base=True), cadena(base, mover(0, 1.04, 0)), sesgo=0.01)
     for k in range(5):                                                                   # bordado del cuello (cuadrado de flores)
         bx = -0.12 + k * 0.06
         esc.add(caja(0.045, 0.045, 0.01, BORDADOS[k % 5]), cadena(base, mover(bx, 1.36, 0.108)), sesgo=0.05)
@@ -1872,7 +1874,7 @@ def criatura_xtabay(esc, x, z, yaw=0.0, y=0.0, t=0.0, peina=0.0, sonrisa=0.3, oj
     else:
         cd, md = P(0.25, 1.13, 0.05 + 0.08 * sw), P(0.2, 0.86, 0.13 + 0.16 * sw)
     for h_, c_, m_ in ((hom_i, ci, mi), (hom_d, cd, md)):
-        segmento(esc, h_, c_, 0.045 * alto, 0.038 * alto, HUIPIL, n=5)
+        segmento(esc, h_, c_, 0.045 * alto, 0.038 * alto, ropa, n=5)
         segmento(esc, c_, m_, 0.034 * alto, 0.026 * alto, PIEL_XT, n=5)
         esc.add(esfera(0.04 * alto, PIEL_XT, 1), mover(*m_))
     if peina > 0:                                                                        # peineta de carey en la mano
@@ -1880,29 +1882,32 @@ def criatura_xtabay(esc, x, z, yaw=0.0, y=0.0, t=0.0, peina=0.0, sonrisa=0.3, oj
     segmento(esc, P(0, 1.44, 0), P(0, 1.56, 0.01), 0.045 * alto, 0.04 * alto, PIEL_XT, n=5)
     # cabeza y cara
     H_ = cadena(base, mover(0, 1.67, 0.01), rot_y(gira), rot_z(0.06 * math.sin(t * 0.7)))
-    esc.add(esfera(0.11, PIEL_XT, 1), cadena(H_, escala(0.9, 1.12, 0.95)))
-    rx, ry, rz = 0.099, 0.123, 0.104
-    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
-    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
-        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
-    for dx in (-1, 1):
-        ox, oy = dx * 0.036, 0.014
-        add(caja(0.05, 0.026, 0.008, (12, 6, 8)), ox, oy, -0.002, emite=True, sesgo=0.035)                  # ojo almendrado oscuro
-        add(caja(0.024, 0.024, 0.008, tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 214, 96))), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.002, emite=True, sesgo=0.07)
-        add(caja(0.008, 0.018, 0.008, (8, 4, 4)), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.005, emite=True, sesgo=0.09)       # pupila de gato
-        add(caja(0.05, 0.008, 0.008, (14, 10, 12)), ox, oy + 0.012, 0.002, rz_=-dx * 0.12, sesgo=0.08)   # delineado / pestañas
-        add(caja(0.012, 0.006, 0.008, (14, 10, 12)), ox + dx * 0.027, oy + 0.016, 0.002, rz_=-dx * 0.6, sesgo=0.08)
-        add(caja(0.044, 0.006, 0.006, (30, 20, 20)), ox, oy + 0.032, 0.001, rz_=-dx * 0.22, sesgo=0.07)  # cejas finas y arqueadas
-        add(caja(0.03, 0.012, 0.004, (236, 190, 180)), dx * 0.05, -0.03, -0.001, sesgo=0.03)             # mejillas
-    add(caja(0.014, 0.036, 0.01, tuple(int(v * 0.93) for v in PIEL_XT)), 0, -0.012, 0.004, sesgo=0.06)    # nariz
-    ancho = 0.022 + 0.026 * sonrisa
-    hb = 0.008 + 0.018 * max(0.0, sonrisa - 0.6)
-    my = -0.052
-    add(caja(ancho * 2, 0.012 + hb, 0.008, (170, 26, 46)), 0, my, 0.0, sesgo=0.06)                         # labios rojos
-    for dx in (-1, 1): add(caja(0.016, 0.008, 0.008, (170, 26, 46)), dx * (ancho + 0.004), my + 0.004 + 0.006 * sonrisa, 0.0, rz_=dx * 0.5, sesgo=0.06)
-    if sonrisa > 0.6:
-        add(caja(ancho * 1.8, hb + 0.004, 0.008, (20, 6, 8)), 0, my, 0.002, emite=True, sesgo=0.08)
-        add(caja(ancho * 1.7, hb * 0.55, 0.008, (246, 244, 236)), 0, my + hb * 0.25, 0.004, sesgo=0.1)  # dientes
+    if cara_fn is not None:
+        cara_fn(esc, H_, t)
+    else:
+        esc.add(esfera(0.11, PIEL_XT, 1), cadena(H_, escala(0.9, 1.12, 0.95)))
+        rx, ry, rz = 0.099, 0.123, 0.104
+        def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+        def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+            esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+        for dx in (-1, 1):
+            ox, oy = dx * 0.036, 0.014
+            add(caja(0.05, 0.026, 0.008, (12, 6, 8)), ox, oy, -0.002, emite=True, sesgo=0.035)                  # ojo almendrado oscuro
+            add(caja(0.024, 0.024, 0.008, tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 214, 96))), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.002, emite=True, sesgo=0.07)
+            add(caja(0.008, 0.018, 0.008, (8, 4, 4)), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.005, emite=True, sesgo=0.09)       # pupila de gato
+            add(caja(0.05, 0.008, 0.008, (14, 10, 12)), ox, oy + 0.012, 0.002, rz_=-dx * 0.12, sesgo=0.08)   # delineado / pestañas
+            add(caja(0.012, 0.006, 0.008, (14, 10, 12)), ox + dx * 0.027, oy + 0.016, 0.002, rz_=-dx * 0.6, sesgo=0.08)
+            add(caja(0.044, 0.006, 0.006, (30, 20, 20)), ox, oy + 0.032, 0.001, rz_=-dx * 0.22, sesgo=0.07)  # cejas finas y arqueadas
+            add(caja(0.03, 0.012, 0.004, (236, 190, 180)), dx * 0.05, -0.03, -0.001, sesgo=0.03)             # mejillas
+        add(caja(0.014, 0.036, 0.01, tuple(int(v * 0.93) for v in PIEL_XT)), 0, -0.012, 0.004, sesgo=0.06)    # nariz
+        ancho = 0.022 + 0.026 * sonrisa
+        hb = 0.008 + 0.018 * max(0.0, sonrisa - 0.6)
+        my = -0.052
+        add(caja(ancho * 2, 0.012 + hb, 0.008, (170, 26, 46)), 0, my, 0.0, sesgo=0.06)                         # labios rojos
+        for dx in (-1, 1): add(caja(0.016, 0.008, 0.008, (170, 26, 46)), dx * (ancho + 0.004), my + 0.004 + 0.006 * sonrisa, 0.0, rz_=dx * 0.5, sesgo=0.06)
+        if sonrisa > 0.6:
+            add(caja(ancho * 1.8, hb + 0.004, 0.008, (20, 6, 8)), 0, my, 0.002, emite=True, sesgo=0.08)
+            add(caja(ancho * 1.7, hb * 0.55, 0.008, (246, 244, 236)), 0, my + hb * 0.25, 0.004, sesgo=0.1)  # dientes
     # pelo: casquete negro y mechones larguísimos que enmarcan la cara (vivos con pelo_vivo)
     PELO = (16, 12, 14)
     esc.add(esfera(0.118, PELO, 1), cadena(H_, mover(0, 0.03, -0.022), escala(0.96, 1.02, 1.0)), sesgo=-0.01)
@@ -1922,7 +1927,7 @@ def criatura_xtabay(esc, x, z, yaw=0.0, y=0.0, t=0.0, peina=0.0, sonrisa=0.3, oj
             esc.add(caja(0.038, Ls * 1.04, 0.014, c_), cadena(M, mover(0, -Ls / 2, 0)), sesgo=0.0 if not frente else 0.03)
             bend = 0.04 * math.sin(t * 1.5 + i) + pelo_vivo * 0.7 * math.sin(t * 4.2 + i * 0.9 + j * 1.3)
             M = cadena(M, mover(0, -Ls, 0), rot_x(-bend), rot_z(pelo_vivo * 0.4 * math.sin(t * 3 + i + j)))
-    if flor:                                                                             # flor roja de tulipán (hibisco) en el pelo
+    if flor and cara_fn is None:                                                                             # flor roja de tulipán (hibisco) en el pelo
         for k in range(5):
             a = k * 2 * math.pi / 5
             esc.add(esfera(0.026, (220, 30, 60), 1), cadena(H_, mover(-0.1 + 0.02 * math.cos(a), 0.07 + 0.02 * math.sin(a), 0.04), escala(1, 1, 0.5)), sesgo=0.05)
@@ -1952,7 +1957,7 @@ def campesino(esc, p, x, z, yaw=0.0, cara="neutral", sonrisa=0.0, farol=None, so
     luz = Luz((px, y + hy, pz), (255, 196, 120), 7.0, fuerza=0.95 * farol) if farol > 0.05 else None
     return cab, luz
 
-def rotulo_corto(img, nombre, pais, regla=None, p=1.0, y=230, t=0.0):
+def rotulo_corto(img, nombre, pais, regla=None, p=1.0, y=230, t=0.0, col_regla=(255, 214, 0)):
     """rótulo del fotograma 0 en 2 líneas (aprendizaje del 10/12/2026): NOMBRE en rojo con UNA bandera pequeña al lado
     y la regla corta en amarillo debajo. Sin 'LA LEYENDA DE'."""
     if p <= 0: return img
@@ -1968,7 +1973,7 @@ def rotulo_corto(img, nombre, pais, regla=None, p=1.0, y=230, t=0.0):
     if regla:
         fs = 84
         while fs > 44 and d.textlength(tr(regla), font=font(int(fs * s))) > W - 80: fs -= 2
-        d.text((W / 2, y + 118 * s), tr(regla), font=font(int(fs * s)), fill=(255, 214, 0), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
+        d.text((W / 2, y + 118 * s), tr(regla), font=font(int(fs * s)), fill=col_regla, anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0))
     return img
 
 
@@ -2286,3 +2291,339 @@ def andres(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0):
     """Andrés, pastor chileno: chaqueta de lana marrón y gorro de lana rojo. Devuelve la cabeza."""
     return humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(110, 74, 50), piel=(186, 140, 104), pantalon=(40, 44, 60), cara=cara,
                   pelo=(30, 24, 20), extra_cabeza=gorro_lana((120, 40, 36)))
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 8 (La Tunda): manglar del Pacífico colombiano (Tumaco) de noche, potrillo, la Tunda con pata de molinillo ----------
+# Coordenadas: agua en y=0; canal libre a lo largo de z entre x=-ancho..ancho; mangles a los lados y al fondo.
+# Orilla de lodo de la Tunda en POS_TUNDA (a la izquierda del canal, mirando hacia +x).
+#     esc = escena(niebla=((10, 22, 28), 8, 46), amb=0.14); L = manglar(esc)
+#     canoa(esc, x, z, yaw, farol=1.0)            # potrillo (canoa de un tronco) con farol en la proa; devuelve (M, luz)
+#     criatura_tunda(esc, x, z, yaw, t=t, sonrisa, ojos, llama, verdad)   # la Tunda con la cara de la esposa
+#     pescador(esc, pose, x, z, yaw, y=0.12, sonrisa=0)                   # Wilson, pescador de Tumaco
+#     celular_sms(img, "Mi amor", ["¿Ya vienes?", …], p, t)               # celular 2D con el mensaje
+# =====================================================================================================
+AGUA_MG = (12, 30, 36)
+LODO_MG = (40, 34, 26)
+TRONCO_MG = (78, 64, 50)
+HOJA_MG = (22, 42, 28)
+PIEL_TUNDA = (156, 108, 80)
+VESTIDO_T = (236, 196, 64)
+PANO_T = (204, 40, 66)
+POS_TUNDA = (-3.3, -9.0)
+
+def mangle(esc, x, z, alto=4.2, semilla=0, col=TRONCO_MG, copa=HOJA_MG, raices=8):
+    """mangle rojo: tronco que nace a ~1,2 m sobre el agua de una maraña de raíces zancudas en arco y copa densa"""
+    import random as _r
+    rr = _r.Random(semilla * 7 + 1)
+    yb = 1.25 * alto / 4.2
+    top = (x + rr.uniform(-0.3, 0.3), alto * 0.82, z + rr.uniform(-0.3, 0.3))
+    segmento(esc, (x, yb, z), top, 0.13, 0.08, col, n=6)
+    for k in range(raices):                                                              # raíces zancudas en arco
+        a = semilla + k * 2 * math.pi / raices + rr.uniform(-0.25, 0.25)
+        R = rr.uniform(0.9, 1.6)
+        ca, sa = math.cos(a), math.sin(a)
+        pts = [(x, yb, z), (x + ca * R * 0.4, yb + 0.22, z + sa * R * 0.4), (x + ca * R * 0.8, yb * 0.6, z + sa * R * 0.8), (x + ca * R, -0.05, z + sa * R)]
+        for i in range(3):
+            segmento(esc, pts[i], pts[i + 1], 0.06 - i * 0.008, 0.052 - i * 0.008, tuple(v - 8 * i for v in col), n=4)
+    for k in range(3):                                                                   # ramas y copa
+        a = semilla + k * 2.1
+        q = (top[0] + math.cos(a) * 1.3, top[1] + 0.5, top[2] + math.sin(a) * 1.3)
+        segmento(esc, top, q, 0.07, 0.04, col, n=4)
+        esc.add(esfera(1.2, copa, 1), cadena(mover(q[0], q[1] + 0.3, q[2]), escala(1.3, 0.7, 1.3)), sesgo=-0.3)
+        if k < 2:                                                                        # raíz aérea que cuelga
+            segmento(esc, q, (q[0] + 0.1, 0.0, q[2] + 0.1), 0.025, 0.02, col, n=3)
+    esc.add(esfera(1.5, tuple(v + 4 for v in copa), 1), cadena(mover(top[0], top[1] + 0.9, top[2]), escala(1.4, 0.65, 1.4)), sesgo=-0.3)
+
+def manglar(esc, dia=0.0, luna_pos=(-9.0, 14.0, -50.0), semilla=1, ancho=3.0, orilla=True):
+    """el manglar de Tumaco de noche: canal de agua quieta, mangles a los dos lados, luna reflejada. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    agua = tuple(int(lerp(a, b, dia)) for a, b in zip(AGUA_MG, (70, 84, 86)))
+    esc.add(subdividir(plano(160, 160, agua), 32), mover(0, 0, -40), fondo=True)
+    luz_cielo = 1.0 - dia
+    if luz_cielo > 0.3 and luna_pos:                                                     # reflejo de la luna: rayitas brillantes
+        for i in range(26):
+            zz = -6 - i * 1.6; xx = luna_pos[0] * (6 + i * 1.6) / 50 + rr.uniform(-0.4, 0.4)
+            g = int(150 - 3 * i)
+            esc.add(plano(rr.uniform(0.3, 1.0), 0.08, (g, g + 6, g + 20)), mover(xx, 0.01, zz), emite=True, fondo=True, sesgo=3.0)
+    if orilla:
+        x0, z0 = POS_TUNDA
+        esc.add(subdividir(plano(2.6, 2.4, LODO_MG), 2), mover(x0 - 0.5, 0.06, z0), fondo=True, sesgo=4.0)
+    for lado in (-1, 1):
+        z = 12.0
+        while z > -52:
+            mx = lado * (ancho + rr.uniform(0.6, 2.4))
+            if not (lado < 0 and abs(z - POS_TUNDA[1]) < 1.4):
+                mangle(esc, mx, z, alto=rr.uniform(3.6, 5.2), semilla=rr.randint(0, 99))
+            if rr.random() < 0.6: mangle(esc, lado * (ancho + rr.uniform(3.5, 7.0)), z - 1.2, alto=rr.uniform(4.0, 6.0), semilla=rr.randint(0, 99))
+            z -= rr.uniform(2.2, 3.2)
+    for k in range(8):                                                                   # el fondo del canal se cierra
+        mangle(esc, rr.uniform(-6, 6), rr.uniform(-58, -52), alto=rr.uniform(5, 7), semilla=k + 50)
+    if luz_cielo > 0.3 and luna_pos:
+        luna(esc, *luna_pos, r=3.0); estrellas(esc, luna_pos, semilla=semilla)
+    L_ = [Luz(tuple(np.array(luna_pos, float) * 0.5), (150, 180, 230), 90.0, fuerza=0.8 * luz_cielo + 0.1)]
+    if dia > 0: L_.append(Luz((15.0, 12.0, 25.0), (240, 190, 160), 80.0, fuerza=0.85 * dia))
+    return L_
+
+def canoa(esc, x, z, yaw=0.0, y=0.0, farol=None, largo=3.4, col=(92, 60, 38)):
+    """potrillo: canoa de un solo tronco, con un farol en la proa (hacia +z local). Devuelve (matriz, luz del farol o None)"""
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    oscuro = tuple(int(v * 0.6) for v in col)
+    esc.add(caja(0.5, 0.1, largo, oscuro, base=True), cadena(M, mover(0, -0.04, 0)))
+    for s in (-1, 1):
+        esc.add(caja(0.07, 0.3, largo, col, base=True), cadena(M, mover(s * 0.27, -0.06, 0)), sesgo=0.02)
+    for s in (-1, 1):                                                                    # puntas de proa y popa
+        p0 = (0, 0.06, s * largo / 2); p1 = (0, 0.16, s * (largo / 2 + 0.55))
+        P0 = tuple((M @ np.array([*p0, 1.0]))[:3]); P1 = tuple((M @ np.array([*p1, 1.0]))[:3])
+        segmento(esc, P0, P1, 0.26, 0.05, col, n=6)
+        esc.add(caja(0.5, 0.3, 0.06, col, base=True), cadena(M, mover(0, -0.06, s * largo / 2)), sesgo=0.02)
+    esc.add(caja(0.5, 0.05, 0.25, col), cadena(M, mover(0, 0.12, -largo * 0.3)), sesgo=0.03)   # banco
+    if farol is None: return M, None
+    P = tuple((M @ np.array([0, 0.36, largo / 2 - 0.15, 1.0]))[:3])
+    esc.add(caja(0.14, 0.2, 0.14, (40, 36, 30)), mover(*P))
+    esc.add(caja(0.1, 0.13, 0.1, tuple(int(v * max(0.12, farol)) for v in (255, 214, 130))), mover(*P), emite=True, sesgo=0.05)
+    return M, (Luz((P[0], P[1] + 0.1, P[2]), (255, 196, 120), 7.0, fuerza=0.95 * farol) if farol > 0.05 else None)
+
+def pescador(esc, p, x, z, yaw=0.0, y=0.12, cara="neutral", sonrisa=0.0, camisa=(64, 120, 170), pantalon=(54, 52, 48),
+             piel=(104, 70, 50), gorra_=True, ojos_luz=0.0):
+    """Wilson, pescador de Tumaco: camiseta azul gastada, gorra. sonrisa > 0: sonrisa demasiado ancha (ya no es él).
+    ojos_luz > 0: los ojos brillan (dorados). Devuelve la cabeza."""
+    def extra(e, cab, u):
+        if gorra_:
+            e.add(prisma(u(19), u(19), u(9), (200, 196, 186), n=8), cadena(cab, mover(0, u(19), 0)), sesgo=0.1)
+            e.add(caja(u(30), u(2), u(16), (200, 196, 186)), cadena(cab, mover(0, u(11), u(14))), sesgo=0.15)
+        HR = u(L["head"] * 0.75)
+        if ojos_luz > 0:
+            for dx in (-1, 1):
+                e.add(caja(u(6), u(4), u(3), tuple(int(v * ojos_luz) for v in (255, 214, 96))), cadena(cab, mover(dx * u(12), u(4), HR * 0.97)), emite=True, sesgo=0.1)
+        if sonrisa > 0:
+            e.add(caja(u(15) * (0.6 + 0.4 * sonrisa), u(2) + u(3) * sonrisa, u(3), (30, 10, 10)), cadena(cab, mover(0, -u(15), HR * 0.86)), sesgo=0.08)
+            e.add(caja(u(13) * (0.6 + 0.4 * sonrisa), u(1.6) * sonrisa, u(3), (240, 236, 222)), cadena(cab, mover(0, -u(14) + u(0.8) * sonrisa, HR * 0.88)), sesgo=0.09)
+            for dx in (-1, 1): e.add(caja(u(4), u(2), u(3), (30, 10, 10)), cadena(cab, mover(dx * u(8.5) * (0.6 + 0.4 * sonrisa), -u(13.5), HR * 0.85), rot_z(dx * 0.6)), sesgo=0.08)
+    return humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=camisa, piel=piel, pantalon=pantalon, cara=cara, pelo=(20, 16, 14), extra_cabeza=extra)
+
+def criatura_tunda(esc, x, z, yaw=0.0, y=0.06, t=0.0, sonrisa=0.3, ojos=1.0, gira=0.0, llama=0.0, verdad=0.0, paso=None, alto=1.0):
+    """La Tunda con la forma de la esposa: mujer de pañoleta roja y vestido amarillo. La pierna derecha es una PATA DE MOLINILLO
+    (palo de madera con anillos y una bola tallada) que asoma bajo el vestido. llama 0-1: la mano derecha arriba, llamando.
+    verdad 0-1: la cara se tuerce (el ojo derecho, que nunca parpadea, crece y brilla; la sonrisa se abre demasiado; la piel se apaga).
+    Devuelve (centro de la cara, matriz de la cara)."""
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(alto))
+    def P(lx, ly, lz): return tuple((base @ np.array([lx, ly, lz, 1.0]))[:3])
+    sw = 0.0 if paso is None else math.sin(paso * 2 * math.pi)
+    piel = tuple(int(lerp(a, b, verdad)) for a, b in zip(PIEL_TUNDA, (120, 112, 100)))
+    # vestido hasta media pantorrilla, con flores
+    esc.add(prisma(0.19, 0.33, 1.08, VESTIDO_T, n=9), cadena(base, mover(0, 1.42, 0), rot_z(0.03 * sw)))
+    esc.add(caja(0.36, 0.42, 0.21, VESTIDO_T, base=True), cadena(base, mover(0, 1.04, 0)), sesgo=0.01)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        esc.add(caja(0.07, 0.07, 0.012, (220, 60, 40) if k % 2 else (40, 120, 70)), cadena(base, mover(math.sin(a) * 0.29, 0.55, math.cos(a) * 0.29), rot_y(a)), sesgo=0.04)
+    # piernas: la izquierda humana, la derecha de molinillo
+    esc.add(prisma(0.045, 0.04, 0.34, piel), cadena(base, mover(-0.09, 0.36, 0.06 * sw)))
+    esc.add(caja(0.08, 0.05, 0.17, piel), cadena(base, mover(-0.09, 0.025, 0.04 + 0.06 * sw)), sesgo=0.02)
+    MAD = (120, 84, 52)
+    mx, mz = 0.1, -0.06 * sw
+    segmento(esc, P(mx, 0.36, mz), P(mx, 0.1, mz), 0.022, 0.02, MAD, n=5)
+    for yy in (0.3, 0.24, 0.18):                                                         # anillos tallados
+        esc.add(prisma(0.04, 0.04, 0.025, (150, 108, 66), n=8), cadena(base, mover(mx, yy, mz)), sesgo=0.02)
+    esc.add(esfera(0.06, MAD, 1), cadena(base, mover(mx, 0.07, mz), escala(1, 0.9, 1)), sesgo=0.02)   # bola del molinillo
+    for k in range(4):                                                                   # aspas de la bola
+        a = k * math.pi / 2
+        esc.add(caja(0.02, 0.09, 0.02, (90, 62, 38)), cadena(base, mover(mx + 0.055 * math.cos(a), 0.07, mz + 0.055 * math.sin(a))), sesgo=0.03)
+    # brazos
+    hom_i, hom_d = P(-0.2, 1.42, 0.0), P(0.2, 1.42, 0.0)
+    ci, mi = P(-0.25, 1.13, 0.05 - 0.08 * sw), P(-0.2, 0.86, 0.13 - 0.12 * sw)
+    if llama > 0:
+        ph = math.sin(t * 7.0)
+        cd = P(lerp(0.25, 0.34, llama), lerp(1.13, 1.5, llama), lerp(0.05, 0.16, llama))
+        md = P(lerp(0.2, 0.3, llama), lerp(0.86, 1.78 + 0.05 * ph, llama), lerp(0.13, 0.26 + 0.07 * ph, llama))
+    else:
+        cd, md = P(0.25, 1.13, 0.05 + 0.08 * sw), P(0.2, 0.86, 0.13 + 0.12 * sw)
+    for h_, c_, m_ in ((hom_i, ci, mi), (hom_d, cd, md)):
+        segmento(esc, h_, c_, 0.045, 0.038, VESTIDO_T, n=5)
+        segmento(esc, c_, m_, 0.034, 0.026, piel, n=5)
+        esc.add(esfera(0.042, piel, 1), mover(*m_))
+    segmento(esc, P(0, 1.44, 0), P(0, 1.56, 0.01), 0.045, 0.04, piel, n=5)
+    # cabeza
+    H_ = cadena(base, mover(0, 1.67, 0.01), rot_y(gira), rot_z(0.05 * math.sin(t * 0.7) + 0.12 * verdad))
+    esc.add(esfera(0.11, piel, 1), cadena(H_, escala(0.92, 1.1, 0.95)))
+    rx, ry, rz = 0.101, 0.121, 0.104
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    parp = 1.0 if ((t + 0.9) % 1.7) < 0.12 else 0.0                                               # el ojo izquierdo parpadea; el derecho, nunca
+    for dx in (-1, 1):
+        ox, oy = dx * 0.037, 0.014
+        if dx < 0:
+            g = 1.0
+            if parp:
+                add(caja(0.05, 0.01, 0.008, tuple(int(v * 0.8) for v in piel)), ox, oy, 0.0, sesgo=0.08); continue
+            iris = tuple(int(v * (0.3 + 0.4 * ojos)) for v in (255, 214, 96))
+        else:
+            g = 1.0 + 0.6 * verdad
+            iris = tuple(int(v * (0.45 + 0.55 * ojos)) for v in (255, 200, 70))
+        add(caja(0.05 * g, 0.03 * g, 0.008, (246, 240, 226)), ox, oy, -0.002, sesgo=0.035)                     # blanco del ojo
+        add(caja(0.025 * g, 0.025 * g, 0.008, iris), ox, oy, 0.002, emite=dx > 0, sesgo=0.07)
+        add(caja(0.01 * g, 0.012 * g, 0.008, (8, 4, 4)), ox, oy, 0.005, emite=True, sesgo=0.09)
+        add(caja(0.05, 0.008, 0.008, (16, 10, 10)), ox, oy + 0.018 * g, 0.002, rz_=-dx * 0.1, sesgo=0.08)       # párpado
+        add(caja(0.044, 0.007, 0.006, (24, 16, 14)), ox, oy + 0.034 + 0.01 * (g - 1), 0.001, rz_=-dx * 0.22, sesgo=0.07)  # ceja
+    add(caja(0.026, 0.03, 0.014, tuple(int(v * 0.88) for v in piel)), 0, -0.014, 0.006, sesgo=0.06)                # nariz
+    ancho = 0.024 + 0.03 * sonrisa + 0.02 * verdad
+    hb = 0.008 + 0.02 * max(0.0, sonrisa - 0.6) + 0.01 * verdad
+    my = -0.054
+    add(caja(ancho * 2, 0.014 + hb, 0.008, (120, 50, 50)), 0, my, 0.0, sesgo=0.06)                               # labios
+    for dx in (-1, 1): add(caja(0.016, 0.008, 0.008, (120, 50, 50)), dx * (ancho + 0.004), my + 0.004 + 0.007 * sonrisa, 0.0, rz_=dx * 0.5, sesgo=0.06)
+    if sonrisa > 0.55:
+        add(caja(ancho * 1.8, hb + 0.004, 0.008, (20, 6, 8)), 0, my, 0.002, emite=True, sesgo=0.08)
+        add(caja(ancho * 1.7, hb * 0.55, 0.008, (246, 244, 236)), 0, my + hb * 0.25, 0.004, sesgo=0.1)            # dientes
+    for dx in (-1, 1):                                                                    # aretes de argolla dorada
+        esc.add(prisma(0.018, 0.018, 0.012, (230, 186, 60), n=6), cadena(H_, mover(dx * 0.1, -0.045, -0.005), rot_z(math.pi / 2)), sesgo=0.05)
+    # pañoleta (turbante) roja anudada
+    esc.add(esfera(0.12, PANO_T, 1), cadena(H_, mover(0, 0.05, -0.02), escala(0.98, 0.9, 1.0)), sesgo=-0.01)
+    esc.add(esfera(0.1, (232, 186, 40), 1), cadena(H_, mover(0, 0.12, -0.02), escala(1.0, 0.6, 1.05)), sesgo=0.0)
+    esc.add(caja(0.21, 0.035, 0.02, (232, 186, 40)), cadena(H_, mover(0, 0.075, 0.085), rot_x(-0.5)), sesgo=0.03)
+    esc.add(esfera(0.045, PANO_T, 1), cadena(H_, mover(0.03, 0.17, 0.03)), sesgo=0.02)           # nudo
+    c = tuple((H_ @ np.array([0, 0.0, 0.1, 1.0]))[:3])
+    return c, H_
+
+def celular_sms(img, quien, lineas, p=1.0, t=0.0, cx=650, cy=760, hora="11:48 p. m.", vib=0.0):
+    """celular 2D (se lee en el móvil) con un mensaje de texto entrando. p 0-1: el mensaje aparece."""
+    d = ImageDraw.Draw(img)
+    cx += vib * 10 * math.sin(t * 90)
+    w, h = 250, 420
+    d.rounded_rectangle((cx - w - 40, cy + h - 120, cx - w + 120, cy + h + 260), 60, fill=(92, 62, 46))            # la mano
+    d.rounded_rectangle((cx - w, cy - h, cx + w, cy + h), 46, fill=(18, 18, 22), outline=(120, 120, 130), width=6)
+    d.rounded_rectangle((cx - w + 22, cy - h + 60, cx + w - 22, cy + h - 60), 18, fill=(232, 236, 242))
+    d.rectangle((cx - w + 22, cy - h + 60, cx + w - 22, cy - h + 190), fill=(40, 80, 140))
+    d.text((cx, cy - h + 100), tr(quien), font=font(50), fill=(255, 255, 255), anchor="mm")
+    d.text((cx, cy - h + 155), hora, font=font(32), fill=(200, 215, 240), anchor="mm")
+    y = cy - h + 250
+    for k, ln in enumerate(lineas):
+        q = ease_back(seg(p, k * 0.35, k * 0.35 + 0.45))
+        if q <= 0: continue
+        fs = 50
+        while fs > 28 and d.textlength(tr(ln), font=font(fs)) > 2 * w - 110: fs -= 2
+        tw = d.textlength(tr(ln), font=font(fs))
+        x0 = cx - w + 44
+        d.rounded_rectangle((x0, y - 40 * q, x0 + (tw + 44) * q, y + 40 * q), 26, fill=(255, 255, 255), outline=(170, 180, 196), width=3)
+        if q > 0.6: d.text((x0 + 22, y), tr(ln), font=font(fs), fill=(20, 24, 32), anchor="lm")
+        y += 112
+    return img
+
+def grito_nombre(img, txt, p=1.0, t=0.0, x=None, y=520, col=(255, 236, 200)):
+    """el nombre que llega desde el manglar, en grande, con eco"""
+    if p <= 0: return img
+    d = ImageDraw.Draw(img); x = W / 2 if x is None else x
+    for k in (2, 1):
+        a = max(0.0, p - 0.25 * k)
+        if a <= 0: continue
+        d.text((x + 18 * k, y + 70 * k), tr(txt), font=font(int(80 - 14 * k)), fill=tuple(int(v * 0.45) for v in col), anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
+    s = ease_back(min(1.0, p * 1.6)) * (1 + 0.03 * math.sin(t * 11))
+    d.text((x, y), tr(txt), font=font(int(118 * s) + 1), fill=col, anchor="mm", stroke_width=11, stroke_fill=(0, 0, 0))
+    return img
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 8 (La Siguanaba): río de las afueras de San Salvador de noche, taxi, la mujer de espaldas con cara de caballo ----------
+# Coordenadas: el río ocupa x < RIO_X (agua en y=0) y corre a lo largo de z; la orilla (tierra, y=0,1) va de RIO_X hacia +x,
+# con un camino de tierra en x≈3..6 donde para el taxi. La Siguanaba lava en las piedras de la orilla, en POS_SIGUANABA,
+# de espaldas al camino (mirando a -x).
+#     esc = escena(niebla=((14, 20, 30), 8, 50), amb=0.14); L = rio_noche(esc)
+#     criatura_siguanaba(esc, x, z, yaw, t=t, gira=…, caballo=1.0)   # cuerpo de la esposa; con caballo, cabeza de yegua
+#     cabeza_caballo(esc, H_, t=t, ojos=1.0, boca=0.0)               # solo la cabeza (H_ = matriz de la cabeza, mira a +z)
+#     casa_salvador(esc, luz=1.0)                                     # sala de la casa de Nelson (interior)
+# =====================================================================================================
+RIO_X = -1.0
+POS_SIGUANABA = (-0.55, -7.0)
+HUESO_CAB = (196, 184, 160)
+VESTIDO_SIG = (64, 96, 168)
+TIERRA_RIO = (52, 48, 38)
+CAMINO_RIO = (96, 86, 70)
+
+def cabeza_caballo(esc, H_, t=0.0, ojos=1.0, boca=0.0, col=HUESO_CAB):
+    """cara larga de yegua, pálida y huesuda (para la Siguanaba): hocico largo, dientes enormes y ojos que brillan rojos"""
+    esc.add(esfera(0.105, col, 1), cadena(H_, mover(0, 0.04, -0.01), escala(0.9, 1.0, 1.0)))                   # cráneo
+    S_ = cadena(H_, mover(0, 0.02, 0.04), rot_x(0.5))                                                         # eje del hocico (hacia abajo y adelante)
+    esc.add(caja(0.12, 0.12, 0.3, col), cadena(S_, mover(0, 0, 0.15)), sesgo=0.02)
+    esc.add(caja(0.09, 0.04, 0.26, tuple(int(v * 0.9) for v in col)), cadena(S_, mover(0, 0.07, 0.15)), sesgo=0.03)   # caña nasal
+    esc.add(esfera(0.085, col, 1), cadena(S_, mover(0, -0.01, 0.31), escala(1.0, 0.9, 1.0)), sesgo=0.03)        # morro
+    for dx in (-1, 1):
+        esc.add(caja(0.03, 0.035, 0.02, (30, 16, 16)), cadena(S_, mover(dx * 0.035, 0.03, 0.39)), emite=True, sesgo=0.06)   # ollares
+    ab = 0.03 + 0.07 * boca
+    esc.add(caja(0.12, ab, 0.06, (24, 6, 8)), cadena(S_, mover(0, -0.06, 0.34)), emite=True, sesgo=0.05)       # boca
+    for k in range(6):                                                                                         # dientes enormes
+        xx = -0.05 + k * 0.02
+        esc.add(caja(0.017, 0.035, 0.02, (240, 234, 210)), cadena(S_, mover(xx, -0.045, 0.375)), sesgo=0.08)
+        esc.add(caja(0.017, 0.03, 0.02, (230, 222, 196)), cadena(S_, mover(xx, -0.075 - 0.07 * boca, 0.37)), sesgo=0.08)
+    for dx in (-1, 1):
+        g = tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 60, 40))
+        esc.add(caja(0.05, 0.034, 0.03, (14, 6, 6)), cadena(H_, mover(dx * 0.07, 0.04, 0.06), rot_y(dx * 0.5)), emite=True, sesgo=0.05)   # cuenca
+        esc.add(caja(0.028, 0.024, 0.03, g), cadena(H_, mover(dx * 0.074, 0.04, 0.075), rot_y(dx * 0.5)), emite=True, sesgo=0.08)        # ojo
+        segmento(esc, tuple((H_ @ np.array([dx * 0.06, 0.1, -0.02, 1.0]))[:3]), tuple((H_ @ np.array([dx * 0.08, 0.22, -0.04, 1.0]))[:3]),
+                 0.03, 0.006, col, n=4, sesgo=0.02)                                                            # orejas
+
+def criatura_siguanaba(esc, x, z, yaw=0.0, y=0.1, t=0.0, gira=0.0, caballo=1.0, ojos=1.0, boca=0.0, paso=None, alto=1.0):
+    """La Siguanaba: de espaldas, una mujer con el vestido azul y el pelo negro larguísimo de la esposa; al voltearse (gira),
+    la cara es de yegua (caballo=1) o la de una mujer normal (caballo=0). Devuelve (centro de la cara, matriz de la cara)."""
+    fn = (lambda e, H, tt: cabeza_caballo(e, H, t=tt, ojos=ojos, boca=boca)) if caballo > 0.5 else None
+    return criatura_xtabay(esc, x, z, yaw=yaw, y=y, t=t, sonrisa=0.2, ojos=0.0, gira=gira, alto=alto, paso=paso, flor=False,
+                           ropa=VESTIDO_SIG, cara_fn=fn)
+
+def rio_noche(esc, dia=0.0, luna_pos=(-30.0, 14.0, -40.0), semilla=3):
+    """un río ancho de noche en las afueras de San Salvador: agua quieta con la luna reflejada, orilla de tierra con piedras
+    de lavar, camino de tierra, palmeras, matorral y árboles en la otra orilla. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(120, 160, (14, 30, 40)), 24), mover(RIO_X - 60, 0, -40), fondo=True)
+    esc.add(subdividir(plano(80, 160, TIERRA_RIO), 24), mover(RIO_X + 40, 0.1, -40), fondo=True, sesgo=4.0)
+    for i in range(40):                                                                                       # camino de tierra
+        zz = 14 - i * 2.0
+        esc.add(plano(2.8, 2.02, CAMINO_RIO), mover(4.4 + 0.3 * math.sin(i * 0.4), 0.11, zz - 1.0), fondo=True, sesgo=6.0)
+    if dia < 0.7 and luna_pos:
+        for i in range(30):                                                                                   # reflejo de la luna
+            xx = RIO_X - 2.0 - i * 1.0; zz = POS_SIGUANABA[1] + (luna_pos[2] - POS_SIGUANABA[1]) * i / 30 * 0.6 + rr.uniform(-0.4, 0.4)
+            g = int(160 - 3 * i)
+            esc.add(plano(0.08, rr.uniform(0.4, 1.2), (g, g + 6, g + 20)), mover(xx, 0.01, zz), emite=True, fondo=True, sesgo=3.0)
+    sx, sz = POS_SIGUANABA
+    for k in range(7):                                                                                        # piedras de lavar
+        a = k * 0.9
+        g = rr.randint(96, 130)
+        esc.add(esfera(rr.uniform(0.22, 0.38), (g, g - 4, g - 10), 1), cadena(mover(sx - 0.55 + 0.5 * math.cos(a), 0.05, sz + 0.9 * math.sin(a)), escala(1.3, 0.55, 1.0)), sesgo=0.02)
+    esc.add(caja(0.5, 0.06, 0.4, (226, 226, 220)), mover(sx - 0.75, 0.2, sz + 0.25), sesgo=0.05)               # ropa blanca en la piedra
+    for k in range(10):                                                                                       # palmeras y árboles
+        palma(esc, rr.uniform(7, 16), rr.uniform(-40, 8), alto=rr.uniform(6, 9), semilla=k, col=(20, 28, 22))
+    for k in range(14):
+        palma(esc, RIO_X - rr.uniform(14, 22), rr.uniform(-50, 5), alto=rr.uniform(5, 9), semilla=k + 20, col=(16, 22, 20))
+    for k in range(18):
+        mx, mz = rr.uniform(RIO_X + 0.8, 9.0), rr.uniform(-40, 8)
+        if abs(mx - sx) < 1.6 and abs(mz - sz) < 1.6: continue
+        if 2.8 < mx < 6.0: continue
+        mata(esc, mx, mz, r=rr.uniform(0.4, 1.0), col=(26 + rr.randint(0, 10), 38 + rr.randint(0, 8), 26))
+    if dia < 0.7 and luna_pos:
+        luna(esc, *luna_pos, r=3.0); estrellas(esc, luna_pos, semilla=semilla)
+    L_ = [Luz(tuple(np.array(luna_pos, float) * 0.5), (150, 180, 235), 90.0, fuerza=0.8 * (1 - dia) + 0.1)]
+    return L_
+
+def taxi(esc, x, z, yaw=0.0, faros=1.0):
+    """taxi amarillo (con el letrero TAXI encendido en el techo)"""
+    from turno3d import coche
+    coche(esc, x, z, yaw=yaw, col=(214, 170, 36), faros=faros)
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    esc.add(caja(0.6, 0.18, 0.25, (255, 236, 150)), cadena(M, mover(0, 1.44, -0.3)), emite=True, sesgo=0.05)
+    L_ = []
+    if faros > 0:
+        P = tuple((M @ np.array([0, 0.75, 2.6, 1.0]))[:3]); D_ = tuple((M @ np.array([0, -0.15, 1.0, 0.0]))[:3])
+        L_.append(Luz(P, (255, 246, 214), 14.0, dir=D_, cono=32, fuerza=0.6 * faros))
+    return L_
+
+def casa_salvador(esc, luz=1.0):
+    """sala de una casa humilde de San Salvador: paredes de color, ventana al fondo (noche), foco que cuelga, mesa y sillas.
+    Puerta en z=2 (la cámara entra por ahí). Devuelve las luces."""
+    habitacion(esc, -2.6, 2.6, -3.6, 2.4, alto=2.6, col_pared=(176, 150, 112), suelo=(120, 70, 60), techo=(110, 100, 90), div=6)
+    _caja_en(esc, -0.9, 1.0, -3.59, 0.9, 2.0, -3.56, (18, 26, 44), emite=True)                                   # ventana a la noche
+    _caja_en(esc, -0.95, 0.95, -3.58, 0.95, 1.0, -3.5, (90, 70, 50)); _caja_en(esc, -0.02, 1.0, -3.58, 0.02, 2.0, -3.5, (90, 70, 50))
+    _caja_en(esc, 1.2, 0.0, -1.2, 2.2, 0.75, -0.4, (110, 76, 50))                                                # mesa
+    _caja_en(esc, -2.55, 1.3, -1.6, -2.5, 1.8, -0.9, (200, 190, 170))                                            # cuadro
+    _caja_en(esc, -0.03, 2.1, -1.03, 0.03, 2.6, -0.97, (30, 30, 30))
+    _caja_en(esc, -0.07, 2.0, -1.07, 0.07, 2.12, -0.93, tuple(int(v * (0.3 + 0.7 * luz)) for v in (255, 230, 170)), emite=True)   # foco
+    return [Luz((0, 2.0, -1.0), (255, 214, 160), 6.5, fuerza=0.9 * luz)]
