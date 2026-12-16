@@ -1095,6 +1095,31 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am51":
+            def ronca_(d):                                 # ronquidos lejanos, detrás de una puerta (ruido medio, sin golpes)
+                tt = T(d); ciclo = np.clip(np.sin(2 * np.pi * tt / 2.6), 0, 1) ** 1.5
+                x = bp(rng.normal(0, 1, len(tt)) * (1 + 0.6 * np.sin(2 * np.pi * 38 * tt)), 220, 900)
+                return x / (np.abs(x).max() + 1e-9) * ciclo * 0.35
+            toc_ = lambda: bp(rng.normal(0, 1, int(SR * 0.07)), 1400, 5200) * np.exp(-T(0.07) * 70) * 0.9   # nudillos en el vidrio
+            def chirrido_(d=1.2):                          # la puerta del cuarto que se abre
+                tt = T(d); f = 320 + 200 * np.sin(np.pi * tt / d) + 25 * np.sin(2 * np.pi * 17 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.5 * rng.normal(0, 1, len(tt))), 300, 3000) * np.sin(np.pi * tt / d) * 0.2
+            if n == "dos":
+                put(sfx, sting(1.2) * 0.4, a + 0.05, 0.6)
+                put(sfx, beep(0.09, 1320), a + 2.1, 0.6); put(sfx, beep(0.12, 1760), a + 2.2, 0.6)
+                put(sfx, ronca_(D * 0.4), a + D * 0.6, 0.5)
+            if n == "puerta": put(sfx, chime() * 0.4, a + 0.1, 0.5); put(sfx, susurro(D) * 0.05, a, 0.2)
+            if n == "pasillo": put(sfx, chirrido_(D * 0.4), a + D * 0.22, 0.7)
+            if n == "susurro": put(sfx, susurro(0.8) * 0.3, a + 0.1, 0.5); put(sfx, sting(1.2) * 0.4, a + D * 0.38, 0.5)
+            if n == "golpes":
+                for q in (0.08, 0.35, 0.6):
+                    for j in range(2): put(sfx, toc_(), a + D * q + j * 0.13, 0.9)
+            if n == "ronquido":
+                put(sfx, ronca_(D * 0.7), a + D * 0.3, 0.8); put(sfx, riser(D * 0.4) * 0.5, a + D * 0.55, 0.5)
+            if n == "sonrie":
+                put(sfx, ronca_(D), a, 0.4); put(sfx, sting(1.4) * 0.9, a + D * 0.45, 1.0); put(sfx, boom(1.4, 55), a + D * 0.45, 0.7)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0)
+            continue
         if os.environ.get("EP") == "3am50":
             def dale_(n_=3):                               # "dale, dale, dale" tarareado lejos, en el patio vacío
                 out_ = np.zeros(int(SR * 0.75 * n_ + SR)); pos = 0.0
