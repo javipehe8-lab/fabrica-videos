@@ -3,12 +3,12 @@
 > Voz y español neutro (narrador es-MX-JorgeNeural; personajes con voces latinas). Ritmo de CLAUDE.md. **Sin "pum pum"**.
 
 ## Idea (pedida por Javi, 6/12/2026)
-Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas que todos cumplen y nadie explica. Empiezan siempre con "En este pueblo…" y duran **45-50 s** (desde el 14/12/2026; antes 55-60 s y al principio 60-110 s) (formato más largo que el resto del canal). Ejemplo de tono: "En este pueblo, nadie cierra las cortinas por la noche. No es por confianza. Es para que vean que sigues dentro."
+Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas que todos cumplen y nadie explica. Empiezan siempre con "En este pueblo…" y duran **40-45 s** (desde el 16/12/2026; 45-50 s desde el 14/12; antes 55-60 s y al principio 60-110 s) (formato más largo que el resto del canal). Ejemplo de tono: "En este pueblo, nadie cierra las cortinas por la noche. No es por confianza. Es para que vean que sigues dentro."
 
 ## Cambio de Javi (8/12/2026) — OBLIGATORIO desde el episodio 1 rehecho
 - **Estilo visual BLOKITOS** (el del piloto "Servidor vacío"): el pueblo es un mundo del juego de bloques inventado "BLOKITOS" — casas, iglesia, plaza, pozo y vecinos hechos de bloques con colores vivos pero de noche, con las piezas de `stick/bloques3d.py` (avatar_bloque, mundo_bloques, plataforma…) más las que hagan falta en `stick/pueblo3d.py` versión bloques. Diseño 100 % propio (mismos LÍMITES que bloques.md: nada de nombres, logos, avatares o interfaces de juegos reales). Sin rótulo de serie arriba a la izquierda (`TITULO = ""`).
 - **Música = una pista de la Biblioteca de audio de YouTube** (gratis y sin problemas de derechos), que añade la tarea de subida desde el Editor de YouTube Studio (ver subir_youtube.md). El vídeo se fabrica **SIN música** (`MUSICA = "ninguna"`): solo voz alta y efectos suaves. Javi no tiene que hacer nada: estos vídeos van a la cola como "pendiente", igual que el resto. (Los sonidos de la biblioteca de Shorts solo se pueden poner desde la app del móvil y no se pueden grabar y pegar en el vídeo: daría problemas de derechos.)
-- **Narrador más rápido**: `VEL_NARRADOR = 1.18` en el guion (y pausas más cortas). Con eso el episodio cabe en 45-50 s (desde el 14/12/2026).
+- **Narrador más rápido**: `VEL_NARRADOR = 1.18` en el guion (y pausas más cortas). Con eso el episodio cabe en 40-45 s (desde el 16/12/2026).
 
 ## Por qué y riesgo (datos del canal)
 - Las historias largas pierden gente: Hilos 2 (77 s) se vio al 41 %. Para que 1-2 min funcione, hay que dar una razón para quedarse **cada 12-15 s**: estructura en 3-5 "cosas" o reglas numeradas que van escalando, y la peor al final.
@@ -26,13 +26,15 @@ Historias inquietantes de un pueblo inventado con costumbres o reglas extrañas 
   - **Fotograma 0 = la cara de bloques de UNA persona** (familiar o vecino) a ≥ 40 % de la altura, iluminada (farol, ventana, vela) y más clara que el fondo; si la idea tiene un doble, los dos a la vez. Nunca una casa o un objeto con ojos.
   - Las ideas del banco se cuentan con esa regla personal: "El censo" → "si el del censo cuenta uno más en tu casa, no digas quién falta"; "No se saluda a los que llegan de noche" → "si tu hermano vuelve de noche sin llamar, no le contestes el saludo".
 
+- **16/12/2026 (análisis)**: 3 episodios: cortinas 1.034 (40,5 %), plato 987 (30,2 %; 31,4 % visto), campanas 1.123 (38,5 %; 53,7 % visto). **El episodio 4 no se ha hecho** (la franja del 15/12 quedó vacía). El formato "En este pueblo…" es lo que más crece en la competencia: "No entres a este pueblo" 2,4 M en 3 semanas, "la fila nunca avanza" 670 K, "nadie puede mentir" 198 K en 15 h y al menos 6 más con 22-29 K en 1-3 días ("cuando un perro aúlla alguien se muere", 38 s: la criatura grande detrás de la reja + el perro en primer plano + la regla en 2 líneas). Desde el episodio 4: **40-45 s**, fotograma 0 = la persona Y la amenaza a la vez (el vecino iluminado y lo que tiene detrás o su doble), rótulo = la regla del pueblo en 2 líneas con la consecuencia en amarillo/rojo ("SI EL PERRO AÚLLA / *ALGUIEN SE VA*"; no copies esta). Si el episodio 4 o 5 queda por debajo de 40 % "se quedaron viendo", se propone a Javi pasar el formato a dibujo plano luminoso (como 3AM) en vez de bloques.
+
 ## Formato (OBLIGATORIO)
-1. **Fotograma 0:** (desde el 14/12/2026) la cara de bloques de UNA persona (familiar o vecino; o los dos dobles) a ≥ 40 % de la altura, iluminada y más clara que el fondo, con el pueblo detrás, y un rótulo grande de 2 líneas con la contradicción o la pregunta (ver Aprendizajes del 14/12).
+1. **Fotograma 0:** (desde el 16/12/2026: la persona Y la amenaza a la vez, y el rótulo es la regla del pueblo con su consecuencia; ver Aprendizajes del 16/12) (desde el 14/12/2026) la cara de bloques de UNA persona (familiar o vecino; o los dos dobles) a ≥ 40 % de la altura, iluminada y más clara que el fondo, con el pueblo detrás, y un rótulo grande de 2 líneas con la contradicción o la pregunta (ver Aprendizajes del 14/12).
 2. **Primera frase:** "En este pueblo, <la costumbre más rara>." + por qué da miedo, en una línea.
 3. **Cuerpo:** 3-5 bloques numerados en pantalla ("1", "2", "3"…), cada uno una costumbre o regla del pueblo y lo que pasa si no la cumples, cada vez peor. Entre bloques, un plano nuevo (calle, iglesia, pozo, plaza, bosque, casas con velas…), nunca el mismo dos veces.
 4. **Giro final** que conecta todas las reglas y te mete dentro ("Las reglas no son para protegerte de ellos. Son para que ellos sepan quién es nuevo… y tú acabas de llegar.").
 5. **Cierre:** "¿Te quedarías a vivir aquí? Comenta" + "SÍGUEME PARA MÁS".
-6. **45-50 s** (desde el 14/12/2026; antes 55-60 s y al principio 60-110 s), 8-9 escenas de 4-6 s, 3 reglas numeradas (no 4-5), frases de máx. ~14 palabras, segunda persona o narrador de pueblo. 1-2 diálogos como mucho (vecinos, el alcalde, una voz).
+6. **40-45 s** (desde el 16/12/2026; 45-50 s desde el 14/12; antes 55-60 s y al principio 60-110 s), 8-9 escenas de 4-6 s, 3 reglas numeradas (no 4-5), frases de máx. ~14 palabras, segunda persona o narrador de pueblo. 1-2 diálogos como mucho (vecinos, el alcalde, una voz).
 7. Pueblo inventado y sin nombre de país concreto (vale para toda Latinoamérica y España). Nada de gore.
 
 ## Título y descripción
