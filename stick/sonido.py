@@ -275,6 +275,55 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- En este pueblo… · 4 (El censo) ----  sin música: viento, grillos, campana lejana, lápiz, hoja, puerta que se cierra
+        #      y sonidos de juego inventados. Un solo golpe (el giro); nada de golpes repetidos
+        if os.environ.get("EP") == "pueblo4":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * T(d))) * 0.11
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4300, 5300) * (np.sin(2 * np.pi * 17 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.6 * T(d)) > -0.3) * 0.04
+            notif_ = lambda: sum(np.pad(np.sin(2 * np.pi * f * T(0.35)) * np.exp(-T(0.35) * 12) * 0.35, (int(SR * k_ * 0.07), int(SR * 0.5)))[:int(SR * 0.5)] for k_, f in enumerate((1567.98, 2093.0)))
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            tic_ = lambda f=1046.5: np.sin(2 * np.pi * f * T(0.12)) * np.exp(-T(0.12) * 30) * 0.3          # "tic" de conteo (juego)
+            def lapiz_(d=0.7):                                                                            # lápiz que raya el papel
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 2500, 6000) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * tt)) * np.sin(np.pi * tt / d) * 0.12
+            def papel_(d=0.35):
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 800, 4000) * np.exp(-tt * 9) * 0.15
+            def puerta_(d=1.0):                                                                           # chirrido de bisagra + cierre suave
+                tt = T(d); f = 300 + 180 * np.sin(np.pi * tt / d) + 25 * np.sin(2 * np.pi * 21 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.4 * rng.normal(0, 1, len(tt))), 250, 2500) * np.sin(np.pi * tt / d) * 0.14
+            try: fr_ = [f["start"] + 0.12 for f in json.load(open(os.path.join(voz, "tiempos.json"), encoding="utf-8"))[s.get("voz", k)]["frases"]]
+            except Exception: fr_ = []
+            dentro = n in ("cena", "giro")
+            if n != "final": put(sfx, viento_(D), a, 0.35 if dentro else 0.8)
+            if not dentro and n != "final": put(sfx, grillos_(D), a, 0.9)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, campana(2.4), a + 1.2, 0.35)
+            if n in ("uno", "dos", "tres"): put(sfx, pop_(), a + 0.05, 0.6)
+            if n == "uno":
+                put(sfx, puerta_(0.9), a + 0.6, 0.6)
+                t0 = fr_[2] if len(fr_) > 2 else 2.4
+                for j in range(3): put(sfx, tic_(1046.5 * 2 ** (j * 2 / 12)), a + t0 + 0.35 + j * 0.45, 0.7)
+            if n == "dos":
+                if len(fr_) > 1: put(sfx, papel_(), a + fr_[1] - 0.1, 0.8); put(sfx, notif_(), a + fr_[1] + 0.2, 0.5)
+                if len(fr_) > 3: put(sfx, lapiz_(), a + fr_[3], 0.8)
+                put(sfx, puerta_(0.7), a + D - 0.8, 0.7)
+            if n == "pozo":
+                if len(fr_) > 1: put(sfx, papel_(), a + fr_[1] - 0.1, 0.8)
+                if len(fr_) > 2: put(sfx, lapiz_(0.4), a + fr_[2] + 0.35, 1.0); put(sfx, pop_(False), a + fr_[2] + 0.4, 0.6); put(sfx, susurro(1.2), a + fr_[2] + 0.4, 0.35)
+            if n == "tres": put(sfx, susurro(1.4), a + D * 0.4, 0.3)
+            if n == "cena":
+                t0 = fr_[1] if len(fr_) > 1 else 1.9
+                for j in range(3): put(sfx, tic_(1046.5 * 2 ** (j * 2 / 12)), a + t0 + 0.05 + j * 0.45, 0.6)
+                if len(fr_) > 2: put(sfx, tic_(1046.5 * 2 ** (7 / 12)), a + fr_[2] + 0.05, 0.7)
+            if n == "giro":
+                tm = fr_[1] if len(fr_) > 1 else 1.7
+                put(sfx, susurro(1.2), a + 0.8, 0.3); put(sfx, impact(), a + tm, 0.8); put(sfx, sting(1.4) * 0.7, a + tm, 0.8)
+                put(sfx, papel_(), a + tm + 1.0, 0.7); put(sfx, notif_(), a + tm + 1.5, 0.5)
+            if n == "razon": put(sfx, coro(1.6), a + 0.3, 0.45); put(sfx, campana(2.4), a + D * 0.6, 0.3)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.5)
+            continue
         # ---- En este pueblo… · 3 (Las campanas de las 3:07) ----  sin música: viento, grillos, campanadas lejanas (3 + la cuarta),
         #      campanita de la cosa alta y sonidos de juego inventados. Un solo golpe (el giro); nada de golpes repetidos
         if os.environ.get("EP") == "pueblo3":

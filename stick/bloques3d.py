@@ -151,10 +151,13 @@ def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, ca
         if c == "sonrisa":
             esc.add(caja(0.5, 0.05, 0.03, oscuro), cadena(HC, mover(0, -0.15, 0.34)))
             for dx in (-0.25, 0.25): esc.add(caja(0.05, 0.12, 0.03, oscuro), cadena(HC, mover(dx, -0.1, 0.34)))
-    if c == "mirada":                     # vecino que te mira: ojos blancos que brillan en la oscuridad, sin boca
+    if c in ("mirada", "censo"):          # vecino que te mira: ojos blancos que brillan en la oscuridad, sin boca
         for dx in (-0.15, 0.15):
             esc.add(caja(0.18, 0.16, 0.03, (255, 255, 240)), cadena(HC, mover(dx, 0.05, 0.34)), True, sesgo=0.02)
             esc.add(caja(0.05, 0.05, 0.03, oscuro), cadena(HC, mover(dx, 0.05, 0.36)), True, sesgo=0.04)
+    if c == "censo":                      # el del censo: ojos que brillan + sonrisa fina demasiado ancha
+        esc.add(caja(0.52, 0.04, 0.03, oscuro), cadena(HC, mover(0, -0.17, 0.34)), True, sesgo=0.03)
+        for dx in (-0.27, 0.27): esc.add(caja(0.05, 0.1, 0.03, oscuro), cadena(HC, mover(dx, -0.12, 0.34)), True, sesgo=0.03)
     if c == "hueca":                      # lo que vive en las casas: cuencas negras enormes con un punto blanco
         for dx in (-0.15, 0.15):
             esc.add(caja(0.2, 0.26, 0.03, (4, 2, 6)), cadena(HC, mover(dx, 0.02, 0.34)), True, sesgo=0.02)
@@ -852,3 +855,83 @@ def campanita_mano(esc, x, z, yaw=0.0, alto=1.0, t=0.0, y=0.0, col=AMARILLO):
     p = _pt(Mv, 0, 0.05, 0)
     campana_b(esc, p[0], p[1], p[2], 0.32 * alto, col, 0.35 * math.sin(t * 9), yaw=yaw)
     return p
+
+
+# =====================================================================================================
+# CENSO DE BLOQUES (En este pueblo… 4, "El censo", 17/12/2026). Reutilizable:
+#   AV_CENSISTA, AV_MAMA, AV_PAPA, AV_HERMANA        # el del censo (cara "censo": ojos que brillan + sonrisa ancha) y una familia viva
+#   info, luz = censista_b(esc, x, z, yaw, t)        # el del censo: gorra, chaleco, vela en la mano derecha y carpeta en la izquierda
+#   puerta_abierta_b(esc, M, px, a)                  # hueco negro de la puerta de casa_b (M = info["M"]) y la hoja abierta a (0-1)
+#   hoja_censo(img, p, ...)                          # ventana del juego con la hoja del censo (casa, nombres, PERSONAS: N, tachado, firma)
+#   puerta_cierra(img, k)                            # la puerta (de madera, en 2D) se cierra delante de la cámara, 0-1
+# =====================================================================================================
+AV_CENSISTA = dict(cabeza=(214, 160, 116), torso=(60, 64, 90), brazos=(230, 226, 214), piernas=(36, 34, 46), cara="censo", gorra=(40, 36, 60))
+AV_MAMA = dict(cabeza=(236, 182, 140), torso=(230, 70, 130), brazos=(230, 70, 130), piernas=(70, 40, 90), cara="normal", gorra=None, mangas=True)
+AV_PAPA = dict(cabeza=(200, 144, 104), torso=(40, 110, 200), brazos=(200, 144, 104), piernas=(40, 44, 60), cara="normal", gorra=None)
+AV_HERMANA = dict(cabeza=(240, 190, 150), torso=(255, 190, 40), brazos=(240, 190, 150), piernas=(60, 150, 200), cara="normal", gorra=(255, 90, 160))
+CARPETA = (150, 100, 56)
+
+def censista_b(esc, x, z, yaw=0.0, t=0.0, alto=1.0, cara="censo", cabeza_yaw=0.0, cabeza_inc=0.0, vela=True, carpeta=True, paso=None):
+    """el del censo: vecino de bloques con gorra, vela (mano derecha) y carpeta con hojas (mano izquierda, contra el pecho)"""
+    av = dict(AV_CENSISTA, cara=cara)
+    pose = dict(paso=paso) if paso is not None else {}
+    inf, lz = vecino_b(esc, x, z, yaw, av=av, alto=alto, vela=vela, t=t, cabeza_yaw=cabeza_yaw, cabeza_inc=cabeza_inc, pose=pose)
+    if carpeta:
+        Mc = cadena(mover(x, 0, z), rot_y(yaw), escala(alto), mover(-0.36, 1.22, 0.3), rot_x(-0.35), rot_z(0.15))
+        esc.add(caja(0.5, 0.64, 0.05, CARPETA), Mc, False, False, 0.25)
+        esc.add(caja(0.42, 0.54, 0.02, (245, 242, 230)), cadena(Mc, mover(0, -0.02, 0.035)), True, False, 0.3)
+        for j in range(4): esc.add(caja(0.3, 0.025, 0.01, (60, 60, 90)), cadena(Mc, mover(0, 0.14 - j * 0.1, 0.05)), True, False, 0.32)
+        esc.add(caja(0.2, 0.06, 0.04, (190, 190, 200)), cadena(Mc, mover(0, 0.31, 0.03)), False, False, 0.3)
+    return inf, lz
+
+def puerta_abierta_b(esc, M, px=0.0, a=1.0):
+    """puerta de casa_b abierta: hueco negro y la hoja girada hacia fuera (a=1: del todo)"""
+    _bx(esc, M, px - 0.6, 0.0, 0.11, px + 0.6, 2.3, 0.14, (4, 2, 8), emite=True, sesgo=0.15)
+    esc.add(caja(1.2, 2.3, 0.12, (70, 40, 30)), cadena(M, mover(px - 0.6, 1.15, 0.2), rot_y(-a * math.pi / 2), mover(0.6, 0, 0)), False, False, 0.2)
+    esc.add(caja(0.12, 0.12, 0.1, AMARILLO), cadena(M, mover(px - 0.6, 1.15, 0.2), rot_y(-a * math.pi / 2), mover(1.05, -0.05, 0.08)), False, False, 0.25)
+
+def hoja_censo(img, p, casa="CASA 7", nombres=(), total=None, total_mal=False, tachar=(), firma=0.0, y=1060, sello=None, t=0.0):
+    """ventana del juego con la hoja del censo: cabecera, lista de nombres (los de 'tachar' con una raya roja), PERSONAS: N y firma"""
+    if p <= 0: return img
+    n = len(nombres); hh = 130 + 74 * n + (100 if total is not None else 0) + (70 if firma > 0 else 0)
+    w = 380 * p; y0 = y - hh / 2 * p; y1 = y + hh / 2 * p
+    img = _panel(img, (540 - w, y0, 540 + w, y1), 28, fill=(245, 238, 214, 235), outline=(40, 26, 20, 255), width=6)
+    if p < 0.95: return img
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((540 - w, y0, 540 + w, y0 + 96), 28, fill=(150, 100, 56))
+    d.text((540, y0 + 48), tr("CENSO") + " · " + tr(casa), font=fj(52), fill=(255, 255, 255), anchor="mm")
+    yy = y0 + 150
+    for i, nm in enumerate(nombres):
+        d.text((200, yy), f"{i + 1}.", font=fj(50), fill=(90, 70, 60), anchor="lm")
+        d.text((270, yy), tr(nm), font=fj(50), fill=(30, 24, 40), anchor="lm")
+        if i in tachar:
+            q = clamp((t - tachar[i]) / 0.3) if isinstance(tachar, dict) else 1.0
+            if q > 0: d.line((190, yy, 190 + (700 - 190) * q, yy + 4), fill=(230, 30, 50), width=12)
+        yy += 74
+    if total is not None:
+        yy += 20
+        d.text((200, yy), tr("PERSONAS:"), font=fj(56), fill=(30, 24, 40), anchor="lm")
+        s = 1 + (0.08 * math.sin(t * 14) if total_mal else 0)
+        d.text((800, yy), str(total), font=font(int(92 * s)), fill=(230, 30, 50) if total_mal else (30, 24, 40), anchor="mm", stroke_width=5, stroke_fill=(255, 255, 255))
+        yy += 70
+    if firma > 0:
+        pts = [(220 + 420 * u, yy + 22 * math.sin(u * 19) - 10 * u) for u in np.linspace(0, firma, 30)]
+        if len(pts) > 1: d.line(pts, fill=(30, 40, 160), width=7)
+    if sello:
+        sl = Image.new("RGBA", (520, 150), (0, 0, 0, 0)); ds = ImageDraw.Draw(sl)
+        ds.rounded_rectangle((6, 6, 514, 144), 20, outline=(230, 30, 50, 235), width=10)
+        ds.text((260, 75), tr(sello), font=font(78), fill=(230, 30, 50, 235), anchor="mm")
+        sl = sl.rotate(12, expand=True, resample=Image.BICUBIC)
+        img = img.convert("RGBA"); img.alpha_composite(sl, (int(540 - sl.width / 2 + 150), int(y0 + (y1 - y0) * 0.55 - sl.height / 2))); img = img.convert("RGB")
+    return img
+
+def puerta_cierra(img, k):
+    """la hoja de la puerta (de bloques, en 2D) entra desde la izquierda y tapa la cámara (k 0-1)"""
+    if k <= 0: return img
+    k = ease(clamp(k)); x1 = int(W * k)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, x1, H), fill=(70, 40, 30))
+    if x1 - 40 > max(0, x1 - W) + 40:
+        for j in range(6): d.rectangle((max(0, x1 - W) + 40, 60 + j * 300, x1 - 40, 300 + j * 300), outline=(50, 28, 20), width=14)
+    if x1 > 150: d.rectangle((x1 - 150, H * 0.52, x1 - 100, H * 0.56), fill=AMARILLO)
+    return img
