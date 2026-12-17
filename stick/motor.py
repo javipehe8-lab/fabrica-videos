@@ -500,3 +500,8 @@ EN.update({"Familia · Año Nuevo": "Family · New Year", "cámara en tu puerta"
 EN.update({"Abuelo": "Grandpa", "NOCHEBUENA": "CHRISTMAS EVE", "LA PUERTA DE ATRÁS": "THE BACK DOOR", "LA DE ATRÁS": "THE BACK ONE",
            "SI A LAS 3 TE CANTA": "IF AT 3AM SOMEONE WHO'S GONE", "ALGUIEN QUE YA NO ESTÁ…": "SINGS TO YOU…", "NO ABRAS LA": "DON'T OPEN THE",
            "PUERTA DE ATRÁS": "BACK DOOR"})
+EN.update({"Mamá · 3:00": "Mom · 3:00", "Mamá · 3:01": "Mom · 3:01", "Mamá · 3:02": "Mom · 3:02", "Tú": "You",
+           "Se me cerró la puerta. Ábreme": "I'm locked out. Let me in", "¿Cuál es la clave?": "What's the password?",
+           "VILLANCICO": "CAROL", "¿Con quién estás hablando?": "Who are you talking to?", "SI A LAS 3 MAMÁ": "IF AT 3AM MOM",
+           "SABE LA CLAVE…": "KNOWS THE PASSWORD…", "PÍDESELA A LA": "ASK THE ONE", "DE ADENTRO": "INSIDE", "¿A CUÁL LE CREES?": "WHICH ONE DO YOU BELIEVE?",
+           "¡TOC!": "KNOCK!"})

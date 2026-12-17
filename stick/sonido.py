@@ -1197,6 +1197,28 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am52":
+            def respira_(d):                               # respiración lenta de alguien dormido (ruido suave, sin golpes)
+                tt = T(d); ciclo = np.clip(np.sin(2 * np.pi * tt / 3.2), 0, 1) ** 2
+                x = bp(rng.normal(0, 1, len(tt)), 400, 1600)
+                return x / (np.abs(x).max() + 1e-9) * ciclo * 0.25
+            toc_ = lambda: bp(rng.normal(0, 1, int(SR * 0.07)), 1400, 5200) * np.exp(-T(0.07) * 70) * 0.9   # palmas en el vidrio
+            if n == "dos":
+                put(sfx, sting(1.2) * 0.4, a + 0.05, 0.6)
+                put(sfx, beep(0.09, 1320), a + 2.05, 0.6); put(sfx, beep(0.12, 1760), a + 2.15, 0.6)
+                put(sfx, respira_(D), a, 0.4)
+            if n == "clave": put(sfx, beep(0.08, 1500), a + D * 0.55, 0.5); put(sfx, susurro(D) * 0.05, a, 0.2)
+            if n == "villancico": put(sfx, beep(0.09, 1320), a + 0.05, 0.6); put(sfx, ding(), a + D * 0.5, 0.6)
+            if n == "cuarto": put(sfx, respira_(D), a, 0.7)
+            if n == "despierta": put(sfx, sting(1.2) * 0.7, a + D * 0.25, 0.8); put(sfx, susurro(0.8) * 0.3, a + D * 0.5, 0.4)
+            if n == "vidrio":
+                for q in (0.1, 0.4):
+                    for j in range(3): put(sfx, toc_(), a + D * q + j * 0.12, 0.9)
+                put(sfx, beep(0.09, 1320), a + D * 0.6, 0.5)
+            if n == "sonrie":
+                put(sfx, riser(D * 0.6) * 0.5, a, 0.5); put(sfx, sting(1.4) * 0.9, a + D * 0.7, 1.0); put(sfx, boom(1.4, 55), a + D * 0.7, 0.7)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0)
+            continue
         if os.environ.get("EP") == "3am51":
             def ronca_(d):                                 # ronquidos lejanos, detrás de una puerta (ruido medio, sin golpes)
                 tt = T(d); ciclo = np.clip(np.sin(2 * np.pi * tt / 2.6), 0, 1) ** 1.5
