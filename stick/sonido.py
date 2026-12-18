@@ -1228,6 +1228,30 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am54":
+            def clin_(f0=2600, d=1.2):                     # copas de cristal que chocan (parciales agudos que se apagan)
+                tt = T(d); x = sum(np.sin(2 * np.pi * f0 * m * tt) * np.exp(-tt * (4 + 3 * i)) / (i + 1) for i, m in enumerate((1, 1.51, 2.27, 3.1)))
+                return x * env(len(tt), 0.002) * 0.35
+            def fiesta_(d):                                # gente riendo de fondo (murmullo, sin golpes)
+                tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 300, 2500)
+                return x / (np.abs(x).max() + 1e-9) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * tt * 1.7))) * 0.18
+            if n == "brindis":
+                put(sfx, fiesta_(D), a, 0.6)
+                for j in range(7): put(sfx, clin_(2300 + j * 140, 1.0), a + 0.3 + j * 0.03, 0.5)
+            if n == "video": put(sfx, beep(0.09, 1320), a + D * 0.2, 0.5); put(sfx, beep(0.12, 1760), a + D * 0.2 + 0.1, 0.5)
+            if n == "voz":
+                put(sfx, fiesta_(D * 0.5), a, 0.7)
+                put(sfx, susurro(1.0) * 0.3, a + D * 0.45, 0.4); put(sfx, sting(1.2) * 0.4, a + D * 0.45, 0.5)
+            if n == "tres": put(sfx, susurro(D) * 0.05, a, 0.2)
+            if n == "cuentas":
+                for i in range(7): put(sfx, beep(0.07, 700 + i * 90), a + D * (0.18 + 0.62 * i / 6), 0.5 if i < 6 else 0.8)
+            if n == "mano": put(sfx, riser(D * 0.6) * 0.4, a, 0.5); put(sfx, ding(), a + D * 0.6, 0.6)
+            if n == "silla": put(sfx, susurro(D) * 0.08, a, 0.3)
+            if n == "clin":
+                put(sfx, riser(D * 0.6) * 0.5, a, 0.5); put(sfx, clin_(2600, 1.6), a + D * 0.6, 1.0)
+                put(sfx, sting(1.4) * 0.9, a + D * 0.62, 1.0); put(sfx, boom(1.4, 55), a + D * 0.62, 0.6)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0); put(sfx, clin_(2400, 1.4) * 0.6, a + D * 0.25, 0.6)
+            continue
         if os.environ.get("EP") == "3am53":
             toc_ = lambda: bp(rng.normal(0, 1, int(SR * 0.07)), 1400, 5200) * np.exp(-T(0.07) * 70) * 0.9   # palmas en el vidrio
             def cruje_(d=1.0):                             # el colchón que cruje (muelles), sin golpes
