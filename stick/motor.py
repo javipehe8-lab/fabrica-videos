@@ -505,3 +505,7 @@ EN.update({"Mamá · 3:00": "Mom · 3:00", "Mamá · 3:01": "Mom · 3:01", "Mam�
            "VILLANCICO": "CAROL", "¿Con quién estás hablando?": "Who are you talking to?", "SI A LAS 3 MAMÁ": "IF AT 3AM MOM",
            "SABE LA CLAVE…": "KNOWS THE PASSWORD…", "PÍDESELA A LA": "ASK THE ONE", "DE ADENTRO": "INSIDE", "¿A CUÁL LE CREES?": "WHICH ONE DO YOU BELIEVE?",
            "¡TOC!": "KNOCK!"})
+
+EN.update({"Familia": "Family", "Tía Rosa": "Aunt Rosa", "Ya llegamos.": "We're home.", "Se durmió en el carro": "He fell asleep in the car",
+           "Tía Rosa · Familia": "Aunt Rosa · Family", "SI A LAS 3 DUERME CONTIGO": "IF AT 3AM SOMEONE WHO LEFT", "ALGUIEN QUE SE FUE…": "SLEEPS NEXT TO YOU…",
+           "NO LE PREGUNTES": "DON'T ASK", "CÓMO VOLVIÓ": "HOW THEY CAME BACK"})

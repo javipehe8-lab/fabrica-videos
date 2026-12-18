@@ -1228,6 +1228,31 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am53":
+            toc_ = lambda: bp(rng.normal(0, 1, int(SR * 0.07)), 1400, 5200) * np.exp(-T(0.07) * 70) * 0.9   # palmas en el vidrio
+            def cruje_(d=1.0):                             # el colchón que cruje (muelles), sin golpes
+                tt = T(d); f = 180 + 90 * np.sin(np.pi * tt / d) + 30 * np.sin(2 * np.pi * 11 * tt)
+                x = bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.7 * rng.normal(0, 1, len(tt))), 250, 2600)
+                return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * tt / d) * 0.3
+            def viento_(d):                                # viento frío detrás del vidrio
+                tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 300, 1200)
+                return x / (np.abs(x).max() + 1e-9) * (0.5 + 0.5 * np.sin(2 * np.pi * tt / 2.7)) * 0.2
+            if n == "dos":
+                put(sfx, sting(1.2) * 0.4, a + 0.05, 0.6)
+                put(sfx, beep(0.09, 1320), a + 1.9, 0.5); put(sfx, beep(0.12, 1760), a + 2.0, 0.5)
+            if n == "ventana":
+                put(sfx, viento_(D), a, 0.6)
+                for q in (0.05, 0.25):
+                    for j in range(3): put(sfx, toc_(), a + D * q + j * 0.12, 0.9)
+            if n == "colchon": put(sfx, cruje_(0.8), a + 0.3, 0.4); put(sfx, susurro(D) * 0.05, a, 0.2)
+            if n == "grupo": put(sfx, beep(0.09, 1320), a + D * 0.3, 0.6); put(sfx, beep(0.12, 1760), a + D * 0.3 + 0.1, 0.6)
+            if n == "foto": put(sfx, ding(), a + D * 0.75, 0.6); put(sfx, riser(D * 0.6) * 0.3, a + D * 0.4, 0.4)
+            if n == "cruje": put(sfx, cruje_(1.4), a + D * 0.15, 1.0); put(sfx, sting(1.2) * 0.5, a + D * 0.2, 0.6)
+            if n == "pregunta": put(sfx, susurro(0.8) * 0.3, a + D * 0.4, 0.4)
+            if n == "eres":
+                put(sfx, riser(D * 0.6) * 0.5, a, 0.5); put(sfx, sting(1.4) * 0.9, a + D * 0.62, 1.0); put(sfx, boom(1.4, 55), a + D * 0.62, 0.7)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0)
+            continue
         if os.environ.get("EP") == "3am52":
             def respira_(d):                               # respiración lenta de alguien dormido (ruido suave, sin golpes)
                 tt = T(d); ciclo = np.clip(np.sin(2 * np.pi * tt / 3.2), 0, 1) ** 2
