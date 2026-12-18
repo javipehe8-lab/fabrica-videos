@@ -2627,3 +2627,303 @@ def casa_salvador(esc, luz=1.0):
     _caja_en(esc, -0.03, 2.1, -1.03, 0.03, 2.6, -0.97, (30, 30, 30))
     _caja_en(esc, -0.07, 2.0, -1.07, 0.07, 2.12, -0.93, tuple(int(v * (0.3 + 0.7 * luz)) for v in (255, 230, 170)), emite=True)   # foco
     return [Luz((0, 2.0, -1.0), (255, 214, 160), 6.5, fuerza=0.9 * luz)]
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 9 (El Sombrerón): cuarto colonial de Antigua Guatemala y calle empedrada con el arco y el volcán ----------
+# Cuarto: x=-2.4..2.4, z=-3.2..2.4, techo con vigas a 3 m. Cama de madera con la cabecera contra la pared del fondo (z=CAMA_Z0),
+# centrada en CAMA_X; la muchacha acostada boca arriba con la cara en POS_CARA_CAMA (rosa_cama). Mesita con vela a la derecha
+# (MESITA); el Sombrerón de pie a la izquierda de la cabecera (POS_SOMBRERON). Ventana con reja en la pared oeste (x=-2.4).
+#     esc = escena(niebla=((14, 10, 12), 7, 30), amb=0.16); L, pv = cuarto_antigua(esc, t=t)     # pv = llama de la vela
+#     cara = rosa_cama(esc, t=t, ojos=0.0)                                                         # acostada, con trenzas
+#     c, H = criatura_sombreron(esc, *POS_SOMBRERON, yaw=math.pi / 2, t=t, manos_a=cara)           # le trenza el pelo
+#     esc = escena(niebla=((16, 20, 34), 12, 120), amb=0.16); L = calle_antigua(esc, t=t)          # calle con el arco y el volcán
+# =====================================================================================================
+PARED_ANT = (190, 122, 88)
+PISO_ANT = (132, 74, 54)
+MADERA_ANT = (92, 56, 34)
+CAMISON = (232, 228, 214)
+PELO_ROSA = (26, 18, 16)
+PIEL_ROSA = (198, 150, 116)
+LISTON = (226, 30, 56)
+TEJIDO = [(200, 40, 60), (40, 90, 170), (240, 170, 40), (30, 140, 90), (120, 40, 140)]
+CAMA_X, CAMA_Z0, CAMA_Z1 = 0.5, -3.1, -1.0
+MESITA = (1.45, -2.75)
+POS_SOMBRERON = (-0.35, -2.55)
+POS_CARA_CAMA = (CAMA_X, 0.79, -2.76)
+PIEL_SOMB = (204, 150, 106)
+TRAJE_SOMB = (22, 18, 24)
+PLATA = (214, 214, 226)
+
+BANDERAS["GT"] = ("v", [(73, 151, 208), (255, 255, 255), (73, 151, 208)], [1, 1, 1])
+
+def trenza(esc, pts, r=0.028, col=PELO_ROSA, liston=LISTON, lado=(1.0, 0.0, 0.0), densidad=42):
+    """trenza de pelo a lo largo de la polilínea pts (mundo): bolitas alternadas a un lado y a otro (los cruces de la trenza),
+    cada vez más finas, con un listón de color en la punta"""
+    pts = [np.array(p, float) for p in pts]
+    lens = [float(np.linalg.norm(pts[i + 1] - pts[i])) for i in range(len(pts) - 1)]
+    tot = sum(lens); n = max(4, int(tot * densidad))
+    lado = np.array(lado, float); lado /= max(1e-6, np.linalg.norm(lado))
+    claro = tuple(min(255, int(v * 1.6) + 10) for v in col)
+    for k in range(n):
+        s = tot * k / (n - 1); i = 0
+        while i < len(lens) - 1 and s > lens[i]: s -= lens[i]; i += 1
+        p = pts[i] + (pts[i + 1] - pts[i]) * min(1.0, s / max(lens[i], 1e-6))
+        rr = r * (1 - 0.4 * k / n)
+        off = lado * rr * 0.5 * (1 if k % 2 else -1)
+        esc.add(esfera(rr, claro if k % 3 == 0 else col, 1), cadena(mover(*(p + off)), escala(1.0, 1.0, 1.0)), sesgo=0.02)
+    if liston:
+        e = pts[-1]; dv = e - pts[-2]; dv /= max(1e-6, np.linalg.norm(dv))
+        esc.add(caja(r * 2.4, r * 1.4, r * 2.4, liston), mover(*e), sesgo=0.06)
+        for sgn in (-1, 1):
+            esc.add(caja(r * 0.9, r * 0.9, r * 0.9, liston), mover(*(e + dv * r * 2.2 + lado * sgn * r * 1.1)), sesgo=0.06)
+
+def trenzas_cabeza(col=PELO_ROSA, adelante=True, largo=1.0, liston=LISTON, canas=False):
+    """extra_cabeza para humano(): pelo recogido en dos trenzas largas (por delante de los hombros o a la espalda)"""
+    def f(e, cab, u):
+        e.add(esfera(u(26), col, 1), cadena(cab, mover(0, u(9), -u(10)), escala(1.0, 0.95, 0.95)), sesgo=-0.01)
+        lado = (cab @ np.array([0.0, 0.0, 1.0, 0.0]))[:3]
+        for dx in (-1, 1):
+            zf = 1 if adelante else -1
+            loc = [(dx * u(21), -u(4), -u(10)), (dx * u(25), -u(26), zf * u(10) - (0 if adelante else u(10))),
+                   (dx * u(23), -u(60) * largo - u(20), zf * u(20) - (0 if adelante else u(6))),
+                   (dx * u(21), -u(100) * largo - u(20), zf * u(22) - (0 if adelante else u(4)))]
+            pts = [tuple((cab @ np.array([p[0], p[1], p[2], 1.0]))[:3]) for p in loc]
+            trenza(e, pts, r=u(6.5), col=col, liston=liston, lado=lado)
+    return f
+
+def cama_colonial(esc, x=CAMA_X, z0=CAMA_Z0, z1=CAMA_Z1, ocupada=True, revuelta=0.0):
+    """cama de madera oscura con cabecera alta torneada, colchón blanco, almohada y una manta de tejido guatemalteco a rayas"""
+    for sx in (-0.56, 0.56):
+        _caja_en(esc, x + sx - 0.05, 0, z0 - 0.02, x + sx + 0.05, 1.45, z0 + 0.08, MADERA_ANT)                  # postes de la cabecera
+        esc.add(esfera(0.07, MADERA_ANT, 1), mover(x + sx, 1.5, z0 + 0.03))
+        _caja_en(esc, x + sx - 0.05, 0, z1 - 0.1, x + sx + 0.05, 0.85, z1, MADERA_ANT)                          # postes de los pies
+    _caja_en(esc, x - 0.56, 0.62, z0, x + 0.56, 1.32, z0 + 0.05, (108, 66, 40))                                  # tablero de la cabecera
+    for k in range(5): _caja_en(esc, x - 0.4 + k * 0.2 - 0.025, 0.7, z0 + 0.05, x - 0.4 + k * 0.2 + 0.025, 1.25, z0 + 0.07, MADERA_ANT)
+    _caja_en(esc, x - 0.56, 0.45, z1 - 0.1, x + 0.56, 0.78, z1 - 0.05, (108, 66, 40))                             # piecero
+    _caja_en(esc, x - 0.55, 0.3, z0 + 0.05, x + 0.55, 0.46, z1 - 0.1, MADERA_ANT)                                 # bastidor
+    _caja_en(esc, x - 0.52, 0.46, z0 + 0.07, x + 0.52, 0.6, z1 - 0.12, (222, 216, 202))                           # colchón
+    _caja_en(esc, x - 0.36, 0.6, z0 + 0.12, x + 0.36, 0.7, z0 + 0.46, (238, 234, 224), sesgo=0.02)                # almohada
+    za = z0 + 0.66 if ocupada else z1 - 0.95 + 0.4 * (1 - revuelta)
+    yt = 0.73 if ocupada else 0.7
+    _caja_en(esc, x - 0.53, 0.5, za, x + 0.53, yt, z1 - 0.1, (150, 34, 48), sesgo=0.01)                           # manta
+    n = int((z1 - 0.1 - za) / 0.16)
+    for k in range(n):                                                                                         # rayas del tejido
+        zs = za + 0.05 + k * 0.16
+        _caja_en(esc, x - 0.535, 0.52, zs, x + 0.535, yt + 0.006, zs + 0.06, TEJIDO[k % 5], sesgo=0.03)
+
+def tijeras(esc, x, y, z, yaw=0.0, s=1.0, abiertas=0.35):
+    """tijeras grandes de costura sobre una superficie (hojas plateadas, ojos negros)"""
+    for sgn in (-1, 1):
+        M = cadena(mover(x, y + 0.008, z), rot_y(yaw + sgn * abiertas * 0.5))
+        esc.add(caja(0.022 * s, 0.008 * s, 0.2 * s, (206, 210, 220)), cadena(M, mover(0, 0, -0.1 * s)), sesgo=0.06)       # hoja
+        esc.add(caja(0.06 * s, 0.012 * s, 0.07 * s, (24, 22, 26)), cadena(M, mover(sgn * 0.018 * s, 0, 0.06 * s)), sesgo=0.06)   # ojo
+    esc.add(caja(0.02 * s, 0.016 * s, 0.02 * s, (120, 120, 130)), mover(x, y + 0.012, z), sesgo=0.08)
+
+def cuarto_antigua(esc, dia=0.0, atardecer=0.0, vela_on=1.0, t=0.0, ocupada=True, revuelta=0.0, con_tijeras=True):
+    """cuarto de una casa colonial de Antigua: paredes de cal color terracota, vigas de madera, cama colonial, mesita con vela,
+    ventana con reja de madera (noche, día o atardecer), crucifijo y espejo. Devuelve (luces, posición de la llama)."""
+    habitacion(esc, -2.4, 2.4, -3.2, 2.4, alto=3.0, col_pared=PARED_ANT, suelo=PISO_ANT, techo=(76, 52, 40), div=6)
+    for k in range(5): _caja_en(esc, -2.4, 2.8, -3.0 + k * 1.2, 2.4, 2.95, -2.82 + k * 1.2, MADERA_ANT)        # vigas
+    _caja_en(esc, -2.39, 0, -3.19, 2.39, 0.22, -3.15, (120, 60, 44))                                          # zócalo
+    noche, dorado, claro = np.array((16, 26, 58)), np.array((250, 150, 70)), np.array((206, 226, 246))
+    cielo = noche * (1 - dia) * (1 - atardecer) + claro * dia + dorado * atardecer * (1 - dia)
+    _caja_en(esc, -2.4, 1.0, -1.7, -2.37, 2.4, -0.3, tuple(int(v) for v in cielo), emite=True)               # ventana
+    for k in range(7):                                                                                       # reja de madera
+        zk = -1.7 + 0.1 + k * 0.2
+        _caja_en(esc, -2.37, 1.0, zk - 0.025, -2.28, 2.4, zk + 0.025, MADERA_ANT, sesgo=0.02)
+    _caja_en(esc, -2.37, 0.92, -1.8, -2.2, 1.0, -0.2, MADERA_ANT); _caja_en(esc, -2.37, 2.4, -1.8, -2.25, 2.5, -0.2, MADERA_ANT)
+    cama_colonial(esc, ocupada=ocupada, revuelta=revuelta)
+    mx, mz = MESITA
+    _caja_en(esc, mx - 0.25, 0, mz - 0.22, mx + 0.25, 0.6, mz + 0.22, MADERA_ANT)                            # mesita
+    pv = vela(esc, mx + 0.08, 0.6, mz - 0.06, alto=0.16, r=0.03, llama=vela_on, t=t)
+    if con_tijeras: tijeras(esc, mx - 0.08, 0.6, mz + 0.08, yaw=0.5, s=1.4)
+    _caja_en(esc, CAMA_X - 0.02, 1.7, -3.15, CAMA_X + 0.02, 2.05, -3.12, (60, 40, 28))                          # crucifijo
+    _caja_en(esc, CAMA_X - 0.1, 1.9, -3.15, CAMA_X + 0.1, 1.94, -3.12, (60, 40, 28))
+    _caja_en(esc, 2.36, 1.05, -1.4, 2.4, 2.1, -0.5, (100, 62, 36)); _caja_en(esc, 2.34, 1.12, -1.33, 2.37, 2.03, -0.57, (92, 104, 118))   # espejo
+    L_ = []
+    if vela_on > 0.02: L_.append(Luz((pv[0], pv[1] + 0.12, pv[2] + 0.1), (255, 176, 104), 4.6, fuerza=0.95 * vela_on))
+    if dia > 0: L_ += [Luz((-1.9, 2.1, -1.0), (255, 244, 220), 9.0, fuerza=1.0 * dia), Luz((0.5, 2.6, 0.5), (240, 236, 226), 7.0, fuerza=0.5 * dia)]
+    if atardecer > 0: L_.append(Luz((-1.9, 1.8, -1.0), (255, 150, 80), 7.0, fuerza=0.95 * atardecer * (1 - dia)))
+    L_.append(Luz((-2.0, 2.0, -1.0), (120, 150, 235), 5.0, fuerza=0.45 * (1 - dia) * (1 - atardecer)))
+    return L_, pv
+
+def rosa_cama(esc, t=0.0, ojos=0.0, susto=0.0, x=CAMA_X, gira=0.0, tilt=0.35):
+    """la muchacha acostada boca arriba en la cama colonial (tapada con la manta), con dos trenzas sobre la almohada y la manta.
+    ojos: 0 dormida, 1 abiertos. susto: boca abierta. Devuelve el centro de la cara (mundo)."""
+    cx, cy, cz = x, POS_CARA_CAMA[1], POS_CARA_CAMA[2]
+    H_ = cadena(mover(cx, cy, cz), rot_z(-gira), rot_x(-math.pi / 2 + tilt))      # cara hacia arriba (girada hacia +x); coronilla hacia la cabecera (-z)
+    esc.add(esfera(0.1, PIEL_ROSA, 1), cadena(H_, escala(0.9, 1.1, 0.95)))
+    esc.add(esfera(0.106, PELO_ROSA, 1), cadena(H_, mover(0, 0.035, -0.04), escala(0.98, 1.02, 0.85)), sesgo=-0.01)
+    _caja_en(esc, cx - 0.2, 0.7, cz - 0.3, cx + 0.2, 0.72, cz - 0.04, PELO_ROSA, sesgo=0.01)                   # pelo sobre la almohada
+    esc.add(caja(0.4, 0.1, 0.18, CAMISON), mover(cx, 0.69, cz + 0.22), sesgo=0.0)                                   # hombros (camisón)
+    rx, ry, rz = 0.09, 0.11, 0.095
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        ox, oy = dx * 0.033, 0.012
+        if ojos < 0.3:
+            add(caja(0.036, 0.009, 0.008, (30, 16, 14)), ox, oy, 0.0)                                            # ojos cerrados (pestañas)
+            add(caja(0.012, 0.006, 0.008, (30, 16, 14)), ox + dx * 0.02, oy - 0.006, 0.0, rz_=dx * 0.5)
+        else:
+            add(caja(0.034, 0.012 + 0.012 * ojos, 0.008, (240, 236, 226)), ox, oy, 0.0, sesgo=0.06)
+            add(caja(0.012, 0.012 + 0.006 * ojos, 0.008, (20, 14, 12)), ox, oy, 0.003, sesgo=0.08)
+        add(caja(0.036, 0.006, 0.006, (40, 26, 22)), ox, oy + 0.026, 0.0, rz_=-dx * 0.1 * (1 + susto), sesgo=0.07)   # cejas
+    add(caja(0.013, 0.03, 0.01, tuple(int(v * 0.94) for v in PIEL_ROSA)), 0, -0.012, 0.004)                     # nariz
+    add(caja(0.034, 0.01 + 0.02 * susto, 0.008, (176, 50, 60) if susto < 0.3 else (40, 12, 12)), 0, -0.05, 0.0)    # boca
+    for dx in (-1, 1): add(caja(0.026, 0.012, 0.004, (226, 150, 140)), dx * 0.05, -0.03, -0.001, sesgo=0.03)     # mejillas
+    for dx in (-1, 1):                                                                                       # dos trenzas
+        p0 = tuple((H_ @ np.array([dx * 0.085, -0.02, -0.04, 1.0]))[:3])
+        pts = [p0, (cx + dx * 0.16, 0.74, cz + 0.12), (cx + dx * 0.2, 0.76, cz + 0.45), (cx + dx * 0.16, 0.765, cz + 0.85)]
+        trenza(esc, pts, r=0.03, lado=(0.0, 0.0, 1.0))
+    return tuple((H_ @ np.array([0, 0, 0.1, 1.0]))[:3])
+
+def mama_rosa(esc, p, x, z, yaw=0.0, cara="neutral", trenzas=False, y=0.0):
+    """la mamá: huipil rojo, corte azul oscuro, delantal; pelo con canas en moño o (al final) con dos trenzas a la espalda"""
+    canoso = (70, 64, 62)
+    if trenzas: extra = trenzas_cabeza(col=canoso, adelante=False, largo=1.25)
+    else:
+        def extra(e, cab, u):
+            e.add(esfera(u(26), canoso, 1), cadena(cab, mover(0, u(6), -u(5)), escala(1.0, 0.95, 0.95)), sesgo=-0.01)
+            e.add(esfera(u(13), canoso, 1), cadena(cab, mover(0, u(4), -u(26))), sesgo=0.01)             # moño
+    cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(150, 36, 56), piel=(170, 120, 88), pantalon=(36, 44, 86), cara=cara, extra_cabeza=extra)
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    esc.add(caja(0.36, 0.5, 0.02, (226, 220, 200)), cadena(M, mover(0, 0.62, 0.115)), sesgo=0.03)           # delantal
+    return cab
+
+def criatura_sombreron(esc, x, z, yaw=0.0, y=0.0, alto=1.0, t=0.0, ojos=1.0, sonrisa=0.7, boca=0.0, manos_a=None,
+                       guitarra=0.0, gira=0.0, inclina=0.0, mira=(0.0, 0.0), ala=0.25):
+    """El Sombrerón: hombrecito de ~1,1 m con traje negro de charro (botonadura de plata), botas, moño rojo y un sombrero
+    negro ENORME bordado; cara morena con ojos amarillos que brillan, bigote y una sonrisa de dientes demasiado ancha.
+    manos_a: punto (mundo) donde trabajan sus manos largas (trenzando un pelo). guitarra: 1 la toca. Devuelve (centro de la cara, matriz)."""
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(alto))
+    def P(a, b, c): return tuple((base @ np.array([a, b, c, 1.0]))[:3])
+    for lado in (-1, 1):                                                                                     # piernas cortas y botas
+        segmento(esc, P(lado * 0.07, 0.47, 0), P(lado * 0.075, 0.08, 0.01), 0.05 * alto, 0.042 * alto, TRAJE_SOMB)
+        for k in range(5): esc.add(caja(0.016, 0.016, 0.016, PLATA), cadena(base, mover(lado * 0.12, 0.42 - k * 0.075, 0.0)), sesgo=0.06)
+        esc.add(caja(0.09, 0.08, 0.19, (46, 26, 16)), cadena(base, mover(lado * 0.075, 0.04, 0.04)))
+    segmento(esc, P(0, 0.8, 0.05 * inclina), P(0, 0.45, 0), 0.15 * alto, 0.125 * alto, TRAJE_SOMB, n=7)         # chaqueta corta
+    esc.add(caja(0.27, 0.05, 0.22, (96, 58, 28)), cadena(base, mover(0, 0.48, 0)), sesgo=0.02)                    # cinturón
+    esc.add(caja(0.06, 0.045, 0.01, (230, 196, 90)), cadena(base, mover(0, 0.48, 0.112)), sesgo=0.06)             # hebilla
+    for k in range(3): esc.add(caja(0.02, 0.02, 0.01, PLATA), cadena(base, mover(0, 0.58 + k * 0.07, 0.13 + 0.03 * inclina)), sesgo=0.06)
+    for sgn in (-1, 1): esc.add(caja(0.06, 0.04, 0.02, (210, 30, 40)), cadena(base, mover(sgn * 0.035, 0.8, 0.1 + 0.05 * inclina), rot_z(sgn * 0.3)), sesgo=0.07)   # moño rojo
+    segmento(esc, P(0, 0.79, 0.05 * inclina), P(0, 0.86, 0.06 * inclina), 0.04 * alto, 0.04 * alto, PIEL_SOMB)
+    H_ = cadena(base, mover(0, 0.95, 0.02 + 0.08 * inclina), rot_y(gira), rot_x(0.15 * inclina), rot_z(0.05 * math.sin(t * 1.3)))
+    esc.add(esfera(0.1, PIEL_SOMB, 1), cadena(H_, escala(0.95, 1.05, 0.95)))
+    rx, ry, rz = 0.095, 0.105, 0.095
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        ox, oy = dx * 0.035, 0.018
+        add(caja(0.05, 0.04, 0.008, (14, 8, 6)), ox, oy, -0.002, emite=True, sesgo=0.035)                     # cuenca
+        add(caja(0.038, 0.03, 0.008, tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 222, 70))), ox + mira[0] * 0.006, oy + mira[1] * 0.004, 0.002, emite=True, sesgo=0.07)
+        add(caja(0.01, 0.02, 0.008, (10, 4, 2)), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.005, emite=True, sesgo=0.09)   # pupila
+        add(caja(0.05, 0.012, 0.01, (20, 14, 12)), ox, oy + 0.03, 0.003, rz_=dx * 0.35, sesgo=0.08)            # cejas fruncidas
+        esc.add(caja(0.025, 0.05, 0.02, PIEL_SOMB), cadena(H_, mover(dx * 0.095, 0.02, -0.01), rot_z(-dx * 0.4)))   # orejas puntiagudas
+        add(caja(0.05, 0.014, 0.01, (18, 12, 10)), dx * 0.03, -0.038, 0.008, rz_=dx * 0.35, sesgo=0.09)        # bigote
+    add(esfera(0.022, tuple(int(v * 0.92) for v in PIEL_SOMB), 1), 0, -0.012, 0.008)                         # nariz
+    ancho = 0.035 + 0.035 * sonrisa
+    my = -0.062
+    hb = 0.012 + 0.03 * boca
+    add(caja(ancho * 2, hb + 0.01 * sonrisa, 0.008, (26, 6, 8)), 0, my, 0.0, emite=True, sesgo=0.06)            # boca
+    nd = int(6 + 4 * sonrisa)
+    for i in range(nd):                                                                                      # dientes
+        xl = -ancho + (i + 0.5) * 2 * ancho / nd
+        curva = 0.014 * (xl / max(ancho, 1e-3)) ** 2 * sonrisa
+        for dy, hg in ((hb * 0.35, 0.011), (-hb * 0.45, 0.009)):
+            add(caja(2 * ancho / nd * 0.72, hg, 0.008, (236, 228, 196)), xl, my + dy + curva, 0.003, sesgo=0.1)
+    for i in range(5): add(caja(0.012, 0.02, 0.01, (18, 12, 10)), -0.012 + i * 0.006, -0.1, -0.004, sesgo=0.05)   # perilla
+    # el sombrero enorme: ala ancha con el borde levantado, copa alta, bordado dorado y cinta de plata
+    SOMB = (26, 22, 26)
+    H0 = H_; H_ = cadena(H0, mover(0, 0.05, -0.02), rot_x(-ala), mover(0, -0.05, 0.02))           # sombrero echado hacia atrás (deja ver la cara)
+    esc.add(prisma(0.42, 0.42, 0.022, SOMB, n=20), cadena(H_, mover(0, 0.1, -0.01)), sesgo=0.1)
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        esc.add(caja(0.14, 0.05, 0.02, SOMB), cadena(H_, mover(0.42 * math.cos(a), 0.12, -0.01 + 0.42 * math.sin(a)), rot_y(-a + math.pi / 2), rot_x(-0.7)), sesgo=0.1)
+        if k % 2 == 0: esc.add(caja(0.05, 0.008, 0.02, (220, 178, 70)), cadena(H_, mover(0.3 * math.cos(a), 0.102, -0.01 + 0.3 * math.sin(a)), rot_y(-a)), emite=False, sesgo=0.12)
+    esc.add(prisma(0.11, 0.17, 0.32, SOMB, n=12), cadena(H_, mover(0, 0.42, -0.01)), sesgo=0.12)
+    esc.add(prisma(0.172, 0.172, 0.04, PLATA, n=12), cadena(H_, mover(0, 0.15, -0.01)), sesgo=0.13)
+    # brazos largos y manos de dedos finos
+    for lado in (-1, 1):
+        hom = P(lado * 0.15, 0.77, 0.04 * inclina)
+        if manos_a is not None:
+            ma = np.array(manos_a, float); fw = np.array(P(0, 0, 1)) - np.array(P(0, 0, 0)); lat = np.array(P(1, 0, 0)) - np.array(P(0, 0, 0))
+            mano = tuple(ma + lat * lado * (0.05 + 0.015 * math.sin(t * 9 + lado)) - fw * 0.05 + np.array([0, 0.03 + 0.02 * math.sin(t * 7 + lado * 1.7), 0]))
+            codo = tuple((np.array(hom) + np.array(mano)) / 2 + np.array([0, -0.1, 0]) + lat * lado * 0.1)
+        elif guitarra > 0:
+            mano = P(-0.26, 0.74, 0.2) if lado == -1 else P(0.02, 0.56 + 0.025 * math.sin(t * 11), 0.2)
+            codo = P(lado * 0.24, 0.62, 0.1)
+        else:
+            mano, codo = P(lado * 0.17, 0.42, 0.06), P(lado * 0.19, 0.6, 0.02)
+        segmento(esc, hom, codo, 0.035 * alto, 0.03 * alto, TRAJE_SOMB); segmento(esc, codo, mano, 0.03 * alto, 0.025 * alto, TRAJE_SOMB)
+        esc.add(esfera(0.032 * alto, PIEL_SOMB, 1), mover(*mano))
+        dv = np.array(mano) - np.array(codo); dv /= max(1e-6, np.linalg.norm(dv))
+        for f in range(4):
+            off = np.array([0, (f - 1.5) * 0.014 * alto, 0]) + 0.01 * math.sin(t * 10 + f + lado) * np.array([0, 1, 0])
+            segmento(esc, tuple(np.array(mano) + off), tuple(np.array(mano) + off + dv * 0.07 * alto + np.array([0, -0.02, 0])), 0.007 * alto, 0.004 * alto, PIEL_SOMB, n=3, sesgo=0.06)
+    H_ = H0
+    if guitarra > 0:                                                                                         # guitarra en diagonal
+        Gm = cadena(base, mover(-0.05, 0.6, 0.2), rot_z(0.75))
+        esc.add(esfera(0.15, (176, 112, 58), 1), cadena(Gm, mover(0, -0.05, 0), escala(1.0, 1.1, 0.32)), sesgo=0.05)
+        esc.add(esfera(0.115, (176, 112, 58), 1), cadena(Gm, mover(0, 0.14, 0), escala(1.0, 1.0, 0.32)), sesgo=0.05)
+        esc.add(esfera(0.04, (16, 10, 8), 1), cadena(Gm, mover(0, 0.05, 0.045), escala(1, 1, 0.2)), sesgo=0.08)
+        esc.add(caja(0.05, 0.42, 0.03, (70, 40, 22)), cadena(Gm, mover(0, 0.43, 0.02)), sesgo=0.07)
+        esc.add(caja(0.07, 0.1, 0.03, (60, 34, 20)), cadena(Gm, mover(0, 0.68, 0.02)), sesgo=0.07)
+        for s_ in range(4): esc.add(caja(0.004, 0.62, 0.004, (230, 220, 190)), cadena(Gm, mover(-0.012 + s_ * 0.008, 0.33, 0.05)), sesgo=0.1)
+    return tuple((H_ @ np.array([0, 0, 0.1, 1.0]))[:3]), H_
+
+def calle_antigua(esc, dia=0.0, ventana_on=1.0, t=0.0, luna_pos=(9.0, 22.0, -85.0), semilla=2):
+    """calle empedrada de Antigua Guatemala de noche: casas coloniales de colores con ventanas de reja, tejados de teja, faroles,
+    el arco amarillo con su reloj al fondo y el volcán de Agua detrás. La ventana de Rosa (encendida) en VEN_ROSA. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(7.0, 90, (86, 78, 72)), 24), mover(0, 0, -35), fondo=True)
+    for i in range(140):                                                                                     # empedrado
+        g = rr.randint(60, 104)
+        esc.add(plano(rr.uniform(0.25, 0.45), rr.uniform(0.2, 0.35), (g, g - 6, g - 12)), mover(rr.uniform(-3.2, 3.2), 0.005, rr.uniform(-34, 9)), fondo=True, sesgo=2.0)
+    colores = [(222, 172, 60), (74, 112, 176), (184, 72, 52), (214, 204, 182), (120, 160, 110), (200, 110, 140)]
+    L_ = []
+    for side in (-1, 1):
+        _caja_en(esc, side * 3.0 if side > 0 else -3.5, 0, -40, side * 3.5 if side > 0 else -3.0, 0.15, 10, (120, 112, 100))    # acera
+        for k in range(9):
+            z1 = 10 - k * 5.5; z0 = z1 - 5.5
+            col = colores[(k * 2 + (side > 0)) % len(colores)]
+            xa, xb = (3.5, 4.6) if side > 0 else (-4.6, -3.5)
+            _caja_en(esc, xa, 0, z0, xb, 4.2, z1, col)
+            _caja_en(esc, (3.25 if side > 0 else -4.8), 4.2, z0, (4.8 if side > 0 else -3.25), 4.45, z1, (150, 62, 40))    # tejado
+            _caja_en(esc, (3.45 if side > 0 else -3.55), 0, z0 + 0.05, (3.55 if side > 0 else -3.45), 0.4, z1 - 0.05, tuple(int(v * 0.7) for v in col))   # zócalo
+            zc = (z0 + z1) / 2
+            xw = 3.5 if side > 0 else -3.5
+            _caja_en(esc, xw - 0.03, 0, zc + 0.6, xw + 0.03, 2.6, zc + 2.0, (70, 40, 24))                    # portón
+            es_rosa = side > 0 and k == 2
+            lit = (ventana_on if es_rosa else (0.5 if rr.random() < 0.3 else 0.0)) * (1 - dia)
+            vc = tuple(int(a * (1 - lit) + b * lit) for a, b in zip((26, 24, 30), (255, 196, 110)))
+            _caja_en(esc, xw - 0.04, 1.1, zc - 2.0, xw + 0.04, 2.7, zc - 0.6, vc, emite=lit > 0.05)          # ventana
+            for j in range(6):                                                                                  # reja que sobresale
+                zj = zc - 2.0 + 0.12 + j * 0.24
+                _caja_en(esc, xw - side * 0.25 - 0.02, 1.0, zj - 0.02, xw - side * 0.25 + 0.02, 2.8, zj + 0.02, (30, 24, 22), sesgo=0.02)
+            _caja_en(esc, xw - side * 0.3, 0.95, zc - 2.1, xw, 1.05, zc - 0.5, (30, 24, 22)); _caja_en(esc, xw - side * 0.3, 2.75, zc - 2.1, xw, 2.85, zc - 0.5, (30, 24, 22))
+            if k % 2 == 1:                                                                                      # farol en la pared
+                fx = xw - side * 0.25
+                _caja_en(esc, fx - 0.1, 3.0, z1 - 0.15, fx + 0.1, 3.35, z1 + 0.15, (255, 214, 140) if dia < 0.5 else (60, 56, 50), emite=dia < 0.5)
+                if dia < 0.5 and k < 7: L_.append(Luz((fx - side * 0.3, 3.1, z1), (255, 196, 120), 7.0, fuerza=0.75))
+            if es_rosa and lit > 0.05: L_.append(Luz((xw - 0.8, 2.0, zc - 1.3), (255, 186, 110), 4.0, fuerza=0.7 * lit))
+    ARCO = (226, 176, 56)
+    za = -36.0
+    _caja_en(esc, -3.5, 0, za - 1.4, -2.0, 7.0, za, ARCO); _caja_en(esc, 2.0, 0, za - 1.4, 3.5, 7.0, za, ARCO)       # el arco
+    _caja_en(esc, -2.0, 4.6, za - 1.4, 2.0, 7.0, za, ARCO)
+    esc.add(esfera(1.6, ARCO, 1), cadena(mover(0, 4.6, za - 0.7), escala(1.25, 0.6, 0.42)), sesgo=-0.1)
+    _caja_en(esc, -3.6, 7.0, za - 1.5, 3.6, 7.3, za + 0.1, (200, 150, 44))
+    _caja_en(esc, -0.9, 7.3, za - 1.2, 0.9, 8.6, za - 0.2, ARCO); _caja_en(esc, -1.1, 8.6, za - 1.3, 1.1, 8.9, za - 0.1, (150, 62, 40))
+    esc.add(esfera(0.5, (240, 236, 220), 1), cadena(mover(0, 7.95, za + 0.0), escala(1, 1, 0.15)), emite=dia < 0.5, sesgo=0.1)   # reloj
+    _caja_en(esc, -0.03, 7.95, za + 0.05, 0.03, 8.3, za + 0.09, (30, 30, 30), sesgo=0.2)
+    esc.add(prisma(4.0, 46.0, 34.0, (40, 50, 78) if dia < 0.5 else (110, 130, 160), n=18), mover(-4.0, 34.0, -95.0), emite="cielo", sesgo=-200)   # volcán de Agua
+    if dia < 0.7:
+        luna(esc, *luna_pos, r=3.2); estrellas(esc, luna_pos, semilla=semilla)
+    L_.append(Luz((0, 30, -40), (150, 176, 236), 90.0, fuerza=0.7 * (1 - dia) + 0.2))
+    return L_
+
+VEN_ROSA = (3.5, 1.9, -5.05)              # centro de la ventana de Rosa en la calle (k=2, lado derecho)
+POS_SOMB_CALLE = (2.55, -5.7)              # el Sombrerón bajo su ventana, con la guitarra

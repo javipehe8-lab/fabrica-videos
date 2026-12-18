@@ -275,6 +275,37 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 9 (El Sombrerón) ----  cuarto colonial de noche: grillos, la vela, una guitarra que rasguea sola (cuerdas pulsadas),
+        #      trenzas que se tejen (roce de pelo). Un solo golpe (la voz del Sombrerón); nada de golpes repetidos
+        if os.environ.get("EP") == "leyenda9":
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.7 * T(d)) > -0.2) * 0.035
+            def cuerda_(f, d=1.6):                          # cuerda de guitarra pulsada (Karplus-Strong)
+                N = int(SR / f); buf = rng.uniform(-1, 1, N); out = np.zeros(int(SR * d))
+                for i in range(len(out)):
+                    out[i] = buf[i % N]; buf[i % N] = 0.497 * (buf[i % N] + buf[(i + 1) % N])
+                return out * 0.3
+            def rasgueo_(fs=(82.4, 110, 146.8, 196, 246.9, 329.6), d=1.6, sep=0.025):
+                x = np.zeros(int(SR * (d + sep * len(fs))))
+                for j, f in enumerate(fs):
+                    y = cuerda_(f, d); i0 = int(SR * j * sep); x[i0:i0 + len(y)] += y
+                return x * 0.5
+            def serenata_(d, a0, vol=0.6):                  # unas notas de serenata, lentas y desafinadas
+                for j, f in enumerate([196, 246.9, 293.7, 246.9, 220, 185, 196]):
+                    if j * 0.55 > d - 0.3: break
+                    put(sfx, cuerda_(f * (1 + 0.012 * rng.normal()), 1.2), a0 + j * 0.55, vol)
+            roce_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 2500, 7000) * (0.5 + 0.5 * np.sin(2 * np.pi * 3.2 * T(d)) ** 2) * 0.05
+            if n not in ("final", "trenzas", "giro"): put(sfx, grillos_(D), a, 0.8 if n != "noche" else 0.3)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, roce_(D), a, 0.9); serenata_(D - 0.5, a + 0.6, 0.35)
+            if n == "antigua": put(sfx, rasgueo_(), a + 0.3, 0.45); serenata_(D - 1.0, a + 1.4, 0.3)
+            if n == "trenzas": put(sfx, susurro(1.4), a + D * 0.45, 0.4); put(sfx, violines(1.4), a + D * 0.7, 0.4)
+            if n == "tijeras": put(sfx, roce_(0.5), a + 0.2, 0.6); put(sfx, caida(1.8), a + D * 0.5, 0.35)
+            if n == "noche":
+                put(sfx, rasgueo_(), a + 0.15, 0.7); put(sfx, roce_(D), a, 0.9)
+                put(sfx, inverso(1.0), a + D * 0.3, 0.4)
+                put(sfx, impact(), a + D * 0.42, 1.0); put(sfx, rasgueo_((82.4, 87.3, 116.5, 155.6), 1.4), a + D * 0.43, 0.8); put(sfx, coro(1.6), a + D * 0.5, 0.45)
+            if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.74, 0.7)
+            if n == "final": put(sfx, rasgueo_(), a + 0.3, 0.5); put(sfx, coro(1.6), a + 0.6, 0.35)
+            continue
         # ---- En este pueblo… · 4 (El censo) ----  sin música: viento, grillos, campana lejana, lápiz, hoja, puerta que se cierra
         #      y sonidos de juego inventados. Un solo golpe (el giro); nada de golpes repetidos
         if os.environ.get("EP") == "pueblo4":
