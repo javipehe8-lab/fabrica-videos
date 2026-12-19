@@ -509,3 +509,5 @@ EN.update({"Mamá · 3:00": "Mom · 3:00", "Mamá · 3:01": "Mom · 3:01", "Mam�
 EN.update({"Familia": "Family", "Tía Rosa": "Aunt Rosa", "Ya llegamos.": "We're home.", "Se durmió en el carro": "He fell asleep in the car",
            "Tía Rosa · Familia": "Aunt Rosa · Family", "SI A LAS 3 DUERME CONTIGO": "IF AT 3AM SOMEONE WHO LEFT", "ALGUIEN QUE SE FUE…": "SLEEPS NEXT TO YOU…",
            "NO LE PREGUNTES": "DON'T ASK", "CÓMO VOLVIÓ": "HOW THEY CAME BACK"})
+EN.update({"CUARTO BEBÉ": "NURSERY", "SI A LAS 3 EL MONITOR": "IF AT 3AM THE BABY MONITOR", "CANTA CON LA VOZ": "SINGS WITH THE VOICE",
+           "DE QUIEN DUERME…": "OF SOMEONE ASLEEP…", "NO ENTRES": "DON'T GO IN", "TÚ SOLO": "ALONE", "¿TÚ ENTRARÍAS?": "WOULD YOU GO IN?"})

@@ -1280,6 +1280,33 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        if os.environ.get("EP") == "3am55":
+            def nana_(d, lejos=0.0):                       # la nana tarareada por el altavoz del monitor (sin golpes)
+                mel = [392, 330, 392, 330, 349, 294, 262, 294, 330, 262]
+                tt = T(d); f = np.zeros(len(tt))
+                for i in range(len(tt)): f[i] = mel[int(tt[i] / 0.55) % len(mel)]
+                f = f * (1 + 0.012 * np.sin(2 * np.pi * 5.2 * tt))
+                ph = 2 * np.pi * np.cumsum(f) / SR
+                x = np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)
+                x = bp(x, 350, 2600 if lejos < 0.5 else 1200) * (0.6 + 0.4 * np.abs(np.sin(np.pi * tt / 0.55)))
+                x = x / (np.abs(x).max() + 1e-9) * np.minimum(1, tt * 4) * np.minimum(1, (d - tt) * 4)
+                return x * 0.22 + bp(rng.normal(0, 1, len(tt)), 2000, 6000) * 0.015
+            def ronquido_(d=1.6):                          # un ronquido suave (ruido grave que sube y baja)
+                tt = T(d); x = lp(rng.normal(0, 1, len(tt)), 260) * (1 + 0.6 * np.sin(2 * np.pi * 32 * tt))
+                return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * tt / d) ** 2 * 0.18
+            if n == "dos": put(sfx, nana_(D), a, 0.8); put(sfx, ronquido_(1.4), a + 0.2, 0.6); put(sfx, ronquido_(1.4), a + 2.8, 0.6)
+            if n == "nana": put(sfx, nana_(D), a, 1.0)
+            if n == "sacudes": put(sfx, nana_(D), a, 0.5); put(sfx, ronquido_(1.4), a + D * 0.4, 0.8)
+            if n == "boca": put(sfx, ronquido_(1.2), a, 0.6); put(sfx, nana_(D * 0.7), a + D * 0.3, 0.9); put(sfx, susurro(D * 0.6) * 0.15, a + D * 0.35, 0.4)
+            if n == "cara":
+                put(sfx, nana_(D * 0.55), a, 0.7); put(sfx, riser(D * 0.6) * 0.4, a, 0.5)
+                put(sfx, sting(1.2) * 0.6, a + D * 0.58, 0.8); put(sfx, static(0.3), a + D * 0.58, 0.5)
+            if n == "voz": put(sfx, susurro(D) * 0.12, a, 0.3); put(sfx, sting(1.4) * 0.5, a + D * 0.42, 0.6)
+            if n == "pasillo":
+                put(sfx, static(0.4), a, 0.4); put(sfx, nana_(D * 0.65, lejos=1.0), a + D * 0.35, 0.9)
+                put(sfx, sting(1.4) * 0.9, a + D * 0.55, 1.0); put(sfx, boom(1.4, 55), a + D * 0.55, 0.6)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0); put(sfx, nana_(D * 0.7, lejos=1.0) * 0.6, a + D * 0.25, 0.6)
+            continue
         if os.environ.get("EP") == "3am54":
             def clin_(f0=2600, d=1.2):                     # copas de cristal que chocan (parciales agudos que se apagan)
                 tt = T(d); x = sum(np.sin(2 * np.pi * f0 * m * tt) * np.exp(-tt * (4 + 3 * i)) / (i + 1) for i, m in enumerate((1, 1.51, 2.27, 3.1)))
