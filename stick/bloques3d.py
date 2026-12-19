@@ -935,3 +935,78 @@ def puerta_cierra(img, k):
         for j in range(6): d.rectangle((max(0, x1 - W) + 40, 60 + j * 300, x1 - 40, 300 + j * 300), outline=(50, 28, 20), width=14)
     if x1 > 150: d.rectangle((x1 - 150, H * 0.52, x1 - 100, H * 0.56), fill=AMARILLO)
     return img
+
+
+# =====================================================================================================
+# PERROS DE BLOQUES (En este pueblo… 5, "Los perros no ladran", 19/12/2026). Reutilizable:
+#   info = perro_b(esc, x, z, yaw, col, ladra=0-1, sentado=True, ojos="normal"|"brillan", cabeza_yaw, t)
+#                                                    # perro de bloques (mira a +z local): cuerpo, patas, cabeza con hocico, orejas,
+#                                                    #   cola que se mueve; ladra = abre la mandíbula y levanta la cabeza. info['boca'] = punto de la boca
+#   img = ladrido(img, cam, pos, t, fase)            # ondas ")))" y "¡GUAU!" del juego saliendo de la boca (2D)
+#   AV_ABUELA                                        # abuela de bloques (pelo blanco, chal)
+# =====================================================================================================
+PERRO_COLS = [(176, 112, 60), (236, 230, 220), (60, 54, 60), (220, 170, 90), (150, 80, 40)]
+AV_ABUELA = dict(cabeza=(232, 190, 156), torso=(120, 60, 130), brazos=(120, 60, 130), piernas=(70, 50, 80), cara="normal", gorra=(236, 236, 240), mangas=True)
+
+def perro_b(esc, x, z, yaw=0.0, col=PERRO_COLS[0], ladra=0.0, sentado=True, ojos="normal", cabeza_yaw=0.0, t=0.0, s=1.0, y=0.0, manchas=None):
+    """perro de bloques (~0.9 m de alto sentado), mirando a +z local. ladra 0-1 abre la boca (usa ladra = abs(sin) para ladridos)."""
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(s))
+    osc = _osc(col, 0.7); man = manchas or _osc(col, 0.45); negro = (20, 16, 24)
+    if sentado:
+        C = cadena(base, mover(0, 0.5, -0.05), rot_x(-0.75))                        # cuerpo inclinado (sentado)
+        esc.add(caja(0.48, 0.42, 0.9, col), C)
+        esc.add(caja(0.5, 0.2, 0.3, man), cadena(C, mover(0, 0.12, -0.1)), False, False, 0.02)
+        for lado in (-1, 1):                                                          # patas delanteras rectas
+            esc.add(caja(0.14, 0.62, 0.14, col), cadena(base, mover(lado * 0.15, 0.31, 0.32)))
+            esc.add(caja(0.16, 0.08, 0.2, osc), cadena(base, mover(lado * 0.15, 0.04, 0.36)))
+            esc.add(caja(0.18, 0.26, 0.46, col), cadena(base, mover(lado * 0.2, 0.13, -0.28)))   # muslos traseros
+        cola = cadena(base, mover(0, 0.12, -0.6), rot_y(0.5 * math.sin(t * 7)), rot_x(-0.3))
+        esc.add(caja(0.1, 0.1, 0.42, osc), cadena(cola, mover(0, 0, -0.2)))
+        cuello = cadena(base, mover(0, 0.88, 0.22))
+    else:
+        esc.add(caja(0.48, 0.42, 1.0, col), cadena(base, mover(0, 0.62, 0)))
+        sw = 0.4 * math.sin(t * 9) if ladra > 0 else 0.0
+        for lx, lz_ in ((-0.15, 0.36), (0.15, 0.36), (-0.15, -0.36), (0.15, -0.36)):
+            esc.add(caja(0.14, 0.44, 0.14, col), cadena(base, mover(lx, 0.22, lz_)))
+        cola = cadena(base, mover(0, 0.78, -0.5), rot_y(0.6 * math.sin(t * 8)), rot_x(-0.8 + sw * 0.2))
+        esc.add(caja(0.1, 0.1, 0.42, osc), cadena(cola, mover(0, 0, -0.2)))
+        cuello = cadena(base, mover(0, 0.9, 0.5))
+    Hd = cadena(cuello, rot_y(cabeza_yaw), rot_x(-0.35 * ladra), mover(0, 0.14, 0.05))
+    esc.add(caja(0.42, 0.4, 0.42, col), Hd)                                          # cabeza
+    esc.add(caja(0.26, 0.12, 0.26, _osc(col, 0.9)), cadena(Hd, mover(0, -0.02, 0.32)))   # hocico (arriba)
+    esc.add(caja(0.12, 0.08, 0.04, negro), cadena(Hd, mover(0, 0.04, 0.46)), False, False, 0.04)   # nariz
+    J = cadena(Hd, mover(0, -0.1, 0.2), rot_x(0.75 * ladra), mover(0, -0.04, 0.11))  # mandíbula que se abre
+    esc.add(caja(0.24, 0.07, 0.24, _osc(col, 0.85)), J)
+    if ladra > 0.05:
+        esc.add(caja(0.2, 0.06, 0.2, (120, 20, 40)), cadena(Hd, mover(0, -0.1, 0.3)), True, False, 0.03)   # dentro de la boca
+        for dx in (-0.08, 0.08): esc.add(caja(0.03, 0.05, 0.03, (250, 250, 250)), cadena(Hd, mover(dx, -0.1, 0.43)), True, False, 0.05)
+    for lado in (-1, 1):                                                              # orejas
+        esc.add(caja(0.12, 0.2, 0.08, man), cadena(Hd, mover(lado * 0.17, 0.26, -0.06), rot_z(lado * (0.25 + 0.2 * ladra))))
+    if ojos == "brillan":
+        for dx in (-0.1, 0.1):
+            esc.add(caja(0.1, 0.08, 0.03, (255, 240, 200)), cadena(Hd, mover(dx, 0.08, 0.215)), True, False, 0.04)
+            esc.add(caja(0.035, 0.035, 0.03, negro), cadena(Hd, mover(dx, 0.08, 0.23)), True, False, 0.06)
+    else:
+        for dx in (-0.1, 0.1): esc.add(caja(0.07, 0.08, 0.03, negro), cadena(Hd, mover(dx, 0.08, 0.215)), False, False, 0.04)
+    esc.add(caja(0.46, 0.06, 0.46, (230, 40, 60)), cadena(cuello, mover(0, -0.04, 0.0)), False, False, 0.02)   # collar
+    return dict(boca=_pt(Hd, 0, -0.06, 0.5), cabeza=_pt(Hd, 0, 0, 0))
+
+def ladrido(img, cam, pos, t, fase=1.0, col=(255, 230, 80), texto=True, s=1.0):
+    """ondas de ladrido del juego (arcos que se abren) y '¡GUAU!' saliendo de la boca (pos en 3D)"""
+    if fase <= 0: return img
+    q = proyectar(cam, pos)
+    if not q: return img
+    cx, cy = q[0], q[1]
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for k in range(3):
+        ph = (t * 2.2 + k / 3) % 1.0
+        r = (40 + 160 * ph) * s; a = int(230 * (1 - ph) * fase)
+        for sx in (-1, 1):
+            st, en = (-50, 50) if sx > 0 else (130, 230)
+            d.arc((cx - r, cy - r, cx + r, cy + r), st, en, fill=col + (a,), width=int(12 * s))
+    if texto:
+        b = 1 + 0.12 * abs(math.sin(t * 9))
+        fs = int(86 * s * b * fase) + 1
+        d.text((cx, cy - 150 * s), tr("¡GUAU!"), font=fj(fs), fill=(255, 255, 255, int(255 * fase)), anchor="mm", stroke_width=8, stroke_fill=(200, 20, 40, int(255 * fase)))
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")

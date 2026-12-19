@@ -306,6 +306,58 @@ def main(voz, out):
             if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.74, 0.7)
             if n == "final": put(sfx, rasgueo_(), a + 0.3, 0.5); put(sfx, coro(1.6), a + 0.6, 0.35)
             continue
+        # ---- En este pueblo… · 5 (Los perros no ladran) ----  sin música: viento, grillos, campana lejana, ladridos de juego
+        #      (inventados, sintetizados), puerta, y sonidos de juego. Un solo golpe (el giro); nada de golpes repetidos
+        if os.environ.get("EP") == "pueblo5":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * T(d))) * 0.11
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4300, 5300) * (np.sin(2 * np.pi * 17 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.6 * T(d)) > -0.3) * 0.04
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            def guau_(f0=420, d=0.22):                                                                   # ladrido corto (sintético, de juego)
+                tt = T(d); f = f0 * (1 + 0.6 * np.exp(-tt * 18)) * (1 - 0.25 * tt / d)
+                x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + rng.normal(0, 1, len(tt)) * 0.35
+                return bp(x, 300, 2600) * np.minimum(1, tt * 120) * np.exp(-tt * 9) * 0.5
+            def ladridos_(d, f0=420, cada=0.39, vol=1.0, a0=0.0):
+                x = np.zeros(int(SR * (d + 0.4))); j = 0
+                while j * cada < d:
+                    y = guau_(f0 * (1 + 0.04 * rng.normal())); i0 = int(SR * j * cada); x[i0:i0 + len(y)] += y[: len(x) - i0] * vol; j += 1
+                return x
+            def puerta_(d=1.0):
+                tt = T(d); f = 300 + 180 * np.sin(np.pi * tt / d) + 25 * np.sin(2 * np.pi * 21 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.4 * rng.normal(0, 1, len(tt))), 250, 2500) * np.sin(np.pi * tt / d) * 0.14
+            apaga_ = lambda: bp(rng.normal(0, 1, int(SR * 0.05)), 1500, 5000) * np.exp(-T(0.05) * 60) * 0.25   # clic de interruptor
+            try: fr_ = [f["start"] + 0.12 for f in json.load(open(os.path.join(voz, "tiempos.json"), encoding="utf-8"))[s.get("voz", k)]["frases"]]
+            except Exception: fr_ = []
+            dentro = n in ("noche", "giro")
+            if n != "final": put(sfx, viento_(D), a, 0.35 if dentro else 0.8)
+            if not dentro and n not in ("final", "uno"): put(sfx, grillos_(D), a, 0.9)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, ladridos_(min(D, 2.4), 470), a + 0.05, 0.5)
+            if n in ("uno", "dos", "tres"): put(sfx, pop_(), a + 0.05, 0.6)
+            if n == "uno": put(sfx, grillos_(D), a, 0.4); put(sfx, susurro(1.4), a + D * 0.6, 0.3)
+            if n == "dos":
+                put(sfx, ladridos_(D - 0.3, 380, 0.42), a + 0.2, 0.55)
+                for j in range(12): put(sfx, apaga_(), a + D * 0.35 + j * 0.16, 0.6)
+            if n == "abuela":
+                if len(fr_) > 1: put(sfx, puerta_(0.9), a + fr_[1], 0.6)
+                if len(fr_) > 3: put(sfx, campana(2.4), a + fr_[2], 0.35); put(sfx, pop_(False), a + fr_[3] + 0.1, 0.6); put(sfx, susurro(1.2), a + fr_[3] + 0.1, 0.35)
+            if n == "tres":
+                t0 = (fr_[1] + 1.0) if len(fr_) > 1 else 1.9
+                put(sfx, ladridos_(max(0.3, D - t0), 440), a + t0, 0.5)
+            if n == "noche":
+                put(sfx, ladridos_(fr_[1] - 0.3 if len(fr_) > 1 else 1.3, 440), a + 0.15, 0.45)
+            if n == "giro":
+                tg = fr_[1] + 0.6 if len(fr_) > 1 else 1.7
+                tm = fr_[-1] + 0.2 if len(fr_) > 2 else 2.6
+                put(sfx, ladridos_(max(0.3, tg - 0.1), 440), a + 0.05, 0.35)
+                put(sfx, impact(), a + tm, 0.8); put(sfx, sting(1.4) * 0.7, a + tm, 0.8); put(sfx, ladridos_(max(0.3, D - tm - 0.2), 400), a + tm, 0.55)
+            if n == "razon":
+                for j, f0 in enumerate((360, 430, 500, 390)): put(sfx, ladridos_(D - 0.4, f0, 0.37 + 0.05 * j), a + 0.1 + 0.11 * j, 0.25)
+                put(sfx, coro(1.6), a + D * 0.5, 0.4)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.5)
+            continue
         # ---- En este pueblo… · 4 (El censo) ----  sin música: viento, grillos, campana lejana, lápiz, hoja, puerta que se cierra
         #      y sonidos de juego inventados. Un solo golpe (el giro); nada de golpes repetidos
         if os.environ.get("EP") == "pueblo4":
