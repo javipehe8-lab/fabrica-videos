@@ -511,3 +511,6 @@ EN.update({"Familia": "Family", "Tía Rosa": "Aunt Rosa", "Ya llegamos.": "We're
            "NO LE PREGUNTES": "DON'T ASK", "CÓMO VOLVIÓ": "HOW THEY CAME BACK"})
 EN.update({"CUARTO BEBÉ": "NURSERY", "SI A LAS 3 EL MONITOR": "IF AT 3AM THE BABY MONITOR", "CANTA CON LA VOZ": "SINGS WITH THE VOICE",
            "DE QUIEN DUERME…": "OF SOMEONE ASLEEP…", "NO ENTRES": "DON'T GO IN", "TÚ SOLO": "ALONE", "¿TÚ ENTRARÍAS?": "WOULD YOU GO IN?"})
+EN.update({"GRRR…": "GRRR…", "en casa de la tía": "at your aunt's", "Me quedé a dormir": "I'm staying the night", "con la tía.": "at your aunt's.",
+           "Mañana voy.": "Home tomorrow.", "SI A LAS 3 TU PERRO": "IF AT 3AM YOUR DOG", "LE GRUÑE A MAMÁ…": "GROWLS AT MOM…",
+           "CRÉELE": "BELIEVE", "AL PERRO": "THE DOG", "¿TÚ LO CALLARÍAS?": "WOULD YOU HUSH HIM?"})

@@ -1308,6 +1308,42 @@ def main(voz, out):
             continue
         # ---- Si oyes esto a las 3AM · 26 ----
         # ---- Si oyes esto a las 3AM · 28 ----
+        # ---- Si oyes esto a las 3AM · 56 (El perro sabe) ----  gruñido grave y continuo (sin golpes), gemidos del perro,
+        #      el celular que vibra y un solo golpe cuando ella entra
+        if os.environ.get("EP") == "3am56":
+            def gruñido_(d, vol=1.0):                      # gruñido: ruido medio-grave con aspereza irregular, sin pulsos de bombo
+                tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 140, 900)
+                rug = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * (27 + 4 * np.sin(2 * np.pi * 0.6 * tt)) * tt))
+                sw = 0.7 + 0.3 * np.sin(2 * np.pi * 0.35 * tt + 1.3)
+                x = x * rug * sw / (np.abs(x).max() + 1e-9)
+                return x * np.minimum(1, tt * 3) * np.minimum(1, (d - tt) * 3) * 0.32 * vol
+            def gemido_(d=0.9, f0=1050, f1=680):           # gemido agudo de perro asustado
+                tt = T(d); f = np.linspace(f0, f1, len(tt)) * (1 + 0.03 * np.sin(2 * np.pi * 7 * tt))
+                ph = 2 * np.pi * np.cumsum(f) / SR
+                x = bp(np.sin(ph) + 0.3 * np.sin(2 * ph) + rng.normal(0, 0.15, len(tt)), 500, 3500)
+                return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * tt / d) ** 1.5 * 0.16
+            def guau_(f0=520, d=0.22):                     # ladrido corto
+                tt = T(d); f = f0 * (1 + 0.6 * np.exp(-tt * 18)) * (1 - 0.25 * tt / d)
+                x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + rng.normal(0, 1, len(tt)) * 0.35
+                return bp(x, 300, 2600) * np.minimum(1, tt * 120) * np.exp(-tt * 9) * 0.5
+            def vibra_(d=0.5):
+                tt = T(d); return bp(np.sin(2 * np.pi * 170 * tt) * (np.sin(2 * np.pi * 6 * tt) > 0), 120, 900) * 0.25
+            if n == "puerta": put(sfx, sting(1.2) * 0.5, a, 0.6); put(sfx, gruñido_(D), a, 0.9)
+            if n == "nunca": put(sfx, guau_(560), a + 0.4, 0.35); put(sfx, guau_(600), a + 0.75, 0.3); put(sfx, chime(), a + 0.2, 0.25)
+            if n == "tres":
+                put(sfx, gruñido_(D * 0.7, 0.5), a, 0.5); put(sfx, riser(D * 0.5) * 0.4, a + D * 0.35, 0.5)
+                put(sfx, sting(1.4) * 0.6, a + D * 0.8, 0.7)
+            if n == "cama": put(sfx, gemido_(0.9), a + 0.2, 0.9); put(sfx, gemido_(1.1, 980, 620), a + 1.3, 0.8)
+            if n == "mensaje": put(sfx, vibra_(0.5), a + 0.05, 0.9); put(sfx, beep(0.09, 1320), a + D * 0.12, 0.6); put(sfx, beep(0.12, 1760), a + D * 0.12 + 0.1, 0.6)
+            if n == "calla":
+                put(sfx, gruñido_(D * 0.5, 0.8), a, 0.7); put(sfx, guau_(480), a + D * 0.2, 0.4)
+                put(sfx, susurro(D * 0.5) * 0.15, a + D * 0.45, 0.4); put(sfx, sting(1.2) * 0.4, a + D * 0.85, 0.5)
+            if n == "entra":
+                put(sfx, gemido_(0.8, 900, 560), a + 0.1, 0.7)               # y después, silencio: el perro ya no gruñe
+                put(sfx, static(0.5), a + D * 0.5, 0.25)
+                put(sfx, sting(1.4), a + D * 0.74, 1.0); put(sfx, boom(1.4, 55), a + D * 0.74, 0.6)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.2, 1.0); put(sfx, gemido_(1.2, 900, 520), a + D * 0.4, 0.5)
+            continue
         if os.environ.get("EP") == "3am55":
             def nana_(d, lejos=0.0):                       # la nana tarareada por el altavoz del monitor (sin golpes)
                 mel = [392, 330, 392, 330, 349, 294, 262, 294, 330, 262]
