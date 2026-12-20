@@ -764,3 +764,172 @@ def usb_2d(img, texto, t=0.0, cx=540, cy=1450, p=1.0, ang=-8.0, resalta=0.0):
     img.paste(sombra, (int(cx - capa.size[0] / 2 + 16), int(cy - capa.size[1] / 2 + 20)), sombra)
     img.paste(capa, (int(cx - capa.size[0] / 2), int(cy - capa.size[1] / 2)), capa)
     return img
+
+# ---------------- hilo 7 (la foto familiar de Navidad): calle de casas iguales, mamá y su doble, prueba del fotógrafo ----------------
+LUCES_NAV = ((255, 60, 60), (60, 220, 90), (255, 200, 60), (80, 140, 255))
+
+def calle(T, figura=None, faros=1.0, vel=1.25, cada=4):
+    """fondo: caminar de noche por el centro de una calle de casas idénticas de dos pisos con luces de Navidad. Ventanas
+    cálidas a los dos lados; en una ventana de cada 'cada' casas hay alguien de pie mirando a la calle (silueta quieta).
+    Farolas de sodio. Bucle continuo y simétrico."""
+    dist = T * vel; per = 7.0; idx0 = int(dist // per); off = dist % per
+    esc = Escena(niebla=((12, 12, 24), 5.0, 32.0), amb=0.12); esc.etiquetas = []; L = []; FX = 3.9
+    for i in range(-1, 34):
+        z = -(i * 1.0) + (dist % 1.0) - 0.5
+        for xx in range(5): esc.add(plano(1.0, 1.0, (54, 54, 60)), mover(-2.0 + xx, 0, z), fondo=True)          # asfalto
+        for s in (-1, 1):
+            esc.add(plano(1.4, 1.0, (100, 96, 92)), mover(s * (FX - 0.7), 0.08, z), fondo=True)               # banqueta
+            esc.add(caja(0.12, 0.1, 1.0, (140, 136, 130), base=True), mover(s * 2.5, 0, z))                   # bordillo
+    for k in range(-1, 6):
+        z0 = -(k * per) + off; n = idx0 + k
+        for s in (-1, 1):
+            zc = z0 - per / 2
+            r = random.Random(n * 7 + (s > 0))
+            muro = ((176, 160, 136), (160, 150, 140), (186, 170, 150))[(n + (s > 0)) % 3]
+            esc.add(caja(5.0, 5.6, per - 0.5, muro, base=True), mover(s * (FX + 2.5), 0, zc), fondo=True)     # casa de dos pisos
+            esc.add(caja(5.6, 0.2, per - 0.2, (90, 50, 40)), mover(s * (FX + 2.3), 5.6, zc))                 # alero
+            fx = s * (FX - 0.02)
+            for yv in (1.5, 3.9):
+                for dz in (-1.8, 1.6):                                                                        # ventanas cálidas
+                    on = 1.0 if r.random() > 0.2 else 0.3
+                    c = tuple(int(v * on) for v in (255, 206, 130))
+                    esc.add(caja(0.04, 1.1, 1.3, c), mover(fx, yv, zc + dz), emite=True)
+                    esc.add(caja(0.06, 1.2, 0.08, (240, 236, 226)), mover(fx - s * 0.01, yv, zc + dz))
+                    esc.add(caja(0.06, 0.08, 1.3, (240, 236, 226)), mover(fx - s * 0.01, yv, zc + dz))
+            esc.add(caja(0.05, 2.1, 0.9, (70, 40, 30), base=True), mover(fx, 0, zc))                          # puerta
+            if n % cada == 0 and s < 0:                                                                       # alguien en la ventana
+                esc.add(esfera(0.13, (14, 12, 14), 1), mover(fx - s * 0.04, 1.72, zc - 1.8))
+                esc.add(caja(0.03, 0.55, 0.48, (14, 12, 14)), mover(fx - s * 0.04, 1.28, zc - 1.8))
+            for j in range(12):                                                                               # luces en el alero
+                q = n * 12 + j; on = 1.0 if (q + int(T * 2.5)) % 4 else 0.2
+                esc.add(caja(0.07, 0.09, 0.07, tuple(int(v * on) for v in LUCES_NAV[q % 4])),
+                        mover(fx - s * 0.06, 5.4 - 0.14 * math.sin(j / 11 * math.pi), zc - per / 2 + 0.5 + j * (per - 1.0) / 11), emite=True)
+            if -14 < zc < 4: L.append(Luz((fx - s * 1.0, 2.0, zc), (255, 200, 130), 4.5, fuerza=0.6))
+        zf = z0 - 1.0; sf = -1 if n % 2 else 1                                                                # farola (alterna de lado)
+        esc.add(caja(0.1, 4.4, 0.1, (40, 40, 44), base=True), mover(sf * 2.75, 0, zf))
+        esc.add(caja(0.5, 0.08, 0.1, (40, 40, 44)), mover(sf * 2.55, 4.4, zf))
+        esc.add(caja(0.3, 0.08, 0.2, (255, 180, 90)), mover(sf * 2.4, 4.34, zf), emite=True)
+        if -20 < zf < 3: L.append(Luz((sf * 2.4, 4.1, zf), (255, 175, 90), 9.0, fuerza=0.85))
+    if figura: figura(esc)
+    bob = 0.02 * math.sin(T * 2 * math.pi * 1.25 / 1.3); sway = 0.05 * math.sin(T * 0.35)
+    cam = Camara(ojo=(sway, 1.62 + bob, 0.0), mira=(sway * 0.3, 1.75, -10), fov=64, roll=0.006 * math.sin(T * 0.6))
+    return aclarar(esc.render(cam, L), 1.25, 0.88)
+
+FONDOS["calle"] = calle
+
+PIEL_MAMA = (230, 198, 172)
+PIEL_DOBLE = (196, 196, 194)
+PELO_MAMA = (58, 36, 26)
+SUETER = (170, 28, 36)
+
+def mama(esc, x, z, yaw=0.0, doble=False, sonrisa=1.0, mira=0.0, p=None, y=0.0, alto=0.95, cabeza=0.0, sentada=False):
+    """la mamá: melena castaña a los hombros, suéter rojo navideño con franja blanca. sonrisa 0-1.
+    doble=True -> la otra: la misma ropa y el mismo peinado, pero piel gris pálida, ojos abiertos de más con la pupila
+    diminuta, ojeras y boca recta (no sonríe)."""
+    HR = L["head"] * 0.75
+    def extra(e, cab, u):
+        e.add(caja(u(44), u(46), u(14), PELO_MAMA), cadena(cab, mover(0, -u(12), -u(14))))                      # melena por detrás
+        for sx in (-1, 1): e.add(caja(u(9), u(40), u(16), PELO_MAMA), cadena(cab, mover(sx * u(21), -u(10), u(4))))
+        e.add(esfera(u(HR) * 1.03, PELO_MAMA, 1), cadena(cab, mover(0, u(9), -u(8)), escala(1.06, 0.88, 0.95)))  # pelo arriba
+        for dx in (-1, 1):
+            if doble:
+                e.add(caja(u(12), u(11), u(2), (120, 110, 116)), cadena(cab, mover(dx * u(12), u(3), u(HR) * 0.92)))   # ojeras
+                e.add(caja(u(10), u(9), u(2), (250, 250, 248)), cadena(cab, mover(dx * u(12), u(5), u(HR) * 0.95)), emite=True)
+                e.add(caja(u(2.2), u(2.2), u(2), (8, 6, 6)), cadena(cab, mover(dx * u(12) + mira * u(3), u(5), u(HR) * 0.99)))
+            else:
+                e.add(caja(u(9), u(6), u(2), (250, 248, 244)), cadena(cab, mover(dx * u(12), u(4), u(HR) * 0.95)))
+                e.add(caja(u(4), u(5), u(2), (40, 26, 20)), cadena(cab, mover(dx * u(12) + mira * u(2.5), u(4), u(HR) * 0.98)))
+            e.add(caja(u(11), u(2), u(2), PELO_MAMA), cadena(cab, mover(dx * u(12), u(11), u(HR) * 0.94)))      # cejas
+        if sonrisa > 0 and not doble:
+            e.add(caja(u(22), u(7) * sonrisa + u(1), u(2), (120, 30, 40)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))
+            e.add(caja(u(18), u(3) * sonrisa, u(2), (246, 242, 234)), cadena(cab, mover(0, -u(13.5), u(HR) * 0.93)))
+            for sx in (-1, 1): e.add(caja(u(4), u(4), u(2), (120, 30, 40)), cadena(cab, mover(sx * u(12), -u(12), u(HR) * 0.88)))
+        else:
+            e.add(caja(u(18), u(2.2), u(2), (90, 50, 54) if doble else (140, 70, 70)), cadena(cab, mover(0, -u(16), u(HR) * 0.9)))
+    if p is None:
+        p = dict(STAND, a1u=6, a1l=20, a2u=-6, a2l=20, head=cabeza)
+        if sentada: p.update(l1u=90, l1l=-90, l2u=90, l2l=-90, a1u=20, a1l=60, a2u=20, a2l=60)
+    piel = PIEL_DOBLE if doble else PIEL_MAMA
+    cab = humano(esc, p, x=x, z=z, yaw=yaw, ropa=SUETER, pantalon=(40, 40, 52), piel=piel, pelo=None, alto=alto, cara="ninguna",
+                 y=y, extra_cabeza=extra)
+    base = cadena(mover(x, y, z), rot_y(yaw)); s = alto * 1.75 / 3.06
+    yc = (L["ul"] + L["ll"] + 6) / 100 * s
+    esc.add(caja(0.36 * alto, 0.05 * alto, 0.21 * alto + 0.01, (240, 238, 232)), cadena(base, mover(0, yc + L["torso"] / 100 * s * 0.62, 0.0)))  # franja blanca
+    return cab
+
+def sala_foto(esc, mama_ok=True, sonrisa=1.0, doble_z=-2.35, doble=True, ventana_mama=False, familia=True, manos=False, sofa_doble=False):
+    """la sala de la foto familiar de Navidad: sofá, arbolito con luces, pared con una ventana SIN cortina a la noche.
+    La mamá sentada en el sofá; su doble, de pie afuera, detrás del vidrio (doble_z: más cerca de -2.06 = pegada).
+    ventana_mama=True -> afuera está la mamá de verdad, sonriendo (el EDIT); sofa_doble=True -> la del sofá es la otra.
+    Devuelve las luces."""
+    esc.add(plano(7, 7, (110, 80, 58)), mover(0, 0, -0.5), fondo=True)
+    W0 = (204, 186, 152)
+    wx0, wx1, wy0, wy1 = 0.15, 1.45, 0.95, 2.15; zw = -2.0                                                      # hueco de la ventana
+    esc.add(pared(3.4 - (3.4 - 1.7 - (-wx0)), 3.0, W0), mover((-1.7 + wx0) / 2, 0, zw), fondo=True)
+    esc.add(pared(1.7 - wx1, 3.0, W0), mover((wx1 + 1.7) / 2, 0, zw), fondo=True)
+    esc.add(pared(wx1 - wx0, wy0, W0), mover((wx0 + wx1) / 2, 0, zw), fondo=True)
+    esc.add(pared(wx1 - wx0, 3.0 - wy1, W0), mover((wx0 + wx1) / 2, wy1, zw), fondo=True)
+    for (w, h, cx, cy) in ((wx1 - wx0 + 0.08, 0.06, (wx0 + wx1) / 2, wy0), (wx1 - wx0 + 0.08, 0.06, (wx0 + wx1) / 2, wy1),
+                           (0.06, wy1 - wy0, wx0, (wy0 + wy1) / 2), (0.06, wy1 - wy0, wx1, (wy0 + wy1) / 2)):
+        esc.add(caja(w, h, 0.08, (246, 244, 238)), mover(cx, cy - h / 2 if h < 0.1 else cy - h / 2, zw + 0.02))    # marco blanco
+    esc.add(caja(wx1 - wx0 + 0.2, 0.05, 0.16, (246, 244, 238)), mover((wx0 + wx1) / 2, wy0 - 0.05, zw + 0.06))           # alféizar
+    esc.add(caja(0.35, 1.4, 0.06, (120, 40, 44)), mover(wx1 + 0.22, 0.85, zw + 0.06))                      # cortina corrida a un lado
+    esc.add(pared(8, 5, (12, 16, 34)), mover(0, -0.5, -5.5), fondo=True)                                     # la noche afuera
+    esc.add(plano(8, 3.4, (30, 40, 34)), mover(0, -0.02, -3.8), fondo=True)                                  # pasto
+    esc.add(caja(0.7, 0.5, 0.03, (90, 60, 40)), mover(-1.0, 1.7, zw + 0.03))                                  # cuadro
+    esc.add(caja(0.6, 0.4, 0.02, (176, 150, 116)), mover(-1.0, 1.7, zw + 0.05))
+    esc.add(caja(2.2, 0.45, 0.8, (70, 74, 96), base=True), mover(-0.25, 0, -1.45))                           # sofá
+    esc.add(caja(2.2, 0.55, 0.2, (64, 68, 90), base=True), mover(-0.25, 0.45, -1.78))
+    esc.add(prisma(0.02, 0.4, 1.3, (30, 90, 50), n=7), mover(-1.35, 0.1, -1.6))                              # arbolito
+    r = random.Random(7)
+    for k in range(16):
+        a = r.uniform(0, 6.28); hh = r.uniform(0.25, 1.25); rr = 0.4 * (1 - hh / 1.4) + 0.03
+        esc.add(caja(0.05, 0.05, 0.05, LUCES_NAV[k % 4]), mover(-1.35 + rr * math.cos(a), 0.1 + hh, -1.6 + rr * math.sin(a)), emite=True)
+    ys = 0.45 - (L["ul"] + L["ll"] + 6) / 100 * (0.95 * 1.75 / 3.06) + 0.04
+    if familia:                                                                                              # papá y la hija, al lado
+        humano(esc, dict(STAND, l1u=90, l1l=-90, l2u=90, l2l=-90, a1u=20, a1l=60, a2u=20, a2l=60), x=-1.25, z=-1.35, y=ys + 0.02,
+               alto=1.0, ropa=(50, 80, 120), pantalon=(40, 40, 52), pelo=(40, 30, 24), piel=(220, 188, 160))
+        humano(esc, dict(STAND, l1u=90, l1l=-90, l2u=90, l2l=-90, a1u=20, a1l=60, a2u=20, a2l=60), x=-0.72, z=-1.3, y=ys + 0.06,
+               alto=0.82, ropa=(60, 120, 80), pantalon=(40, 40, 52), pelo=(70, 44, 30), piel=(232, 200, 176))
+    if mama_ok: mama(esc, -0.12, -1.32, sonrisa=sonrisa, sentada=True, y=ys, doble=sofa_doble)
+    if ventana_mama: mama(esc, 0.8, -2.3, sonrisa=1.0, p=dict(STAND, a1u=6, a1l=20, a2u=-150, a2l=40, head=0))
+    elif doble: mama(esc, 0.8, doble_z, doble=True, p=dict(STAND, a1u=-70, a1l=-50, a2u=-70, a2l=-50, head=8) if manos else None)
+    return [Luz((-0.4, 1.7, 0.9), (255, 236, 210), 4.5, fuerza=1.2), Luz((-1.3, 1.3, -1.0), (255, 200, 140), 2.5, fuerza=0.6),
+            Luz((0.8, 1.7, -1.7), (200, 210, 240), 1.4, fuerza=0.9)]
+
+def foto_familiar(sonrisa=1.0, doble_z=-2.35, doble=True, ventana_mama=False, cerca=1.0, ancho=960, alto=1000, familia=True, cam=None, manos=False, sofa_doble=False, mama_ok=True):
+    """una foto de la sesión: cerca=1 -> plano medio de la mamá con la ventana detrás; cerca=0 -> toda la sala.
+    manos=True -> la de afuera con las manos pegadas al vidrio."""
+    kw = dict(sonrisa=sonrisa, doble_z=doble_z, doble=doble, ventana_mama=ventana_mama, familia=familia, manos=manos, sofa_doble=sofa_doble, mama_ok=mama_ok)
+    tmp = Escena(); tmp.etiquetas = []; Lz = sala_foto(tmp, **kw)
+    ojo = (lerp(0.0, 0.12, cerca), lerp(1.3, 1.3, cerca), lerp(2.4, 0.45, cerca))
+    mira = (lerp(-0.1, 0.2, cerca), lerp(1.15, 1.3, cerca), -2.0)
+    fov = lerp(60, 50, cerca)
+    if cam: ojo, mira, fov = cam
+    return foto_3d(lambda e: sala_foto(e, **kw), ojo=ojo, mira=mira, fov=fov, luces=Lz,
+                   niebla=((20, 20, 30), 4.0, 12.0), amb=0.38, flash=True, ancho=ancho, alto=alto)
+
+def prueba_foto(img, foto, num="01/40", t=0.0, cx=540, cy=720, ancho=960, p=1.0, resalta=None, ang=0.0, marca="FOTO ESTUDIO · PRUEBA"):
+    """copia de prueba del fotógrafo: papel blanco con borde, marca de agua en diagonal, número de foto y nombre del estudio.
+    resalta = (fx, fy, r) círculo rojo (fracciones de la foto)."""
+    if p <= 0.01: return img
+    fw = ancho; fh = int(ancho * foto.size[1] / foto.size[0]); m = 22; pie = 70
+    capa = Image.new("RGBA", (fw + 2 * m, fh + m + pie), (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    d.rectangle((0, 0, capa.size[0] - 1, capa.size[1] - 1), fill=(244, 242, 236, 255), outline=(170, 166, 150, 255), width=2)
+    capa.paste(foto.resize((fw, fh)).convert("RGB"), (m, m))
+    wm = Image.new("RGBA", (fw, fh), (0, 0, 0, 0)); dw = ImageDraw.Draw(wm)
+    dw.text((fw / 2, fh * 0.86), "PRUEBA", font=fnt(int(fw * 0.13), "Black"), fill=(255, 255, 255, 40), anchor="mm")
+    wm = wm.rotate(8, resample=Image.BICUBIC); capa.paste(wm, (m, m), wm)
+    d.text((m + 6, fh + m + pie / 2), marca, font=fnt(int(pie * 0.42), "Bold"), fill=(60, 60, 70, 255), anchor="lm")
+    d.text((fw + m - 6, fh + m + pie / 2), num, font=fnt(int(pie * 0.5), "Black"), fill=(200, 30, 30, 255), anchor="rm")
+    if resalta:
+        fx, fy, r = resalta; rr = r * fw * (1 + 0.05 * math.sin(t * 8)); ccx, ccy = m + fx * fw, m + fy * fh
+        d.ellipse((ccx - rr, ccy - rr * 1.15, ccx + rr, ccy + rr * 1.15), outline=(235, 30, 30, 255), width=10)
+    s = 0.7 + 0.3 * ease_out(p)
+    capa = capa.resize((max(1, int(capa.size[0] * s)), max(1, int(capa.size[1] * s))))
+    if ang: capa = capa.rotate(ang, expand=True, resample=Image.BICUBIC)
+    sombra = Image.new("RGBA", capa.size, (0, 0, 0, 0)); sombra.putalpha(capa.split()[3].point(lambda v: int(v * 0.55)))
+    img = img.convert("RGB")
+    img.paste(sombra, (int(cx - capa.size[0] / 2 + 14), int(cy - capa.size[1] / 2 + 18)), sombra)
+    img.paste(capa, (int(cx - capa.size[0] / 2), int(cy - capa.size[1] / 2)), capa)
+    return img

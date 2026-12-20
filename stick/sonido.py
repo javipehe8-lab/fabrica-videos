@@ -1119,6 +1119,34 @@ def main(voz, out):
                 put(sfx, boom(2.0, 45), a + 0.1, 1.2)
                 for i in range(3): put(sfx, impact() * 0.5, a + D * 0.35 + i * 0.35, 0.7)             # alguien golpea la puerta de la 0
             continue
+        # ---- Hilos Malditos · 7 (la foto familiar: mamá sale dos veces) ----
+        if os.environ.get("EP") == "hilo7":
+            calle_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 220) * 0.18                                               # rumor de la calle de noche
+            obtur_ = lambda: np.concatenate([hp(rng.normal(0, 1, int(SR * 0.025)), 2500) * 0.5, np.zeros(int(SR * 0.04)),
+                                             hp(rng.normal(0, 1, int(SR * 0.035)), 1800) * 0.4]) * 0.8                     # obturador de la cámara
+            flash_ = lambda: np.sin(2 * np.pi * (2500 + 4000 * T(0.5)) * T(0.5)) * np.exp(-T(0.5) * 6) * 0.06               # carga del flash
+            ladra_ = lambda: bp(rng.normal(0, 1, int(SR * 0.16)), 400, 1400) * np.exp(-T(0.16) * 18) * 0.7                   # perro lejos
+            toc_ = lambda: bp(rng.normal(0, 1, int(SR * 0.06)), 1500, 4500) * np.exp(-T(0.06) * 70) * 0.9                    # nudillos en el vidrio
+            put(sfx, calle_(D), a, 0.6)
+            if n == "titulo": put(sfx, obtur_(), a + 0.02, 1.0); put(sfx, glitch(1.2), a + 0.1, 0.9); put(sfx, caida(1.8), a + 0.2, 1.0)
+            if n == "fotografo":
+                put(sfx, flash_(), a, 0.8); put(sfx, obtur_(), a + 0.1, 1.0)
+                put(sfx, obtur_(), a + D * 0.55, 0.8); put(sfx, obtur_(), a + D * 0.8, 0.8)
+            if n == "cortina":
+                for i in range(4): put(sfx, ladra_(), a + D * 0.45 + i * 0.32, 0.7)
+                put(sfx, metal(1.4) * 0.5, a + D * 0.2, 0.6)
+            if n == "fotos": put(sfx, whoosh(0.4) * 0.5, a + 0.1, 0.6); put(sfx, riser(D * 0.5), a + D * 0.2, 0.3); put(sfx, golpe_metal(1.4), a + D * 0.64, 1.0)
+            if n == "llamada": put(sfx, beep(0.4, 425) * 0.5, a + 0.05, 0.6); put(sfx, beep(0.4, 425) * 0.5, a + 0.9, 0.6); put(sfx, static(D) * 0.15, a, 0.4)
+            if n == "cerca":
+                for i in range(3): put(sfx, obtur_(), a + i * D / 3, 0.9); put(sfx, whoosh(0.3) * 0.4, a + i * D / 3, 0.5)
+                put(sfx, metal(1.4) * 0.6, a + D * 0.7, 0.7)
+            if n == "ultima": put(sfx, riser(D * 0.6), a, 0.4); put(sfx, glitch(1.2), a + D * 0.65, 1.0); put(sfx, caida(1.8), a + D * 0.67, 1.0)
+            if n == "final":
+                put(sfx, boom(2.0, 45), a + 0.1, 1.1)
+                for i in range(3): put(sfx, ladra_(), a + D * 0.3 + i * 0.35, 0.6)
+                for i in range(3): put(sfx, toc_(), a + D * 0.72 + i * 0.28, 1.0)
+                put(sfx, portazo(1.4) * 0.6, a + D * 0.9, 0.7)
+            continue
         # ---- Hilos Malditos · 6 (el video navideño de la abuela) ----
         if os.environ.get("EP") == "hilo6":
             tele_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 5000, 11000) * 0.015 + np.sin(2 * np.pi * 50 * T(d)) * 0.01   # zumbido de la tele
