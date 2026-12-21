@@ -1343,6 +1343,39 @@ def main(voz, out):
         # ---- Si oyes esto a las 3AM · 28 ----
         # ---- Si oyes esto a las 3AM · 56 (El perro sabe) ----  gruñido grave y continuo (sin golpes), gemidos del perro,
         #      el celular que vibra y un solo golpe cuando ella entra
+        # ---- 3AM · 57 (El hermano que volvió de sorpresa) ----  viento de nevada, el timbre del fijo, la línea del cuartel,
+        #      crujidos de escalera (agudos, sin golpes graves), tres toques en la puerta y hielo que cruje. Un solo golpe (el giro)
+        if os.environ.get("EP") == "3am57":
+            def viento_(d):                                # viento de nevada que entra por la puerta
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 200, 1400) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.17 * tt + 0.7)) * 0.12
+            def ring_(d):                                  # timbre del teléfono de casa (dos tonos, 0,7 s de cada 1,4 s)
+                tt = T(d); x = (np.sin(2 * np.pi * 440 * tt) + np.sin(2 * np.pi * 480 * tt)) * 0.16 * (np.sin(2 * np.pi * 20 * tt) > 0)
+                return x * ((tt % 1.4) < 0.7)
+            def cruje_(f0=700):                            # crujido de escalón de madera (agudo, sin golpe)
+                tt = T(0.35); f = f0 * (1 + 0.4 * np.sin(2 * np.pi * 9 * tt))
+                x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (rng.random(len(tt)) > 0.55)
+                return bp(x.astype(float), 500, 3000) * np.sin(np.pi * tt / 0.35) * 0.12
+            def toc_():                                    # toque de nudillos en la puerta (madera, medio-agudo)
+                tt = T(0.12); return bp(rng.normal(0, 1, len(tt)), 700, 2600) * np.exp(-tt * 55) * 0.6
+            def hielo_(d):                                 # el hielo que cruje y se extiende
+                tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 2500, 9000) * (rng.random(len(tt)) > 0.985)
+                return x * np.minimum(1, tt / d * 2) * 1.4
+            if n == "puerta": put(sfx, sting(1.2) * 0.5, a, 0.6); put(sfx, viento_(D), a, 0.8); put(sfx, lp(ring_(1.4), 2500), a + 0.2, 0.25)
+            if n == "manos": put(sfx, hielo_(D * 0.8), a + D * 0.25, 0.5); put(sfx, chime(), a + 0.2, 0.2)
+            if n == "cena": put(sfx, susurro(1.2) * 0.12, a + D * 0.4, 0.4); put(sfx, sting(1.3) * 0.5, a + D * 0.75, 0.6)
+            if n == "telefono": put(sfx, ring_(D * 0.62), a + 0.1, 0.9); put(sfx, beep(0.05, 600), a + D * 0.8, 0.5)
+            if n == "nieve":
+                put(sfx, static(D) * 0.25, a, 0.7); put(sfx, viento_(D), a, 1.0)
+                put(sfx, sting(1.4) * 0.7, a + D * 0.58, 0.8)
+            if n == "botas":
+                for j in range(5): put(sfx, cruje_(650 + 60 * j), a + 0.5 + j * D * 0.17, 0.8)
+                put(sfx, beep(0.3, 425) * 0.4, a + 0.05, 0.4)          # tono de colgado
+            if n == "toca":
+                for j, q in enumerate((0.05, 0.25, 0.4)): put(sfx, toc_(), a + q, 0.9)
+                put(sfx, hielo_(D * 0.7), a + D * 0.3, 0.7); put(sfx, susurro(D * 0.4) * 0.15, a + D * 0.45, 0.4)
+                put(sfx, sting(1.4), a + D * 0.84, 1.0); put(sfx, boom(1.4, 55), a + D * 0.84, 0.5)
+            if n == "final": put(sfx, cruje_(420), a + 0.05, 0.8); put(sfx, cruje_(380), a + 0.35, 0.7); put(sfx, viento_(D), a, 0.6); put(sfx, sting(1.4), a + D * 0.2, 0.9)
+            continue
         if os.environ.get("EP") == "3am56":
             def gruñido_(d, vol=1.0):                      # gruñido: ruido medio-grave con aspereza irregular, sin pulsos de bombo
                 tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 140, 900)

@@ -514,3 +514,6 @@ EN.update({"CUARTO BEBÉ": "NURSERY", "SI A LAS 3 EL MONITOR": "IF AT 3AM THE BA
 EN.update({"GRRR…": "GRRR…", "en casa de la tía": "at your aunt's", "Me quedé a dormir": "I'm staying the night", "con la tía.": "at your aunt's.",
            "Mañana voy.": "Home tomorrow.", "SI A LAS 3 TU PERRO": "IF AT 3AM YOUR DOG", "LE GRUÑE A MAMÁ…": "GROWLS AT MOM…",
            "CRÉELE": "BELIEVE", "AL PERRO": "THE DOG", "¿TÚ LO CALLARÍAS?": "WOULD YOU HUSH HIM?"})
+EN.update({"CUARTEL": "BARRACKS", "¡RIIING!": "RIIING!", "Llamada en curso": "Call in progress", "crac…": "creak…",
+           "SI A LAS 3 VUELVE ALGUIEN": "IF AT 3AM SOMEONE COMES HOME", "QUE NO AVISÓ…": "WITHOUT WARNING…", "NO LO DEJES": "DON'T LET HIM",
+           "SUBIR A TU CUARTO": "UP TO YOUR ROOM", "¿TÚ LE ABRIRÍAS?": "WOULD YOU OPEN?"})
