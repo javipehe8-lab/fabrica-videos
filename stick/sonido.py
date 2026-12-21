@@ -275,6 +275,39 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 10 (La Santa Compaña) ----  aldea gallega en Nochebuena: viento entre los carballos, un búho, la campanilla
+        #      lejana de la procesión, pasos lentos en la tierra, un rezo grave de muchas voces. Un solo golpe (la vela); nada repetido
+        if os.environ.get("EP") == "leyenda10":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 160, 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * T(d))) * 0.12
+            def buho_(f=380):
+                tt = T(0.5); x = np.sin(2 * np.pi * f * (1 - 0.08 * tt) * tt) * np.exp(-((tt - 0.18) / 0.1) ** 2) * 0.25
+                return np.concatenate([x, np.zeros(int(SR * 0.15)), x * 0.8])
+            def campanilla_(d=1.2, f=1560):
+                tt = T(d); return (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 2.76 * tt)) * np.exp(-tt * 4) * 0.12
+            def pasos_(d, cada=0.9, vol=0.35):
+                x = np.zeros(int(SR * d))
+                for j in range(int(d / cada)):
+                    s_ = step() * vol * (0.7 + 0.3 * rng.random()); i0 = int(SR * (j * cada + 0.1 * rng.random()))
+                    x[i0:i0 + len(s_)] += s_[: len(x) - i0]
+                return x
+            def rezo_(d):                                  # murmullo grave de muchas voces (sin ritmo)
+                tt = T(d); x = np.zeros(len(tt))
+                for f in (98, 110, 130.8, 146.8):
+                    x += np.sin(2 * np.pi * f * tt + 2 * np.sin(2 * np.pi * 0.3 * tt + f)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.21 * tt + f))
+                return lp(x, 600) * 0.04 + bp(rng.normal(0, 1, len(tt)), 300, 1200) * 0.015
+            if n != "final": put(sfx, viento_(D), a, 0.9 if n not in ("tio", "giro") else 0.6)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, rezo_(D), a, 0.9); put(sfx, campanilla_(), a + D * 0.55, 0.7)
+            if n == "aldea": put(sfx, buho_(), a + 0.8, 0.5); put(sfx, campana(2.4), a + D * 0.5, 0.3)
+            if n == "velas": put(sfx, campanilla_(), a + D * 0.35, 0.6); put(sfx, campanilla_(), a + D * 0.75, 0.6); put(sfx, pasos_(D * 0.6), a + D * 0.4, 0.8); put(sfx, rezo_(D * 0.6), a + D * 0.4, 0.5)
+            if n == "tio":
+                put(sfx, pasos_(D * 0.5), a, 1.0); put(sfx, rezo_(D * 0.5), a, 0.8); put(sfx, susurro(1.4), a + 0.3, 0.4)
+                put(sfx, violines(1.4), a + D * 0.5, 0.45)
+            if n == "llama":
+                put(sfx, inverso(1.0), a + D * 0.2, 0.4); put(sfx, campanilla_(1.8, 1200), a + D * 0.3, 0.6)
+                put(sfx, impact(), a + D * 0.42, 1.0); put(sfx, coro(1.6), a + D * 0.48, 0.5)
+            if n == "giro": put(sfx, caida(1.8), a + D * 0.32, 0.45); put(sfx, rezo_(D * 0.6), a + D * 0.35, 0.8); put(sfx, sting(1.2) * 0.6, a + D * 0.72, 0.7)
+            if n == "final": put(sfx, campanilla_(), a + 0.3, 0.6); put(sfx, rezo_(D), a, 0.5)
+            continue
         # ---- Leyendas · 9 (El Sombrerón) ----  cuarto colonial de noche: grillos, la vela, una guitarra que rasguea sola (cuerdas pulsadas),
         #      trenzas que se tejen (roce de pelo). Un solo golpe (la voz del Sombrerón); nada de golpes repetidos
         if os.environ.get("EP") == "leyenda9":

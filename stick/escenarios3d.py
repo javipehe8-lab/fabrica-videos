@@ -2927,3 +2927,270 @@ def calle_antigua(esc, dia=0.0, ventana_on=1.0, t=0.0, luna_pos=(9.0, 22.0, -85.
 
 VEN_ROSA = (3.5, 1.9, -5.05)              # centro de la ventana de Rosa en la calle (k=2, lado derecho)
 POS_SOMB_CALLE = (2.55, -5.7)              # el Sombrerón bajo su ventana, con la guitarra
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 10 (La Santa Compaña): aldea de Galicia de noche, corredoira entre muros de piedra, hórreo, cruceiro ----------
+# Coordenadas: la corredoira (camino de tierra) va a lo largo de z en x≈0 (ancho 2,4), con muros de granito en x=±MURO_X.
+# La casa de la abuela a la derecha (x=CASA_X0..CASA_X0+5), fachada mirando a -x (al camino), con la ventana encendida en
+# VEN_CASA y la cocina por dentro (mesa en MESA_CASA, el tío sentado de cara a la ventana). Hórreo y cruceiro a la izquierda.
+# La procesión camina por el camino hacia +z (hacia la cámara).
+#     esc = escena(niebla=((20, 24, 34), 6, 40), amb=0.14); L = aldea_galicia(esc, t=t)
+#     c = encapuchado(esc, x, z, yaw=0.0, t=t, cara="anima"|"tio"|"diego", vela_=True)    # c = centro de la cara (mundo)
+#     L += procesion(esc, t, z0=-4, n=9)                                                  # la fila entera con sus velas
+#     cab = tio_manuel(esc, p, x, z, yaw, sentado_=True)                                   # el tío cenando (vivo)
+#     cab = diego(esc, p, x, z, yaw, cara="scared")
+# =====================================================================================================
+GRANITO = (118, 116, 108)
+MUSGO = (58, 74, 46)
+LOSA = (44, 46, 52)
+TIERRA_GAL = (70, 62, 50)
+HABITO = (34, 30, 34)
+HABITO_C = (44, 40, 46)
+PIEL_TIO = (214, 176, 146)
+PIEL_TIO_MUERTO = (196, 186, 176)
+MURO_X = 1.55
+CASA_X0 = 3.2
+VEN_CASA = (CASA_X0, 1.45, -1.0)          # centro de la ventana encendida de la cocina (en la fachada x=CASA_X0)
+MESA_CASA = (CASA_X0 + 1.4, -1.0)
+POS_TIO_MESA = (CASA_X0 + 2.15, -1.0)
+
+def muro_piedra(esc, x, z0, z1, alto=1.1, grosor=0.45, semilla=0):
+    """muro de granito de piedras sueltas con musgo arriba, a lo largo de z (z0 > z1)"""
+    import random as _r
+    rr = _r.Random(semilla)
+    z = z0
+    while z > z1:
+        l = rr.uniform(0.5, 0.95); h = alto * rr.uniform(0.85, 1.1)
+        g = rr.randint(-14, 10)
+        _caja_en(esc, x - grosor / 2, 0, z - l, x + grosor / 2, h, z - 0.02, tuple(v + g for v in GRANITO), sesgo=0.0)
+        for j in range(2):
+            yy = h * (0.33 + 0.33 * j)
+            _caja_en(esc, x - grosor / 2 - 0.01, yy - 0.015, z - l, x + grosor / 2 + 0.01, yy + 0.015, z - 0.02, (70, 68, 64), sesgo=0.02)
+        if rr.random() < 0.6: _caja_en(esc, x - grosor / 2 - 0.02, h, z - l, x + grosor / 2 + 0.02, h + 0.06, z - 0.02, MUSGO, sesgo=0.01)
+        z -= l
+
+def carballo(esc, x, z, alto=6.0, semilla=0, col=(24, 28, 22), copa=(26, 34, 26)):
+    """roble gallego (carballo) en penumbra: tronco retorcido y copa de varias bolas"""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(prisma(0.22, 0.32, alto * 0.55, col, n=6), cadena(mover(x, alto * 0.55, z), rot_z(0.05 * math.sin(semilla))))
+    for k in range(6):
+        a = rr.uniform(0, 2 * math.pi); r = rr.uniform(1.0, 1.9)
+        esc.add(esfera(r, tuple(v + rr.randint(-4, 4) for v in copa), 1), mover(x + math.cos(a) * 1.1, alto * rr.uniform(0.62, 0.92), z + math.sin(a) * 1.1))
+
+def horreo(esc, x, z, largo=4.0, yaw=0.0):
+    """hórreo gallego: granero de granito sobre pies con 'tornarratos', paredes de lamas y tejado de losa con cruces"""
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    def C(x0, y0, z0, x1, y1, z1, col, **kw):
+        esc.add(caja(x1 - x0, y1 - y0, z1 - z0, col, base=True), cadena(M, mover((x0 + x1) / 2, y0, (z0 + z1) / 2)), **kw)
+    for i in range(3):
+        zp = -largo / 2 + 0.3 + i * (largo - 0.6) / 2
+        for s in (-1, 1):
+            C(s * 0.45 - 0.12, 0, zp - 0.12, s * 0.45 + 0.12, 1.0, zp + 0.12, GRANITO)
+            C(s * 0.45 - 0.22, 1.0, zp - 0.22, s * 0.45 + 0.22, 1.1, zp + 0.22, (132, 130, 122))       # tornarratos
+    C(-0.75, 1.1, -largo / 2, 0.75, 1.25, largo / 2, (110, 108, 100))
+    for k in range(int(largo / 0.16)):                                                                    # lamas
+        zz = -largo / 2 + 0.1 + k * 0.16
+        C(-0.66, 1.25, zz - 0.05, 0.66, 2.35, zz + 0.05, (98, 70, 48) if k % 2 else (86, 60, 42), sesgo=0.0)
+    for s in (-1, 1):
+        C(-0.7, 1.25, s * largo / 2 - 0.12, 0.7, 2.35, s * largo / 2 + 0.12, GRANITO)                     # testeros de piedra
+        C(-0.05, 2.7, s * largo / 2 - 0.05, 0.05, 3.25, s * largo / 2 + 0.05, (132, 130, 122))            # cruz
+        C(-0.2, 2.98, s * largo / 2 - 0.05, 0.2, 3.06, s * largo / 2 + 0.05, (132, 130, 122))
+    for s in (-1, 1):                                                                                     # tejado a dos aguas
+        esc.add(caja(0.95, 0.07, largo + 0.3, LOSA), cadena(M, mover(s * 0.42, 2.55, 0), rot_z(-s * 0.5)), sesgo=0.02)
+
+def cruceiro(esc, x, z, alto=3.4):
+    """cruceiro de granito: escalones, fuste y cruz"""
+    for k in range(3):
+        w = 1.1 - k * 0.3
+        _caja_en(esc, x - w / 2, k * 0.18, z - w / 2, x + w / 2, (k + 1) * 0.18, z + w / 2, (128, 126, 118))
+    _caja_en(esc, x - 0.11, 0.54, z - 0.11, x + 0.11, alto, z + 0.11, GRANITO)
+    _caja_en(esc, x - 0.2, alto, z - 0.13, x + 0.2, alto + 0.12, z + 0.13, (132, 130, 122))
+    _caja_en(esc, x - 0.07, alto + 0.12, z - 0.07, x + 0.07, alto + 0.75, z + 0.07, (132, 130, 122))
+    _caja_en(esc, x - 0.32, alto + 0.42, z - 0.07, x + 0.32, alto + 0.54, z + 0.07, (132, 130, 122))
+
+def casa_gallega(esc, luz=1.0, t=0.0, dentro=True):
+    """casa de granito de la abuela con tejado de losa, chimenea con humo, ventana de cocina encendida (con corona de Navidad)
+    y la cocina por dentro (mesa con mantel, lámpara, la cena). Devuelve las luces."""
+    x0, x1, z0, z1, A = CASA_X0, CASA_X0 + 5.0, -4.2, 2.4, 2.8
+    vz0, vz1, vy0, vy1 = VEN_CASA[2] - 0.55, VEN_CASA[2] + 0.55, 0.95, 1.95
+    g = GRANITO
+    _caja_en(esc, x0, 0, z0, x0 + 0.35, A, vz0, g); _caja_en(esc, x0, 0, vz1, x0 + 0.35, A, z1, g)             # fachada con hueco
+    _caja_en(esc, x0, 0, vz0, x0 + 0.35, vy0, vz1, g); _caja_en(esc, x0, vy1, vz0, x0 + 0.35, A, vz1, g)
+    for k in range(6):                                                                                     # sillares marcados
+        _caja_en(esc, x0 - 0.01, 0.45 + k * 0.42, z0, x0 + 0.02, 0.47 + k * 0.42, z1, (84, 82, 78), sesgo=0.03)
+    _caja_en(esc, x0 - 0.06, vy0 - 0.1, vz0 - 0.12, x0 + 0.05, vy0, vz1 + 0.12, (150, 146, 136))            # alféizar
+    _caja_en(esc, x0 + 0.1, vy0, VEN_CASA[2] - 0.03, x0 + 0.14, vy1, VEN_CASA[2] + 0.03, (60, 40, 28))       # cruz de la ventana
+    _caja_en(esc, x0 + 0.1, (vy0 + vy1) / 2 - 0.03, vz0, x0 + 0.14, (vy0 + vy1) / 2 + 0.03, vz1, (60, 40, 28))
+    _caja_en(esc, x1 - 0.35, 0, z0, x1, A, z1, g); _caja_en(esc, x0, 0, z0, x1, A, z0 + 0.35, g); _caja_en(esc, x0, 0, z1 - 0.35, x1, A, z1, g)
+    _caja_en(esc, x0, 0, vz1 + 0.6, x0 + 0.37, 2.1, vz1 + 1.6, (70, 44, 30))                                 # puerta
+    for s in (-1, 1):                                                                                      # tejado de losa a dos aguas
+        esc.add(caja(3.2, 0.1, z1 - z0 + 0.6, LOSA), cadena(mover((x0 + x1) / 2 + s * 1.35, A + 0.75, (z0 + z1) / 2), rot_z(-s * 0.5)), sesgo=0.02)
+    _caja_en(esc, x0 + 3.4, A, z0 + 0.6, x0 + 4.0, A + 2.2, z0 + 1.2, g)                                        # chimenea
+    for k in range(5):                                                                                     # humo
+        hh = (t * 0.35 + k * 0.45) % 2.2
+        esc.add(esfera(0.25 + 0.15 * hh, (70, 74, 84), 1), mover(x0 + 3.7 + 0.25 * hh, A + 2.4 + hh, z0 + 0.9 - 0.2 * hh), sesgo=-0.05)
+    # corona de Navidad bajo la ventana (fuera)
+    for k in range(10):
+        a = k * 2 * math.pi / 10
+        esc.add(esfera(0.07, (30, 70, 36), 1), mover(x0 - 0.06, vy1 + 0.35 + 0.22 * math.sin(a), VEN_CASA[2] + 0.22 * math.cos(a)), sesgo=0.04)
+    esc.add(caja(0.04, 0.1, 0.12, (200, 30, 40)), mover(x0 - 0.1, vy1 + 0.1, VEN_CASA[2]), sesgo=0.06)
+    L_ = []
+    if dentro:                                                                                             # la cocina
+        esc.add(plano(x1 - x0 - 0.7, z1 - z0 - 0.7, (92, 66, 50)), mover((x0 + x1) / 2, 0.01, (z0 + z1) / 2), sesgo=2.0)
+        _caja_en(esc, x1 - 0.37, 0, z0 + 0.35, x1 - 0.35, A, z1 - 0.35, (176, 150, 112))                       # pared del fondo encalada
+        _caja_en(esc, x0 + 0.35, A - 0.05, z0, x1, A, z1, (60, 44, 34))                                        # techo
+        mx, mz = MESA_CASA
+        _caja_en(esc, mx - 0.45, 0, mz - 0.7, mx + 0.45, 0.78, mz + 0.7, (220, 214, 200))                       # mesa con mantel
+        _caja_en(esc, mx - 0.12, 0.78, mz - 0.5, mx + 0.12, 0.8, mz - 0.26, (236, 236, 230)); _caja_en(esc, mx - 0.12, 0.78, mz + 0.26, mx + 0.12, 0.8, mz + 0.5, (236, 236, 230))
+        _caja_en(esc, mx - 0.1, 0.78, mz - 0.12, mx + 0.1, 0.92, mz + 0.12, (150, 90, 50))                      # la cazuela
+        _caja_en(esc, mx - 0.05, 0.78, mz + 0.62, mx + 0.0, 1.0, mz + 0.67, (70, 20, 30))                       # botella
+        _caja_en(esc, x1 - 0.4, 1.3, z0 + 1.5, x1 - 0.37, 1.9, z0 + 2.3, (60, 70, 90))                          # cuadro
+        lx = mx + 0.2
+        _caja_en(esc, lx - 0.01, 2.2, mz - 0.01, lx + 0.01, A, mz + 0.01, (20, 20, 20))
+        esc.add(prisma(0.08, 0.22, 0.18, tuple(int(v * (0.4 + 0.6 * luz)) for v in (255, 214, 150)), n=8), mover(lx, 2.25, mz), emite=True, sesgo=0.05)
+        L_.append(Luz((lx, 2.0, mz), (255, 200, 140), 4.5, fuerza=1.0 * luz))
+    else:                                                                                                   # vidrio encendido (vista de fuera)
+        _caja_en(esc, x0 + 0.16, vy0, vz0, x0 + 0.2, vy1, vz1, tuple(int(v * (0.3 + 0.7 * luz)) for v in (255, 196, 120)), emite=True, sesgo=0.02)
+    # resplandor de la ventana hacia fuera
+    esc.add(plano(1.4, 1.4, tuple(int(v * 0.45 * luz) for v in (255, 190, 110))), mover(x0 - 0.7, 0.02, VEN_CASA[2]), emite=True, fondo=True, sesgo=3.0)
+    L_.append(Luz((x0 - 0.6, 1.5, VEN_CASA[2]), (255, 190, 120), 4.5, fuerza=0.55 * luz))
+    return L_
+
+def aldea_galicia(esc, t=0.0, luz_casa=1.0, dentro=False, luna_pos=(-14.0, 18.0, -60.0), semilla=4):
+    """aldea gallega de noche: corredoira de tierra entre muros de granito, la casa de la abuela con la ventana encendida,
+    hórreo, cruceiro, carballos y montes al fondo, con luna entre nubes. Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    esc.add(subdividir(plano(120, 140, (30, 38, 28)), 24), mover(0, -0.01, -40), fondo=True)
+    for i in range(36):                                                                                    # el camino
+        zz = 10 - i * 1.8
+        esc.add(plano(2.6, 1.82, TIERRA_GAL), mover(0.12 * math.sin(i * 0.5), 0.0, zz - 0.9), fondo=True, sesgo=6.0)
+        if i % 2: esc.add(plano(0.25, 1.6, (52, 62, 40)), mover(0.12 * math.sin(i * 0.5), 0.003, zz - 0.9), fondo=True, sesgo=7.0)   # hierba en medio
+    muro_piedra(esc, -MURO_X, 9.0, -40.0, semilla=semilla)
+    muro_piedra(esc, MURO_X, 9.0, 3.0, semilla=semilla + 1)            # hueco delante de la casa
+    muro_piedra(esc, MURO_X, -5.0, -40.0, semilla=semilla + 2)
+    L_ = casa_gallega(esc, luz=luz_casa, t=t, dentro=dentro)
+    horreo(esc, -4.6, -9.0, yaw=0.15)
+    cruceiro(esc, -2.6, -16.5)
+    for k in range(9):
+        carballo(esc, rr.choice((-1, 1)) * rr.uniform(6.0, 14.0), rr.uniform(-45, -6), alto=rr.uniform(6, 9), semilla=k)
+    carballo(esc, -5.5, -2.0, alto=7.0, semilla=11)
+    for k in range(7):                                                                                     # montes
+        cx = -70 + k * 24 + rr.uniform(-6, 6)
+        esc.add(esfera(1.0, (22, 28, 30), 1), cadena(mover(cx, 0, -70), escala(rr.uniform(18, 26), rr.uniform(10, 18), 8)), sesgo=-5)
+    if luna_pos:
+        luna(esc, *luna_pos, r=2.6, col=(226, 230, 236))
+        for k in range(4):                                                                                 # nubes delante de la luna
+            esc.add(esfera(1.0, (40, 46, 62), 1), cadena(mover(luna_pos[0] + 5 * k - 9 + 0.3 * t, luna_pos[1] - 1.5 + rr.uniform(-1, 1.5), luna_pos[2] + 2), escala(4.5, 0.8, 1)), emite="cielo", sesgo=-20)
+    L_.append(Luz((-20.0, 25.0, 10.0), (140, 160, 220), 90.0, fuerza=0.55))
+    return L_
+
+def capucha_habito(col=HABITO_C):
+    """extra_cabeza: capucha de hábito larga y en punta, abierta por delante (deja ver la cara)"""
+    def f(e, cab, u):
+        e.add(esfera(u(30), col, 1), cadena(cab, mover(0, u(8), -u(9)), escala(1.14, 1.2, 1.1)), sesgo=-0.01)
+        e.add(prisma(u(1), u(20), u(26), col, n=6), cadena(cab, mover(0, u(60), -u(16)), rot_x(-0.45)), sesgo=-0.01)   # punta
+        for s in (-1, 1):
+            e.add(caja(u(9), u(34), u(24), col), cadena(cab, mover(s * u(26), -u(2), u(4)), rot_z(s * 0.1)), sesgo=0.0)    # bordes
+        e.add(prisma(u(22), u(40), u(26), col, n=8), cadena(cab, mover(0, -u(16), -u(4))), sesgo=-0.02)                  # esclavina sobre los hombros
+    return f
+
+def cara_tio(e, cab, u, piel=PIEL_TIO, ojos=1.0, brillo=0.0, boca=0.0, mira=(0.0, 0.0), sonrisa=0.0):
+    """la cara del tío Manuel: bigote canoso, cejas pobladas, entradas y ojos claros; brillo>0: pupilas que brillan (en la procesión)"""
+    HR = u(L["head"] * 0.75)
+    rx, ry, rz = HR * 0.9, HR * 1.1, HR * 0.95
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        e.add(m, cadena(cab, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    k = HR / 0.1
+    for dx in (-1, 1):
+        ox, oy = dx * 0.036 * k, 0.012 * k
+        add(caja(0.04 * k, 0.026 * k, 0.006 * k, (236, 232, 226) if brillo < 0.5 else (14, 10, 14)), ox, oy, 0.0, sesgo=0.06)             # blanco del ojo
+        pc = tuple(int(a * (1 - brillo) + b * brillo) for a, b in zip((40, 60, 70), (230, 244, 255)))
+        add(caja(0.016 * k * (1 + 0.3 * brillo), 0.02 * k, 0.006 * k, pc), ox + mira[0] * 0.008 * k, oy + mira[1] * 0.006 * k, 0.003 * k, emite=brillo > 0.3, sesgo=0.08)
+        add(caja(0.054 * k, 0.016 * k, 0.008 * k, (92, 88, 84)), ox, oy + 0.03 * k, 0.002 * k, rz_=-dx * 0.18, sesgo=0.07)       # cejas canosas
+        add(caja(0.05 * k, 0.008 * k, 0.006 * k, tuple(int(v * 0.8) for v in piel)), ox, oy - 0.022 * k, 0.0, sesgo=0.05)           # ojera
+    add(caja(0.018 * k, 0.045 * k, 0.014 * k, tuple(int(v * 0.9) for v in piel)), 0, -0.008 * k, 0.008 * k, sesgo=0.06)           # nariz
+    add(caja(0.075 * k, 0.022 * k, 0.012 * k, (96, 90, 86)), 0, -0.042 * k, 0.004 * k, sesgo=0.08)                                # bigote
+    for s in (-1, 1): add(caja(0.022 * k, 0.026 * k, 0.01 * k, (96, 90, 86)), s * 0.038 * k, -0.054 * k, 0.002 * k, rz_=s * 0.4, sesgo=0.08)
+    hb = (0.008 + 0.035 * boca) * k
+    add(caja((0.034 + 0.02 * sonrisa) * k, hb, 0.008 * k, (60, 24, 24)), 0, -0.066 * k - hb / 2, 0.0, sesgo=0.06)
+    e.add(esfera(HR * 1.02, (150, 146, 140), 1), cadena(cab, mover(0, HR * 0.25, -HR * 0.3), escala(1.04, 0.8, 0.9)), sesgo=-0.01)   # pelo canoso
+
+def encapuchado(esc, x, z, yaw=0.0, t=0.0, cara="anima", vela_=True, ojos=1.0, gira=0.0, boca=0.0, semilla=0, alto=1.0,
+                brazo=0.0, mira=(0.0, 0.0), col=None):
+    """ánima de la Santa Compaña: hábito oscuro hasta el suelo, capucha en punta y una vela entre las manos.
+    cara: "anima" (difunto pálido de cuencas negras), "tio" (el tío Manuel, vivo, con los ojos que brillan), "diego" o "vacia".
+    brazo: 0 vela junto al pecho, 1 la ofrece con el brazo estirado. Devuelve (centro de la cara, posición de la llama)."""
+    col = col or (HABITO if semilla % 3 else (40, 36, 34))
+    sway = 0.02 * math.sin(t * 1.3 + semilla)
+    s = alto * 1.75 / 3.06; u = lambda v: v / 100 * s
+    caras = {}
+    def extra(e, cab, uu):
+        H_ = cadena(cab, rot_y(gira))
+        if cara == "anima": caras["c"] = cabeza_anima(e, H_, uu, ojos=ojos, boca=boca, mantilla=False, pelo=(20, 18, 20), t=t, mira=mira)
+        elif cara == "tio": cara_tio(e, H_, uu, piel=PIEL_TIO_MUERTO, brillo=ojos, boca=boca, mira=mira); caras["c"] = H_
+        elif cara == "diego": cara_diego(e, H_, uu, piel=PIEL_TIO_MUERTO, brillo=ojos); caras["c"] = H_
+        else: e.add(esfera(uu(L["head"] * 0.75) * 1.0, (6, 4, 8), 1), cadena(H_, escala(0.9, 1.1, 0.95))); caras["c"] = H_
+        capucha_habito(col if col != HABITO else HABITO_C)(e, H_, uu)
+    a1u = lerp(40, 80, brazo); a1l = lerp(80, 5, brazo)
+    p = dict(STAND, head=-4, a1u=a1u, a1l=a1l, a2u=40, a2l=80, body=sway * 20)
+    piel = PIEL_ANIMA if cara == "anima" else PIEL_TIO_MUERTO
+    humano(esc, p, x=x, z=z, yaw=yaw, ropa=col, piel=piel, pantalon=col, alto=alto, cara="ninguna", extra_cabeza=extra)
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    esc.add(prisma(0.2 * alto, 0.36 * alto, 1.0 * alto, col, n=8), cadena(M, mover(0, 1.0 * alto, 0)))                      # faldón del hábito
+    llama = None
+    if vela_:
+        fx = lerp(0.0, -0.13, brazo) * alto; fz = lerp(0.3, 0.62, brazo) * alto; fy = lerp(0.98, 1.22, brazo) * alto
+        P = M @ np.array([fx, 0, fz, 1.0])
+        llama = vela(esc, P[0], fy, P[2], alto=0.2 * alto, r=0.025 * alto, t=t, semilla=semilla)
+    cc = caras.get("c")
+    c = tuple((cc @ np.array([0, 0, 0, 1.0]))[:3]) if cc is not None else (x, 1.6, z)
+    return c, llama
+
+def procesion(esc, t, z0=-3.0, n=9, paso=1.5, vel=0.35, x=0.0, salta=(), caras=None, alto=1.0, **kw):
+    """la fila de ánimas por la corredoira, caminando hacia +z. caras: {i: "tio"/"diego"/…}. Devuelve las luces de las velas
+    y un dict {i: (centro de la cara, llama)}."""
+    L_, out = [], {}
+    for i in range(n):
+        if i in salta: continue
+        zi = z0 - i * paso + vel * t
+        xi = x + 0.12 * math.sin(i * 1.7)
+        cara = (caras or {}).get(i, "anima")
+        c, ll = encapuchado(esc, xi, zi, yaw=0.0, t=t, cara=cara, semilla=i, alto=alto * (0.97 + 0.05 * ((i * 5) % 3) / 2), **kw)
+        out[i] = (c, ll)
+        if ll and i < 6: L_.append(Luz((ll[0], ll[1] + 0.1, ll[2] + 0.15), (255, 180, 100), 2.2, fuerza=0.55))
+    return L_, out
+
+def cara_diego(e, cab, u, piel=(196, 150, 118), brillo=0.0, susto=0.0):
+    """cara de Diego: pelo negro corto, cejas oscuras, barba de unos días"""
+    HR = u(L["head"] * 0.75)
+    rx, ry, rz = HR * 0.9, HR * 1.1, HR * 0.95
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        e.add(m, cadena(cab, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    k = HR / 0.1
+    for dx in (-1, 1):
+        ox, oy = dx * 0.036 * k, 0.012 * k
+        add(caja(0.04 * k, (0.026 + 0.012 * susto) * k, 0.006 * k, (236, 232, 226) if brillo < 0.5 else (14, 10, 14)), ox, oy, 0.0)
+        pc = tuple(int(a * (1 - brillo) + b * brillo) for a, b in zip((30, 20, 14), (230, 244, 255)))
+        add(caja(0.016 * k, 0.02 * k, 0.006 * k, pc), ox, oy, 0.003 * k, emite=brillo > 0.3, sesgo=0.08)
+        add(caja(0.05 * k, 0.012 * k, 0.008 * k, (24, 18, 16)), ox, oy + 0.03 * k + 0.008 * k * susto, 0.002 * k, rz_=-dx * (0.15 - 0.3 * susto), sesgo=0.07)
+    add(caja(0.018 * k, 0.045 * k, 0.014 * k, tuple(int(v * 0.9) for v in piel)), 0, -0.008 * k, 0.008 * k)
+    add(caja(0.07 * k, 0.05 * k, 0.006 * k, tuple(int(v * 0.72) for v in piel)), 0, -0.07 * k, -0.002 * k, sesgo=0.04)            # barba de días
+    hb = (0.008 + 0.03 * susto) * k
+    add(caja(0.03 * k, hb, 0.008 * k, (50, 20, 20)), 0, -0.06 * k - hb / 2, 0.002 * k, sesgo=0.07)
+    e.add(esfera(HR * 1.03, (20, 16, 14), 1), cadena(cab, mover(0, HR * 0.3, -HR * 0.2), escala(1.03, 0.82, 0.95)), sesgo=-0.01)
+
+def diego(esc, p, x, z, yaw=0.0, y=0.0, susto=0.0):
+    """Diego (mexicano, 30 años): chamarra verde oscuro, jeans. Devuelve la matriz de la cabeza."""
+    return humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(46, 74, 60), piel=(196, 150, 118), pantalon=(44, 56, 86), cara="ninguna",
+                  extra_cabeza=lambda e, cab, u: cara_diego(e, cab, u, susto=susto))
+
+def tio_manuel(esc, x, z, yaw=0.0, t=0.0, come=0.0):
+    """el tío Manuel, vivo, sentado a la mesa de la cocina (suéter granate de Navidad). Devuelve la matriz de la cabeza."""
+    br = 40 + 25 * come * (0.5 + 0.5 * math.sin(t * 4))
+    return sentado(esc, x, z, yaw=yaw, asiento=0.48, ropa=(120, 30, 40), piel=PIEL_TIO, pantalon=(50, 46, 44), cara="ninguna",
+                   brazos=(br, 70, 40, 60), extra_cabeza=lambda e, cab, u: cara_tio(e, cab, u, sonrisa=1.0))
