@@ -1343,6 +1343,33 @@ def main(voz, out):
         # ---- Si oyes esto a las 3AM · 28 ----
         # ---- Si oyes esto a las 3AM · 56 (El perro sabe) ----  gruñido grave y continuo (sin golpes), gemidos del perro,
         #      el celular que vibra y un solo golpe cuando ella entra
+        # ---- 3AM · 58 (Santa llama dos veces) ----  tono de videollamada (agudo), cascabeles, viento del tejado, el pitido
+        #      de la cámara, crujidos agudos sobre el techo (sin golpes graves) y un solo golpe en el final
+        if os.environ.get("EP") == "3am58":
+            def tono_(d):                                  # tono de videollamada: tres notas agudas que se repiten
+                tt = T(d); f = np.where((tt % 1.2) < 0.2, 880, np.where((tt % 1.2) < 0.4, 1175, 1320))
+                x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.14 * ((tt % 1.2) < 0.6)
+                return x * np.exp(-((tt % 0.2) * 8))
+            def cascabel_(d):                              # cascabeles (ruido agudo a ráfagas)
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 4000, 9000) * (np.sin(2 * np.pi * 7 * tt) > 0.6) * 0.18
+            def viento_(d):
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 200, 1400) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.2 * tt)) * 0.11
+            def cruje_(f0=700):                            # crujido de teja/madera (agudo, sin golpe)
+                tt = T(0.35); f = f0 * (1 + 0.4 * np.sin(2 * np.pi * 9 * tt))
+                x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (rng.random(len(tt)) > 0.55)
+                return bp(x.astype(float), 500, 3000) * np.sin(np.pi * tt / 0.35) * 0.12
+            if n == "llama": put(sfx, sting(1.2) * 0.5, a, 0.6); put(sfx, tono_(D), a, 0.7)
+            if n == "ocho": put(sfx, cascabel_(1.5), a + 0.1, 0.5); put(sfx, chime(), a + 0.3, 0.3)
+            if n == "barba": put(sfx, viento_(D), a, 0.7); put(sfx, sting(1.3) * 0.5, a + D * 0.4, 0.6)
+            if n == "techo": put(sfx, viento_(D), a, 1.0); put(sfx, static(D) * 0.15, a, 0.5)
+            if n == "callas": put(sfx, beep(0.08, 1400) * 0.5, a + D * 0.48, 0.5); put(sfx, susurro(1.2) * 0.1, a + D * 0.2, 0.3)
+            if n == "estrella": put(sfx, whoosh(0.5), a + 0.1, 0.6); put(sfx, sting(1.4) * 0.7, a + D * 0.58, 0.8)
+            if n == "pasos":
+                put(sfx, beep(0.3, 425) * 0.4, a + 0.05, 0.4)                  # se corta la llamada
+                for j, q in enumerate((0.3, 0.48, 0.66)): put(sfx, cruje_(620 + 70 * j), a + D * q, 0.9)
+                put(sfx, cascabel_(0.8), a + D * 0.82, 0.4)
+            if n == "final": put(sfx, viento_(D), a, 0.6); put(sfx, sting(1.4), a + D * 0.05, 0.9); put(sfx, boom(1.4, 55), a + D * 0.05, 0.45)
+            continue
         # ---- 3AM · 57 (El hermano que volvió de sorpresa) ----  viento de nevada, el timbre del fijo, la línea del cuartel,
         #      crujidos de escalera (agudos, sin golpes graves), tres toques en la puerta y hielo que cruje. Un solo golpe (el giro)
         if os.environ.get("EP") == "3am57":
