@@ -339,6 +339,54 @@ def main(voz, out):
             if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.74, 0.7)
             if n == "final": put(sfx, rasgueo_(), a + 0.3, 0.5); put(sfx, coro(1.6), a + 0.6, 0.35)
             continue
+        # ---- En este pueblo… · 6 (No se saluda a los que llegan de noche) ----  sin música: viento entre pinos, grillos, campana lejana,
+        #      pasos en la grava (suaves, agudos), el "¡hola!" del juego (dos notas inventadas) y un solo golpe (el giro)
+        if os.environ.get("EP") == "pueblo6":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * T(d))) * 0.11
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4300, 5300) * (np.sin(2 * np.pi * 17 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.6 * T(d)) > -0.3) * 0.04
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            def hola_(grave=False):                                                                   # emote "¡hola!" del juego: dos notas que suben
+                xs = []
+                for f in ((523.3, 784.0) if not grave else (392.0, 370.0)):
+                    tt = T(0.14); xs.append(np.sin(2 * np.pi * f * tt) * (1 + 0.3 * np.sin(2 * np.pi * 6 * tt)) * np.exp(-tt * 9) * 0.35)
+                return np.concatenate(xs)
+            def pasos_(d, cada=0.5):                                                                  # crujido de grava, suave
+                x = np.zeros(int(SR * (d + 0.2))); j = 0
+                while j * cada < d:
+                    y = bp(rng.normal(0, 1, int(SR * 0.09)), 1800, 6000) * np.exp(-T(0.09) * 35) * 0.18
+                    i0 = int(SR * j * cada); x[i0:i0 + len(y)] += y[: len(x) - i0]; j += 1
+                return x
+            try: fr_ = [f["start"] + 0.12 for f in json.load(open(os.path.join(voz, "tiempos.json"), encoding="utf-8"))[s.get("voz", k)]["frases"]]
+            except Exception: fr_ = []
+            dentro = n in ("pozo", "noche", "giro")
+            if n != "final": put(sfx, viento_(D), a, 0.35 if dentro else 0.8)
+            if not dentro and n != "final": put(sfx, grillos_(D), a, 0.9)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, hola_(True), a + 0.3, 0.5)
+            if n in ("uno", "dos", "tres"): put(sfx, pop_(), a + 0.05, 0.6)
+            if n == "uno":
+                ts = fr_[-1] if len(fr_) > 2 else 3.3
+                put(sfx, pasos_(ts), a + 0.2, 0.7); put(sfx, hola_(True), a + ts + 0.05, 0.6)
+            if n == "dos":
+                tv = fr_[-1] - 0.1 if len(fr_) > 2 else 2.0
+                put(sfx, hola_(), a + 0.5, 0.6); put(sfx, pasos_(max(0.3, D - tv), 0.36), a + tv, 0.8); put(sfx, susurro(1.2), a + tv + 0.4, 0.3)
+            if n == "pozo":
+                if len(fr_) > 2: put(sfx, campana(2.4), a + fr_[1], 0.3); put(sfx, pop_(False), a + fr_[2] + 0.35, 0.6); put(sfx, susurro(1.2), a + fr_[2] + 0.4, 0.35)
+            if n == "tres": put(sfx, campana(2.4), a + 0.3, 0.3); put(sfx, susurro(1.4), a + D * 0.6, 0.35)
+            if n == "noche":
+                if len(fr_) > 2: put(sfx, hola_(True), a + fr_[-1] - 0.1, 0.55)
+            if n == "giro":
+                tm = fr_[-1] + 0.15 if len(fr_) > 2 else 2.5
+                put(sfx, impact(), a + tm, 0.8); put(sfx, sting(1.4) * 0.7, a + tm, 0.8); put(sfx, hola_(True), a + tm + 0.15, 0.6)
+            if n == "razon":
+                t0 = fr_[-1] - 0.2 if len(fr_) > 2 else 2.8
+                for j in range(6): put(sfx, hola_(j % 2 == 1), a + t0 + j * 0.13, 0.35)
+                put(sfx, coro(1.6), a + D * 0.5, 0.35)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.5)
+            continue
         # ---- En este pueblo… · 5 (Los perros no ladran) ----  sin música: viento, grillos, campana lejana, ladridos de juego
         #      (inventados, sintetizados), puerta, y sonidos de juego. Un solo golpe (el giro); nada de golpes repetidos
         if os.environ.get("EP") == "pueblo5":

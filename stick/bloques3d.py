@@ -1010,3 +1010,106 @@ def ladrido(img, cam, pos, t, fase=1.0, col=(255, 230, 80), texto=True, s=1.0):
         d.text((cx, cy - 150 * s), tr("¡GUAU!"), font=fj(fs), fill=(255, 255, 255, int(255 * fase)), anchor="mm", stroke_width=8, stroke_fill=(200, 20, 40, int(255 * fase)))
     img = img.convert("RGBA"); img.alpha_composite(lay)
     return img.convert("RGB")
+
+# =====================================================================================================
+# SALUDO DE BLOQUES (En este pueblo… 6, "No se saluda a los que llegan de noche", 22/12/2026). Reutilizable:
+#   AV_ABUELO, AV_LLEGADO                            # abuelo de bloques (pelo blanco, chaleco) y "el que llega de noche" (abrigo largo, sombrero,
+#                                                    #   ojos que brillan)
+#   saluda(t, vel=1.0)                               # pose de saludo con la mano (brazo derecho arriba, moviéndose) para avatar_bloque/vecino_b
+#   pino_b(esc, x, z, s)                             # pino de bloques escalonado
+#   L = camino_bosque_b(esc, t, luz)                 # camino de tierra que baja del bosque (eje z) entre pinos; entrada del pueblo en z>8
+#   lapida_b(esc, x, z, yaw, col, cruz)              # lápida de bloques
+#   L = cementerio_b(esc, t)                         # cementerio de bloques junto al bosque: filas de lápidas, valla, pinos, farol
+#   img = hola_juego(img, cam, pos, t, texto)        # bocadillo de emote del juego ("¡HOLA!" + manita de bloques) sobre una cabeza (2D)
+# =====================================================================================================
+AV_ABUELO = dict(cabeza=(222, 172, 132), torso=(120, 84, 50), brazos=(214, 206, 190), piernas=(60, 56, 70), cara="normal", gorra=(236, 236, 240), mangas=False)
+AV_LLEGADO = dict(cabeza=(176, 172, 190), torso=(26, 22, 40), brazos=(26, 22, 40), piernas=(26, 22, 40), cara="mirada", gorra=(16, 12, 24), mangas=True)
+TIERRA = ((110, 74, 48), (96, 64, 42))
+
+def saluda(t, vel=1.0, paso=None):
+    p = dict(brazo=1.0, saluda=t * vel * 1.6)
+    if paso is not None: p["paso"] = paso
+    return p
+
+def pino_b(esc, x, z, s=1.0, col=(30, 96, 60)):
+    M = cadena(mover(x, 0, z), escala(s))
+    _bx(esc, M, -0.25, 0, -0.25, 0.25, 1.4, 0.25, (84, 52, 34))
+    for k, w in enumerate((2.6, 2.0, 1.4, 0.8)):
+        _bx(esc, M, -w / 2, 1.2 + k * 0.9, -w / 2, w / 2, 2.2 + k * 0.9, w / 2, col if k % 2 == 0 else _osc(col, 0.8))
+
+def camino_bosque_b(esc, t=0.0, luz=1.0, pueblo=True, z0=14.0, z1=-60.0):
+    """camino de tierra en baldosas (x -1.6..1.6) que viene del bosque (z negativo) hacia el pueblo (z>8), con pinos a los lados"""
+    suelo_b(esc, z0=z0, z1=z1, calle=(-1.6, 1.6), paso=4.0)
+    for j in range(int((z0 - z1) / 2)):                                       # tierra encima de la piedra
+        for i in range(2):
+            esc.add(plano(1.6, 2.0, TIERRA[(i + j) % 2]), mover(-0.8 + 1.6 * i, 0.01, z0 - j * 2 - 1), False, True, 1.2)
+    cielo_b(esc, luna_pos=(10, 24, -70))
+    r = np.random.default_rng(11)
+    for j in range(16):
+        zz = 6.0 - j * 4.2
+        for sx in (-1, 1):
+            for k in range(2):
+                pino_b(esc, sx * (3.6 + k * 3.2 + r.uniform(0, 1.2)), zz + r.uniform(-1.4, 1.4), s=r.uniform(1.0, 1.5),
+                       col=(30, 96, 60) if (j + k) % 2 else (24, 80, 70))
+    L_ = [Luz((-10, 30, 10), (150, 150, 255), 120, fuerza=0.5)]
+    if pueblo:
+        for k, sx in enumerate((-1, 1)):
+            r_ = casa_b(esc, sx * 5.6, 12.0, math.pi + sx * 0.4, col=COLS_CASA[(k * 3 + 1) % 8], tejado=TEJADOS[k], luz=luz, t=t)
+            if r_["farol"]: L_.append(Luz(r_["farol"], (255, 190, 110), 7.0, fuerza=0.9 * luz))
+        _cubo(esc, 2.2, 1.5, 8.5, 0.3, (40, 30, 50), sy=3.0)                    # farola de la entrada
+        _cubo(esc, 2.2, 3.25, 8.5, 0.6, (255, 200, 90), emite=True)
+        L_.append(Luz((2.2, 3.2, 8.5), (255, 190, 110), 9.0, fuerza=0.9 * luz))
+    return L_
+
+def lapida_b(esc, x, z, yaw=0.0, col=(150, 146, 176), cruz=False, alto=1.0):
+    M = cadena(mover(x, 0, z), rot_y(yaw))
+    _bx(esc, M, -0.5, 0, -0.18, 0.5, 1.1 * alto, 0.18, col)
+    _bx(esc, M, -0.35, 1.1 * alto, -0.18, 0.35, 1.3 * alto, 0.18, _osc(col, 0.9))
+    _bx(esc, M, -0.3, 0.6 * alto, 0.18, 0.3, 0.68 * alto, 0.2, _osc(col, 0.55), sesgo=0.05)
+    _bx(esc, M, -0.2, 0.42 * alto, 0.18, 0.2, 0.48 * alto, 0.2, _osc(col, 0.55), sesgo=0.05)
+    _bx(esc, M, -0.6, 0, -0.1, 0.6, 0.12, 1.2, (40, 70, 46), sesgo=0.02)
+    if cruz:
+        _bx(esc, M, -0.07, 1.3 * alto, -0.07, 0.07, 1.9 * alto, 0.07, _osc(col, 0.8))
+        _bx(esc, M, -0.25, 1.6 * alto, -0.07, 0.25, 1.72 * alto, 0.07, _osc(col, 0.8))
+
+def cementerio_b(esc, t=0.0, luz=1.0):
+    """cementerio de bloques: 4 filas de lápidas en torno a un pasillo (x≈0, eje z), valla de bloques, pinos detrás y un farol. Devuelve luces."""
+    suelo_b(esc, z0=14, z1=-40, calle=(-1.0, 1.0), paso=4.0)
+    cielo_b(esc, luna_pos=(-12, 22, -70))
+    cols = [(150, 146, 176), (130, 128, 160), (170, 160, 186), (120, 120, 140)]
+    for fila in range(5):
+        zz = 2.0 - fila * 3.2
+        for sx in (-1, 1):
+            for k in range(3):
+                lapida_b(esc, sx * (2.2 + k * 2.1), zz, 0.0, cols[(fila + k) % 4], cruz=(fila + k + (sx > 0)) % 3 == 0, alto=0.9 + 0.15 * ((fila * 3 + k) % 3))
+    for k in range(-7, 8):                                                     # valla de bloques al fondo
+        _bx(esc, np.eye(4), k * 1.2 - 0.12, 0, -14.2, k * 1.2 + 0.12, 1.6, -13.9, (60, 50, 70))
+    _bx(esc, np.eye(4), -8.5, 1.1, -14.15, 8.5, 1.3, -13.95, (60, 50, 70))
+    for k in range(9): pino_b(esc, -16 + k * 4.0, -18.0 - (k % 2) * 2.5, s=1.4)
+    _cubo(esc, -1.6, 1.4, 4.0, 0.26, (40, 30, 50), sy=2.8)
+    _cubo(esc, -1.6, 3.0, 4.0, 0.5, (255, 200, 90), emite=True)
+    return [Luz((-10, 30, 10), (150, 150, 255), 120, fuerza=0.45), Luz((-1.6, 3.0, 4.0), (255, 190, 110), 8.0, fuerza=0.8 * luz)]
+
+def hola_juego(img, cam, pos, t, texto="¡HOLA!", p=1.0, col=(255, 255, 255), borde=(40, 120, 255), s=1.0):
+    """emote del juego: bocadillo redondeado con una manita de bloques y el texto, flotando sobre pos (3D), con rebote"""
+    if p <= 0: return img
+    q = proyectar(cam, pos)
+    if not q: return img
+    b = ease_back(clamp(p, 0, 1)) * s
+    fs = int(64 * b) + 1; txt = tr(texto)
+    d0 = ImageDraw.Draw(img); tw = d0.textlength(txt, font=fj(fs))
+    cx, cy = q[0], q[1] - 30 * b + 8 * math.sin(t * 6)
+    w = tw + 120 * b; h = 100 * b
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((cx - w / 2, cy - h, cx + w / 2, cy), int(30 * b) + 1, fill=(255, 255, 255, 235), outline=borde + (255,), width=max(1, int(7 * b)))
+    d.polygon([(cx - 18 * b, cy - 2), (cx + 18 * b, cy - 2), (cx, cy + 26 * b)], fill=borde + (255,))
+    hx, hy = cx - w / 2 + 50 * b, cy - h / 2                                    # manita de bloques que se mueve
+    a = 0.35 * math.sin(t * 10)
+    for i in range(4):
+        dx = (-21 + i * 14) * b
+        x0 = hx + dx * math.cos(a); y0 = hy - 30 * b + dx * math.sin(a)
+        d.rectangle((x0 - 5 * b, y0 - 14 * b, x0 + 5 * b, y0 + 10 * b), fill=(255, 196, 120, 255), outline=(60, 30, 20, 255))
+    d.rectangle((hx - 24 * b, hy - 18 * b, hx + 20 * b, hy + 22 * b), fill=(255, 196, 120, 255), outline=(60, 30, 20, 255))
+    d.text((cx + 30 * b, cy - h / 2), txt, font=fj(fs), fill=borde + (255,), anchor="mm")
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")
