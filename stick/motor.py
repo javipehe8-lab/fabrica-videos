@@ -517,3 +517,7 @@ EN.update({"GRRR…": "GRRR…", "en casa de la tía": "at your aunt's", "Me que
 EN.update({"CUARTEL": "BARRACKS", "¡RIIING!": "RIIING!", "Llamada en curso": "Call in progress", "crac…": "creak…",
            "SI A LAS 3 VUELVE ALGUIEN": "IF AT 3AM SOMEONE COMES HOME", "QUE NO AVISÓ…": "WITHOUT WARNING…", "NO LO DEJES": "DON'T LET HIM",
            "SUBIR A TU CUARTO": "UP TO YOUR ROOM", "¿TÚ LE ABRIRÍAS?": "WOULD YOU OPEN?"})
+EN.update({"Tía Rosa": "Aunt Rosa", "ahora": "now", "Ya llegué a mi casa, mijo": "I'm home, sweetie", "Ya llegué a mi casa,": "I'm home,",
+           "mijo. Gracias": "sweetie. Thanks", "por todo.": "for everything.", "en su casa": "at home", "clinc…": "clink…",
+           "SIN AGUA": "NO WATER", "SI A LAS 3 ALGUIEN SIGUE": "IF AT 3AM SOMEONE IS STILL", "LAVANDO LOS PLATOS…": "WASHING THE DISHES…",
+           "NO LE AYUDES": "DON'T HELP", "A SECAR": "DRY THEM", "¿TÚ LE AYUDARÍAS?": "WOULD YOU HELP?"})

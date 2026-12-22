@@ -1391,6 +1391,33 @@ def main(voz, out):
         # ---- Si oyes esto a las 3AM · 28 ----
         # ---- Si oyes esto a las 3AM · 56 (El perro sabe) ----  gruñido grave y continuo (sin golpes), gemidos del perro,
         #      el celular que vibra y un solo golpe cuando ella entra
+        # ---- 3AM · 59 (La tía que no se fue) ----  platos de loza que chocan (agudo), el rechinido de la esponja en un
+        #      plato seco, el motor del taxi, el aviso del mensaje y un solo golpe (la mano gris en la muñeca de mamá)
+        if os.environ.get("EP") == "3am59":
+            def clinc_(f0=2600):                           # loza contra loza: campanita corta, sin graves
+                tt = T(0.5); x = sum(np.sin(2 * np.pi * f0 * m * tt) / (i + 1) for i, m in enumerate((1, 1.52, 2.31)))
+                return x * np.exp(-tt * 14) * 0.12
+            def rechina_(d):                               # la esponja frotando loza seca (chirrido a tirones)
+                tt = T(d); f = 1800 + 500 * np.sin(2 * np.pi * 3.5 * tt)
+                x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (np.sin(2 * np.pi * 3.5 * tt) > 0.2)
+                return bp(x + rng.normal(0, 0.3, len(tt)), 1200, 4000) * 0.05
+            def motor_(d):                                 # motor del taxi alejándose
+                tt = T(d); return lp(rng.normal(0, 1, len(tt)), 300) * np.exp(-tt * 0.8) * 0.25
+            if n == "cocina":
+                for j, q in enumerate((0.05, 0.42, 0.7)): put(sfx, clinc_(2400 + 300 * j), a + D * q, 0.8)
+                put(sfx, ding(), a + 0.05, 0.35)
+            if n == "taxi": put(sfx, motor_(D), a, 0.6); put(sfx, chime(), a + 0.2, 0.25)
+            if n == "platos": put(sfx, rechina_(D * 0.6), a, 0.7); put(sfx, sting(1.3) * 0.6, a + D * 0.62, 0.7)
+            if n == "mensaje": put(sfx, ding(), a + D * 0.06, 0.5); put(sfx, rechina_(D * 0.8), a + 0.3, 0.3)
+            if n == "trapo": put(sfx, whoosh(0.4), a + 0.1, 0.4); put(sfx, susurro(1.2) * 0.12, a + D * 0.36, 0.3)
+            if n == "atras":
+                put(sfx, step(), a + 0.1, 0.5)
+                for q in (0.58, 0.72, 0.86): put(sfx, step() * 0.6, a + D * q, 0.4)    # pasos de mamá (pantuflas)
+            if n == "mama":
+                put(sfx, sting(1.4), a + D * 0.76, 0.9); put(sfx, boom(1.4, 60), a + D * 0.76, 0.45)
+                put(sfx, buzz(D * 0.14) * 0.3, a + D * 0.88, 0.5)                       # la luz que parpadea
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.8); put(sfx, clinc_(1900), a + D * 0.5, 0.5)
+            continue
         # ---- 3AM · 58 (Santa llama dos veces) ----  tono de videollamada (agudo), cascabeles, viento del tejado, el pitido
         #      de la cámara, crujidos agudos sobre el techo (sin golpes graves) y un solo golpe en el final
         if os.environ.get("EP") == "3am58":
