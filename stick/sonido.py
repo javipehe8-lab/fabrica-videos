@@ -1425,6 +1425,29 @@ def main(voz, out):
         #      el celular que vibra y un solo golpe cuando ella entra
         # ---- 3AM · 60 (Vino tu mamá por ti) ----  viento de nevada que entra por la puerta abierta (sin golpes), la
         #      sábana al sacudirte, el celular que vibra, pasos descalzos en la madera y un solo golpe (te aprieta la mano)
+        # ---- 3AM · 61 (El reflejo de la abuela) ----  el peine raspando el pelo (agudo, a tirones), sollozos, la sábana
+        #      que cae, golpecitos agudos en el vidrio (sin graves) y un solo golpe cuando se voltea
+        if os.environ.get("EP") == "3am61":
+            def peine_(d):                                 # púas del peine por el pelo: raspado agudo que va y viene
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 2500, 7000) * np.clip(np.sin(2 * np.pi * 0.38 * tt), 0, 1) ** 2 * 0.09
+            def solloza_(d):                               # sollozos entrecortados (ruido de respiración, sin tono grave)
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 700, 2600) * (np.sin(2 * np.pi * 1.6 * tt) > 0.4) * 0.05
+            def vidrio_(f0=3200):                          # golpecito en el vidrio: tintineo corto
+                tt = T(0.35); return (np.sin(2 * np.pi * f0 * tt) + 0.5 * np.sin(2 * np.pi * f0 * 1.7 * tt)) * np.exp(-tt * 22) * 0.12
+            if n == "espejo": put(sfx, peine_(D), a, 0.7); put(sfx, solloza_(D), a, 0.5); put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7)
+            if n == "cena": put(sfx, chime(), a + 0.1, 0.3); put(sfx, whoosh(0.6), a + D * 0.15, 0.4)
+            if n == "peine": put(sfx, peine_(D), a, 0.8); put(sfx, ding() * 0.5, a + 0.15, 0.3)
+            if n == "llora": put(sfx, solloza_(D), a, 0.8); put(sfx, peine_(D), a, 0.5)
+            if n == "reflejo": put(sfx, peine_(D) * 0.6, a, 0.4); put(sfx, sting(1.3) * 0.5, a + D * 0.4, 0.6)
+            if n == "pides": put(sfx, susurro(1.2) * 0.1, a + 0.1, 0.3); put(sfx, solloza_(D), a, 0.4)
+            if n == "voltea":
+                put(sfx, sting(1.4), a + D * 0.12, 0.9); put(sfx, boom(1.4, 60), a + D * 0.12, 0.45)
+                for j, q in enumerate((0.25, 0.33, 0.45, 0.55, 0.68, 0.78)): put(sfx, vidrio_(3000 + 250 * (j % 3)), a + D * q, 0.6)
+                put(sfx, buzz(D * 0.18) * 0.3, a + D * 0.8, 0.5)
+            if n == "final":
+                put(sfx, sting(1.4), a + D * 0.05, 0.8)
+                for q in (0.3, 0.42, 0.6): put(sfx, vidrio_(2800), a + D * q, 0.5)
+            continue
         if os.environ.get("EP") == "3am60":
             def viento_(d):                                # viento frío por la puerta abierta
                 tt = T(d); return bp(rng.normal(0, 1, len(tt)), 300, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.4 * tt)) * 0.16
