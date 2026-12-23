@@ -1423,6 +1423,31 @@ def main(voz, out):
         # ---- Si oyes esto a las 3AM · 28 ----
         # ---- Si oyes esto a las 3AM · 56 (El perro sabe) ----  gruñido grave y continuo (sin golpes), gemidos del perro,
         #      el celular que vibra y un solo golpe cuando ella entra
+        # ---- 3AM · 60 (Vino tu mamá por ti) ----  viento de nevada que entra por la puerta abierta (sin golpes), la
+        #      sábana al sacudirte, el celular que vibra, pasos descalzos en la madera y un solo golpe (te aprieta la mano)
+        if os.environ.get("EP") == "3am60":
+            def viento_(d):                                # viento frío por la puerta abierta
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 300, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.4 * tt)) * 0.16
+            def sabana_(d):                                # roce de sábana a tirones
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 1500, 5000) * (np.sin(2 * np.pi * 8 * tt) > 0) * 0.08
+            def vibra_(d=0.5):                             # el celular que vibra
+                tt = T(d); return np.sin(2 * np.pi * 180 * tt) * (np.sin(2 * np.pi * 12 * tt) > 0) * 0.12
+            if n == "puerta": put(sfx, viento_(D), a, 0.7); put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7)
+            if n == "tarde": put(sfx, chime(), a + D * 0.45, 0.35)
+            if n == "despierta": put(sfx, sabana_(D * 0.4), a, 0.7); put(sfx, susurro(1.2) * 0.12, a + D * 0.46, 0.3)
+            if n == "umbral":
+                put(sfx, viento_(D), a, 0.8)
+                for q in (0.1, 0.32, 0.54): put(sfx, step() * 0.5, a + D * q, 0.4)          # bajas la escalera
+                put(sfx, sting(1.3) * 0.5, a + D * 0.76, 0.6)
+            if n == "mensaje": put(sfx, vibra_(), a, 0.8); put(sfx, ding(), a + D * 0.24, 0.5); put(sfx, viento_(D) * 0.6, a, 0.5)
+            if n == "novoy":
+                for q in (0.1, 0.35): put(sfx, step() * 0.6, a + D * q, 0.4)
+                put(sfx, viento_(D), a, 0.6)
+            if n == "mano":
+                put(sfx, sting(1.4), a + D * 0.3, 0.9); put(sfx, boom(1.4, 60), a + D * 0.3, 0.45)
+                put(sfx, susurro(1.4) * 0.15, a + D * 0.35, 0.35); put(sfx, buzz(D * 0.14) * 0.3, a + D * 0.86, 0.5)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.8); put(sfx, viento_(D), a, 0.6)
+            continue
         # ---- 3AM · 59 (La tía que no se fue) ----  platos de loza que chocan (agudo), el rechinido de la esponja en un
         #      plato seco, el motor del taxi, el aviso del mensaje y un solo golpe (la mano gris en la muñeca de mamá)
         if os.environ.get("EP") == "3am59":

@@ -521,3 +521,6 @@ EN.update({"Tía Rosa": "Aunt Rosa", "ahora": "now", "Ya llegué a mi casa, mijo
            "mijo. Gracias": "sweetie. Thanks", "por todo.": "for everything.", "en su casa": "at home", "clinc…": "clink…",
            "SIN AGUA": "NO WATER", "SI A LAS 3 ALGUIEN SIGUE": "IF AT 3AM SOMEONE IS STILL", "LAVANDO LOS PLATOS…": "WASHING THE DISHES…",
            "NO LE AYUDES": "DON'T HELP", "A SECAR": "DRY THEM", "¿TÚ LE AYUDARÍAS?": "WOULD YOU HELP?"})
+EN.update({"Mamá": "Mom", "en casa": "at home", "Duérmete, mi amor.": "Go to sleep, sweetie.", "Paso a las diez.": "I'll come at ten.",
+           "MAÑANA · 10:00": "TOMORROW · 10:00", "NO ENTRA": "SHE WON'T COME IN", "SI A LAS 3 VIENEN": "IF AT 3AM SOMEONE",
+           "POR TI…": "COMES FOR YOU…", "¿TÚ HABRÍAS SALIDO?": "WOULD YOU GO OUT?"})
