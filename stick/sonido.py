@@ -275,6 +275,38 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 11 (La Patasola) ----  finca cafetera de noche: grillos y ranas, viento entre los cafetos, el roce de las
+        #      hojas cuando ella se mueve, brincos sueltos en la tierra, el fogón que crepita. Un solo golpe (su voz); nada repetido
+        if os.environ.get("EP") == "leyenda11":
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.7 * T(d)) > -0.2) * 0.03
+            def rana_(d):
+                x = np.zeros(int(SR * d))
+                for j in range(int(d / 1.3)):
+                    tt = T(0.12); c = np.sin(2 * np.pi * 420 * tt) * (np.sin(2 * np.pi * 60 * tt) > 0) * np.exp(-tt * 18) * 0.08
+                    i0 = int(SR * (j * 1.3 + 0.4 * rng.random())); x[i0:i0 + len(c)] += c[: len(x) - i0]
+                return x
+            hojas_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 1500, 5000) * (0.5 + 0.5 * np.sin(2 * np.pi * 1.7 * T(d))) * 0.05
+            def brincos_(d, cada=0.62, vol=0.5):            # golpes sordos sueltos en la tierra (no es un ritmo de fondo: solo cuando brinca)
+                x = np.zeros(int(SR * d))
+                for j in range(int(d / cada)):
+                    s_ = step() * vol * (0.8 + 0.3 * rng.random()); i0 = int(SR * (j * cada + 0.08 * rng.random()))
+                    x[i0:i0 + len(s_)] += s_[: len(x) - i0]
+                    h_ = hojas_(0.3); x[i0:i0 + len(h_)] += h_[: len(x) - i0]
+                return x
+            fogon_ = lambda d: hp(rng.normal(0, 1, int(SR * d)), 2500) * (rng.random(int(SR * d)) > 0.9965) * 0.25 + lp(rng.normal(0, 1, int(SR * d)), 300) * 0.02
+            if n not in ("final", "cocina", "giro"): put(sfx, grillos_(D), a, 1.0); put(sfx, rana_(D), a, 0.6)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, hojas_(D), a, 0.6); put(sfx, susurro(1.2), a + D * 0.5, 0.35)
+            if n == "finca": put(sfx, campana(2.4), a + D * 0.5, 0.2)
+            if n == "voz": put(sfx, hojas_(D * 0.5), a + D * 0.4, 0.7); put(sfx, violines(1.4), a + D * 0.55, 0.3)
+            if n == "cocina": put(sfx, fogon_(D), a, 1.0); put(sfx, inverso(1.0), a + D * 0.15, 0.35); put(sfx, susurro(1.4), a + D * 0.5, 0.35)
+            if n == "contesta":
+                put(sfx, brincos_(D * 0.5), a + D * 0.36, 0.9); put(sfx, hojas_(D * 0.5), a + D * 0.36, 0.8)
+                put(sfx, impact(), a + D * 0.36, 1.0); put(sfx, coro(1.6), a + D * 0.72, 0.45)
+            if n == "giro":
+                put(sfx, fogon_(D), a, 0.6)
+                put(sfx, brincos_(1.4, cada=0.7, vol=0.35), a + D * 0.4, 0.8); put(sfx, caida(1.8), a + D * 0.45, 0.4); put(sfx, sting(1.2) * 0.6, a + D * 0.78, 0.7)
+            if n == "final": put(sfx, grillos_(D), a, 0.7); put(sfx, brincos_(D, cada=0.9, vol=0.2), a + 0.3, 0.5)
+            continue
         # ---- Leyendas · 10 (La Santa Compaña) ----  aldea gallega en Nochebuena: viento entre los carballos, un búho, la campanilla
         #      lejana de la procesión, pasos lentos en la tierra, un rezo grave de muchas voces. Un solo golpe (la vela); nada repetido
         if os.environ.get("EP") == "leyenda10":
