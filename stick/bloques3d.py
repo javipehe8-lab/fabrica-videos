@@ -1113,3 +1113,122 @@ def hola_juego(img, cam, pos, t, texto="¡HOLA!", p=1.0, col=(255, 255, 255), bo
     d.text((cx + 30 * b, cy - h / 2), txt, font=fj(fs), fill=borde + (255,), anchor="mm")
     img = img.convert("RGBA"); img.alpha_composite(lay)
     return img.convert("RGB")
+
+# =====================================================================================================
+# POZO DE BLOQUES (En este pueblo… 7, "El pozo", 24/12/2026). Reutilizable:
+#   moneda_b(esc, x, y, z, s, yaw, inclina, cara=AV)  moneda de oro de bloques (octogonal, brilla); cara=avatar -> lleva su cara
+#   agua_pozo_b(esc, x, z, s, brillo, col)            agua que brilla dentro de pozo_b (devuelve la luz)
+#   interior_pozo_b(esc, t, monedas)                  el pozo por dentro: paredes de piedra y agua llena de monedas (cámara arriba mirando abajo)
+#   rastro_agua_b(esc, puntos)                        charquitos de agua en el suelo (alguien que salió del pozo)
+#   gotas_b(esc, x, z, t, alto)                       gotas que caen de alguien empapado + charco
+#   moneda_icono(img, cx, cy, r, cara=AV, t)          moneda en 2D (primer plano / interfaz), con la cara de bloques de un avatar
+#   mas_uno(img, cam, pos, t, p)                      "+1" del juego con su moneda, flotando sobre un punto 3D
+# =====================================================================================================
+ORO = (255, 196, 40); ORO_OSC = (190, 120, 20)
+AV_ABUELO_POZO = dict(cabeza=(128, 168, 186), torso=(30, 52, 74), brazos=(128, 168, 186), piernas=(24, 40, 58), cara="mirada", gorra=(226, 232, 240), mangas=False)
+AV_TU_MOJADO = dict(AV_TU, torso=(96, 150, 40), piernas=(84, 40, 150))
+
+def moneda_b(esc, x, y, z, s=0.5, yaw=0.0, inclina=0.0, cara=None, brillo=1.0):
+    """moneda de oro de bloques (octógono de dos cajas cruzadas, canto oscuro, relieve). Mira a +z local. inclina=-pi/2: tumbada en el suelo."""
+    M = cadena(mover(x, y, z), rot_y(yaw), rot_x(inclina), escala(s))
+    c = _osc(ORO, 0.5 + 0.5 * brillo); co = _osc(ORO_OSC, 0.5 + 0.5 * brillo)
+    _bx(esc, M, -0.5, -0.34, -0.06, 0.5, 0.34, 0.06, c, emite=True, sesgo=0.05)
+    _bx(esc, M, -0.34, -0.5, -0.06, 0.34, 0.5, 0.06, c, emite=True, sesgo=0.05)
+    _bx(esc, M, -0.3, -0.3, 0.06, 0.3, 0.3, 0.09, co, emite=True, sesgo=0.08)
+    if cara:
+        _bx(esc, M, -0.22, -0.2, 0.09, 0.22, 0.2, 0.11, cara["cabeza"], emite=True, sesgo=0.1)
+        if cara.get("gorra"): _bx(esc, M, -0.24, 0.14, 0.09, 0.24, 0.26, 0.12, cara["gorra"], emite=True, sesgo=0.11)
+        for dx in (-0.09, 0.09): _bx(esc, M, dx - 0.03, -0.02, 0.11, dx + 0.03, 0.06, 0.13, (20, 16, 24), emite=True, sesgo=0.12)
+        _bx(esc, M, -0.07, -0.12, 0.11, 0.07, -0.09, 0.13, (20, 16, 24), emite=True, sesgo=0.12)
+    else:
+        for (a0, b0, a1, b1) in ((-0.17, 0.09, 0.17, 0.17), (-0.17, -0.17, 0.17, -0.09), (-0.17, -0.09, -0.09, 0.09), (0.09, -0.09, 0.17, 0.09)):
+            _bx(esc, M, a0, b0, 0.09, a1, b1, 0.11, c, emite=True, sesgo=0.1)          # relieve: cuadrado hueco
+    return _pt(M, 0, 0, 0)
+
+def agua_pozo_b(esc, x, z, s=1.0, brillo=1.0, col=(255, 40, 70)):
+    """agua que brilla en el pozo de pozo_b (mismo x, z, s). Devuelve la luz que sale del pozo."""
+    M = cadena(mover(x, 0, z), escala(s))
+    _bx(esc, M, -0.4, 0.83, -0.4, 0.4, 0.87, 0.4, _osc(col, 0.25 + 0.75 * brillo), emite=True, sesgo=0.06)
+    return Luz((x, 1.6 * s, z), col, 4.5 * s, fuerza=0.9 * brillo)
+
+def interior_pozo_b(esc, t=0.0, monedas=46, agua=(14, 96, 120), semilla=3, hondo=9.0, cara=None, cara_y=0.05, cara_s=0.5):
+    """el pozo por dentro: hueco cuadrado (x, z en -1.2..1.2) de bloques de piedra desde el agua (y=0) hasta hondo; agua llena de monedas
+    flotando. cara=avatar: una moneda más grande en el centro con su cara (a altura cara_y). Devuelve las luces."""
+    I = np.eye(4); A = 1.2; b = 0.8
+    for k in range(int(hondo / b)):
+        y0 = k * b; osc = 0.45 + 0.55 * (k / (hondo / b))
+        for i in range(3):
+            for lado in range(4):
+                col = _osc(PIEDRA[(i + k + lado) % 2] if (i + k) % 3 else (100, 98, 130), osc)
+                u0 = -A + i * b
+                if lado == 0: _bx(esc, I, u0, y0, -A - 0.3, u0 + b, y0 + b, -A, col)
+                if lado == 1: _bx(esc, I, u0, y0, A, u0 + b, y0 + b, A + 0.3, col)
+                if lado == 2: _bx(esc, I, -A - 0.3, y0, u0, -A, y0 + b, u0 + b, col)
+                if lado == 3: _bx(esc, I, A, y0, u0, A + 0.3, y0 + b, u0 + b, col)
+    _bx(esc, I, -A, -0.1, -A, A, 0.0, A, agua, emite=True)
+    r = np.random.default_rng(semilla)
+    for j in range(monedas):
+        mx, mz = r.uniform(-1.05, 1.05), r.uniform(-1.05, 1.05)
+        moneda_b(esc, mx, 0.03 + 0.015 * math.sin(t * 2 + j), mz, s=0.26, yaw=r.uniform(0, 3), inclina=-math.pi / 2 + r.uniform(-0.3, 0.3), brillo=0.55)
+    if cara is not None:
+        moneda_b(esc, 0.0, cara_y, 0.0, s=cara_s, yaw=0.0, inclina=-math.pi / 2, cara=cara)
+    return [Luz((0.0, hondo + 2.0, 0.0), (150, 160, 255), hondo + 6, fuerza=0.6), Luz((0.0, 1.2, 0.0), (255, 190, 80), 3.0, fuerza=0.6)]
+
+def rastro_agua_b(esc, puntos, col=(20, 70, 110)):
+    """charquitos de agua en el suelo, uno por punto (x, z), alternando a los lados como pasos"""
+    for j, (x, z) in enumerate(puntos):
+        dx = 0.22 * (1 if j % 2 else -1)
+        esc.add(plano(0.36, 0.5, col), mover(x + dx, 0.025, z), False, True, 1.5)
+
+def gotas_b(esc, x, z, t, alto=1.0, n=6, col=(110, 190, 240)):
+    """gotas que caen de alguien empapado (de las manos y la ropa) + un charco a sus pies"""
+    esc.add(plano(1.6, 1.3, (20, 70, 110)), mover(x, 0.025, z), False, True, 1.5)
+    for j in range(n):
+        f = (t * 1.6 + j / n) % 1.0
+        gx = x + (-0.62 if j % 2 else 0.62) * alto + 0.08 * math.sin(j * 3)
+        _bx(esc, np.eye(4), gx - 0.04, 0.8 * alto * (1 - f) + 0.02, z - 0.04 + 0.05 * (j % 3), gx + 0.04, 0.8 * alto * (1 - f) + 0.12, z + 0.04 + 0.05 * (j % 3),
+            col, emite=True, sesgo=0.1)
+
+def moneda_icono(img, cx, cy, r, cara=None, t=0.0, p=1.0, brillo=True):
+    """moneda de oro en 2D (octógono con canto, brillo que pasa) para primeros planos e interfaz; cara=avatar -> su cara de bloques en relieve"""
+    if p <= 0: return img
+    r = r * ease_back(clamp(p, 0, 1))
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    def octo(rr, dy=0):
+        return [(cx + rr * math.cos(math.pi / 8 + k * math.pi / 4), cy + dy + rr * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
+    d.polygon(octo(r, r * 0.12), fill=(120, 70, 10, 255))
+    d.polygon(octo(r), fill=ORO + (255,), outline=(90, 50, 10, 255), width=max(2, int(r * 0.06)))
+    d.polygon(octo(r * 0.78), fill=(230, 160, 30, 255))
+    if cara:
+        s = r * 0.5
+        d.rectangle((cx - s, cy - s, cx + s, cy + s), fill=tuple(cara["cabeza"]) + (255,), outline=(90, 50, 10, 255), width=max(2, int(r * 0.04)))
+        if cara.get("gorra"):
+            d.rectangle((cx - s * 1.08, cy - s * 1.05, cx + s * 1.08, cy - s * 0.55), fill=tuple(cara["gorra"]) + (255,), outline=(90, 50, 10, 255), width=max(2, int(r * 0.03)))
+            d.rectangle((cx - s * 0.2, cy - s * 0.62, cx + s * 1.25, cy - s * 0.45), fill=tuple(cara["gorra"]) + (255,))
+        e = s * 0.18
+        for dx in (-0.45, 0.45): d.rectangle((cx + dx * s - e * 0.7, cy - e * 0.4, cx + dx * s + e * 0.7, cy + e * 1.2), fill=(20, 16, 24, 255))
+        d.rectangle((cx - s * 0.36, cy + s * 0.48, cx + s * 0.36, cy + s * 0.6), fill=(20, 16, 24, 255))
+    else:
+        d.rectangle((cx - r * 0.12, cy - r * 0.42, cx + r * 0.12, cy + r * 0.42), fill=(255, 220, 90, 255))
+    if brillo:                                                                  # destello que cruza la moneda (recortado a la moneda)
+        u = (t * 0.8) % 1.6 - 0.3
+        bx = cx - r + 2 * r * u
+        hl = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(hl).polygon([(bx - r * 0.18, cy - r), (bx + r * 0.02, cy - r), (bx - r * 0.18, cy + r), (bx - r * 0.38, cy + r)], fill=(255, 255, 230, 110))
+        m = Image.new("L", img.size, 0); ImageDraw.Draw(m).polygon(octo(r), fill=255)
+        hl.putalpha(Image.fromarray(np.minimum(np.asarray(hl.getchannel("A")), np.asarray(m))))
+        lay.alpha_composite(hl)
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")
+
+def mas_uno(img, cam, pos, t, p=1.0, texto="+1", col=(255, 220, 40)):
+    """"+1" del juego con su moneda, que sube y se desvanece sobre pos (3D). p: 0-1 a lo largo de su vida (~1 s)"""
+    if p <= 0 or p >= 1: return img
+    q = proyectar(cam, pos)
+    if not q: return img
+    a = 1.0 - seg(p, 0.65, 1.0); y = q[1] - 140 * ease(p)
+    img = moneda_icono(img, q[0] - 55, y, 38, t=t, p=min(1, p * 4), brillo=False)
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.text((q[0] + 30, y), tr(texto), font=fj(78), fill=col + (int(255 * a),), anchor="mm", stroke_width=8, stroke_fill=(30, 16, 6, int(255 * a)))
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")

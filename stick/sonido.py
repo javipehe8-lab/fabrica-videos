@@ -371,6 +371,64 @@ def main(voz, out):
             if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.74, 0.7)
             if n == "final": put(sfx, rasgueo_(), a + 0.3, 0.5); put(sfx, coro(1.6), a + 0.6, 0.35)
             continue
+        # ---- En este pueblo… · 7 (El pozo) ----  sin música: viento, grillos, campana lejana, agua del pozo, gotas, el "+1" de moneda
+        #      del juego (dos notas inventadas) y un solo golpe (el giro); nada de golpes repetidos
+        if os.environ.get("EP") == "pueblo7":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 180, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * T(d))) * 0.11
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4300, 5300) * (np.sin(2 * np.pi * 17 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.6 * T(d)) > -0.3) * 0.04
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            def moneda_(grave=False):                                                                 # "+1" de moneda del juego: dos notas brillantes
+                xs = []
+                for f, d in (((987.8, 0.07), (1318.5, 0.22)) if not grave else ((659.3, 0.08), (622.3, 0.3))):
+                    tt = T(d); xs.append((np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt * 12) * 0.32)
+                return np.concatenate(xs)
+            def plof_():                                                                              # moneda que cae al agua, suave
+                tt = T(0.35); f = 900 * np.exp(-tt * 9) + 300
+                return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 14) * 0.25 + bp(rng.normal(0, 1, len(tt)), 600, 3000) * np.exp(-tt * 20) * 0.15)
+            def gotas_(d, cada=0.55):
+                x = np.zeros(int(SR * (d + 0.3))); j = 0
+                while j * cada < d:
+                    tt = T(0.12); f = 1400 + 500 * ((j * 7) % 3)
+                    y = np.sin(2 * np.pi * (f + 2500 * tt) * tt) * np.exp(-tt * 40) * 0.18
+                    i0 = int(SR * (j * cada + 0.13 * (j % 2))); x[i0:i0 + len(y)] += y[: len(x) - i0]; j += 1
+                return x
+            try: fr_ = [f["start"] + 0.12 for f in json.load(open(os.path.join(voz, "tiempos.json"), encoding="utf-8"))[s.get("voz", k)]["frases"]]
+            except Exception: fr_ = []
+            dentro = n in ("casa", "manana", "giro", "tres")
+            if n != "final": put(sfx, viento_(D), a, 0.35 if dentro else 0.8)
+            if not dentro and n != "final": put(sfx, grillos_(D), a, 0.9)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, gotas_(D), a + 0.3, 0.6); put(sfx, moneda_(True), a + 0.4, 0.5)
+            if n in ("uno", "dos", "tres"): put(sfx, pop_(), a + 0.05, 0.6)
+            if n == "uno":
+                b0 = fr_[1] if len(fr_) > 1 else 0.9
+                for j in range(4):
+                    tt = b0 + 0.6 + j * 0.62 + 0.55
+                    put(sfx, plof_(), a + tt, 0.5); put(sfx, moneda_(), a + tt + 0.03, 0.5)
+            if n == "dos":
+                put(sfx, gotas_(D * 0.6, 0.45), a + 0.4, 0.5)
+                if len(fr_) > 2: put(sfx, moneda_(True), a + fr_[2] - 0.3, 0.55); put(sfx, susurro(1.2), a + fr_[2] + 0.2, 0.3)
+            if n == "casa":
+                ta = (fr_[-1] if len(fr_) > 2 else 3.4) + 0.3
+                put(sfx, campana(2.4), a + 0.2, 0.25); put(sfx, sting(1.4) * 0.6, a + ta, 0.7); put(sfx, gotas_(max(0.3, D - ta), 0.4), a + ta + 0.1, 0.6)
+            if n == "tres":
+                put(sfx, gotas_(D, 0.7), a + 0.2, 0.45)
+                if len(fr_) > 2: put(sfx, moneda_(True), a + fr_[1] + 0.6, 0.55); put(sfx, susurro(1.4), a + fr_[2], 0.35)
+            if n == "manana":
+                if len(fr_) > 1: put(sfx, moneda_(True), a + fr_[-1] - 0.05, 0.55)
+            if n == "giro":
+                tm = (fr_[-1] if len(fr_) > 2 else 2.65) + 0.75
+                put(sfx, gotas_(D, 0.5), a + 0.1, 0.6)
+                put(sfx, impact(), a + tm, 0.8); put(sfx, sting(1.4) * 0.7, a + tm, 0.8)
+            if n == "razon":
+                for j in range(7): put(sfx, moneda_(j % 2 == 1), a + 0.3 + j * 0.45 + 0.5, 0.35)
+                tg = (fr_[-1] if len(fr_) > 2 else 4.4) + 0.5
+                put(sfx, coro(1.6), a + tg, 0.4)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.5)
+            continue
         # ---- En este pueblo… · 6 (No se saluda a los que llegan de noche) ----  sin música: viento entre pinos, grillos, campana lejana,
         #      pasos en la grava (suaves, agudos), el "¡hola!" del juego (dos notas inventadas) y un solo golpe (el giro)
         if os.environ.get("EP") == "pueblo6":
