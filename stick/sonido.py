@@ -1485,6 +1485,33 @@ def main(voz, out):
         #      sábana al sacudirte, el celular que vibra, pasos descalzos en la madera y un solo golpe (te aprieta la mano)
         # ---- 3AM · 61 (El reflejo de la abuela) ----  el peine raspando el pelo (agudo, a tirones), sollozos, la sábana
         #      que cae, golpecitos agudos en el vidrio (sin graves) y un solo golpe cuando se voltea
+        if os.environ.get("EP") == "3am62":
+            def solloza_(d):                               # una niña que llora detrás de la puerta (agudo, entrecortado)
+                tt = T(d); f = 620 + 60 * np.sin(2 * np.pi * 5.5 * tt) - 90 * ((tt * 1.3) % 1)
+                x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.35 + bp(rng.normal(0, 1, len(tt)), 900, 3000) * 0.5
+                return lp(x, 1800) * np.clip(np.sin(2 * np.pi * 1.3 * tt), 0, 1) ** 1.5 * 0.09
+            def cruje_(d=0.5):                             # escalón de madera que cruje
+                tt = T(d); f = 420 + 160 * np.sin(2 * np.pi * 3 * tt)
+                return bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (rng.random(len(tt)) > 0.4), 500, 2500) * np.sin(np.pi * tt / d) * 0.07
+            def llave_():                                  # la llave gira: dos clics metálicos
+                x = np.zeros(int(SR * 0.4))
+                for q, f0 in ((0.0, 2400), (0.18, 1700)):
+                    tt = T(0.12); i = int(SR * q); x[i:i + len(tt)] += (np.sin(2 * np.pi * f0 * tt) + 0.6 * rng.normal(0, 1, len(tt))) * np.exp(-tt * 70) * 0.35
+                return x
+            if n == "dos": put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7); put(sfx, cruje_(), a + D * 0.65, 0.7)
+            if n == "diente": put(sfx, chime(), a + 0.15, 0.35); put(sfx, ding(), a + 0.45, 0.35)
+            if n == "llama":
+                for q in (0.05, 0.22, 0.4): put(sfx, cruje_(0.45), a + D * q, 0.9)
+            if n == "brazo": put(sfx, whoosh(0.5), a, 0.3); put(sfx, susurro(1.4) * 0.12, a + D * 0.4, 0.3)
+            if n == "abre": put(sfx, sting(1.3), a + D * 0.14, 0.8); put(sfx, susurro(1.4) * 0.12, a + D * 0.45, 0.3)
+            if n == "llave":
+                put(sfx, whoosh(0.4), a, 0.35); put(sfx, llave_(), a + D * 0.26, 0.8)
+                put(sfx, solloza_(D * 0.55), a + D * 0.45, 0.9)
+            if n == "sonrie":
+                put(sfx, solloza_(D * 0.35), a, 0.5)
+                put(sfx, sting(1.4), a + D * 0.42, 0.9); put(sfx, boom(1.4, 60), a + D * 0.42, 0.45); put(sfx, buzz(D * 0.14) * 0.3, a + D * 0.86, 0.5)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, solloza_(D * 0.8), a + D * 0.1, 0.4)
+            continue
         if os.environ.get("EP") == "3am61":
             def peine_(d):                                 # púas del peine por el pelo: raspado agudo que va y viene
                 tt = T(d); return bp(rng.normal(0, 1, len(tt)), 2500, 7000) * np.clip(np.sin(2 * np.pi * 0.38 * tt), 0, 1) ** 2 * 0.09

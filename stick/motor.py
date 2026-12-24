@@ -524,3 +524,5 @@ EN.update({"Tía Rosa": "Aunt Rosa", "ahora": "now", "Ya llegué a mi casa, mijo
 EN.update({"Mamá": "Mom", "en casa": "at home", "Duérmete, mi amor.": "Go to sleep, sweetie.", "Paso a las diez.": "I'll come at ten.",
            "MAÑANA · 10:00": "TOMORROW · 10:00", "NO ENTRA": "SHE WON'T COME IN", "SI A LAS 3 VIENEN": "IF AT 3AM SOMEONE",
            "POR TI…": "COMES FOR YOU…", "¿TÚ HABRÍAS SALIDO?": "WOULD YOU GO OUT?"})
+EN.update({"ESA NOCHE": "THAT NIGHT", "snif…": "sniff…", "SI A LAS 3 HAY": "IF AT 3AM THERE ARE", "DOS HERMANITAS…": "TWO LITTLE SISTERS…",
+           "CUÉNTALES": "COUNT", "LOS DIENTES": "THEIR TEETH", "¿TÚ LE HABRÍAS ABIERTO?": "WOULD YOU HAVE OPENED?"})
