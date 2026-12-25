@@ -526,3 +526,5 @@ EN.update({"Mamá": "Mom", "en casa": "at home", "Duérmete, mi amor.": "Go to s
            "POR TI…": "COMES FOR YOU…", "¿TÚ HABRÍAS SALIDO?": "WOULD YOU GO OUT?"})
 EN.update({"ESA NOCHE": "THAT NIGHT", "snif…": "sniff…", "SI A LAS 3 HAY": "IF AT 3AM THERE ARE", "DOS HERMANITAS…": "TWO LITTLE SISTERS…",
            "CUÉNTALES": "COUNT", "LOS DIENTES": "THEIR TEETH", "¿TÚ LE HABRÍAS ABIERTO?": "WOULD YOU HAVE OPENED?"})
+EN.update({"AÑO NUEVO": "NEW YEAR'S", "12:00": "12:00", "la, la, la…": "la, la, la…", "SI A LAS 3 TE INVITAN": "IF AT 3AM THEY INVITE YOU",
+           "A LA RONDA…": "TO THE RING DANCE…", "NO DES": "DON'T GIVE", "LA MANO": "YOUR HAND"})

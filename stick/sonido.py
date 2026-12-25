@@ -1515,6 +1515,39 @@ def main(voz, out):
         #      sábana al sacudirte, el celular que vibra, pasos descalzos en la madera y un solo golpe (te aprieta la mano)
         # ---- 3AM · 61 (El reflejo de la abuela) ----  el peine raspando el pelo (agudo, a tirones), sollozos, la sábana
         #      que cae, golpecitos agudos en el vidrio (sin graves) y un solo golpe cuando se voltea
+        # ---- 3AM · 63 (La ronda de Año Nuevo) ----  cohetes lejanos (agudos, sin graves), una niña tarareando la ronda
+        #      afuera (melodía aguda), el vidrio que cruje bajo su mano y un solo golpe cuando la sombra abre los ojos
+        if os.environ.get("EP") == "3am63":
+            def tararea_(d, g=1.0):                       # "la, la, la…": voz de niña aguda, melodía de ronda en bucle
+                notas = [784, 659, 784, 659, 698, 784, 880, 784]
+                x = np.zeros(int(SR * d)); dn = 0.32
+                for i in range(int(d / dn)):
+                    tt = T(dn * 0.9); f = notas[i % len(notas)] * (1 + 0.004 * np.sin(2 * np.pi * 5 * tt))
+                    v = (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * tt / (dn * 0.9)) ** 0.6
+                    j = int(SR * i * dn); x[j:j + len(v)] += v[:len(x) - j]
+                return lp(x, 2500) * 0.08 * g
+            def cohete_():                                 # silbido que sube y chasquido lejano
+                tt = T(0.9); f = 1800 + 2200 * tt
+                x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 1.5) * 0.05
+                return np.concatenate([x, hp(rng.normal(0, 1, int(SR * 0.4)), 1500) * np.exp(-T(0.4) * 14) * 0.25])
+            def vidrio_(d=0.7):                            # mano que se arrastra en el vidrio (chirrido agudo)
+                tt = T(d); f = 1300 + 300 * np.sin(2 * np.pi * 2 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (rng.random(len(tt)) > 0.3), 900, 3500) * np.sin(np.pi * tt / d) * 0.08
+            if n == "dos": put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7); put(sfx, tararea_(D), a, 0.8)
+            if n == "ronda":
+                for q in (0.05, 0.35, 0.65): put(sfx, cohete_(), a + D * q, 0.6)
+                put(sfx, tararea_(D, 0.6), a, 0.6); put(sfx, chime(), a + 0.1, 0.3)
+            if n == "sombras":
+                for i in range(5): put(sfx, beep(0.05, 700 + i * 50), a + D * (0.03 + 0.065 * i), 0.35)
+                put(sfx, sting(1.3), a + D * 0.45, 0.8); put(sfx, susurro(1.4) * 0.12, a + D * 0.6, 0.3)
+            if n == "canta": put(sfx, tararea_(D), a, 0.9); put(sfx, whoosh(0.4), a, 0.3)
+            if n == "duerme": put(sfx, tararea_(D, 0.5), a, 0.6); put(sfx, susurro(1.4) * 0.1, a + D * 0.4, 0.3)
+            if n == "llama": put(sfx, sting(1.2) * 0.6, a + D * 0.05, 0.6); put(sfx, vidrio_(), a + D * 0.45, 0.9)
+            if n == "mano":
+                put(sfx, riser(D * 0.6), a, 0.4)
+                put(sfx, sting(1.4), a + D * 0.62, 0.9); put(sfx, boom(1.4, 60), a + D * 0.62, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, tararea_(D * 0.8, 0.4), a + D * 0.15, 0.4)
+            continue
         if os.environ.get("EP") == "3am62":
             def solloza_(d):                               # una niña que llora detrás de la puerta (agudo, entrecortado)
                 tt = T(d); f = 620 + 60 * np.sin(2 * np.pi * 5.5 * tt) - 90 * ((tt * 1.3) % 1)
