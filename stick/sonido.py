@@ -1517,6 +1517,29 @@ def main(voz, out):
         #      que cae, golpecitos agudos en el vidrio (sin graves) y un solo golpe cuando se voltea
         # ---- 3AM · 63 (La ronda de Año Nuevo) ----  cohetes lejanos (agudos, sin graves), una niña tarareando la ronda
         #      afuera (melodía aguda), el vidrio que cruje bajo su mano y un solo golpe cuando la sombra abre los ojos
+        # ---- 3AM · 64 (Papá llegó seco) ----  lluvia continua contra el vidrio (agudo, sin golpes), un trueno lejano
+        #      grave pero suelto (uno solo), la puerta que se abre, el clic metálico de la cadena, el celular que vibra y un
+        #      solo golpe en el giro (la cadena sigue puesta)
+        if os.environ.get("EP") == "3am64":
+            def lluvia_(d, g=1.0): return (hp(rng.normal(0, 1, int(SR * d)), 2500) * 0.045 + lp(rng.normal(0, 1, int(SR * d)), 900) * 0.03) * g
+            def trueno_(d=2.2):                            # retumbo lejano que se apaga (un solo trueno, no rítmico)
+                tt = T(d); return lp(rng.normal(0, 1, len(tt)), 260) * (1 - np.exp(-tt * 18)) * np.exp(-tt * 1.6) * 0.5
+            def cadena_():                                 # eslabones metálicos y un clic al entrar en el riel
+                x = bp(rng.normal(0, 1, int(SR * 0.35)), 2500, 7000) * (rng.random(int(SR * 0.35)) > 0.85) * 0.25
+                return np.concatenate([x, beep(0.03, 2400) * 1.4, beep(0.02, 3200)])
+            def vibra_(d=0.6):                             # el celular que vibra
+                tt = T(d); return np.sin(2 * np.pi * 180 * tt) * (np.sin(2 * np.pi * 6 * tt) > 0) * 0.06
+            if n == "dos": put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7); put(sfx, lluvia_(D), a, 1.0); put(sfx, static(0.12), a + 0.35, 0.3)
+            if n == "sale": put(sfx, lluvia_(D, 1.4), a, 1.0); put(sfx, whoosh(0.4), a + 0.1, 0.4); put(sfx, trueno_(), a + 3.1, 0.7)
+            if n == "cadena": put(sfx, lluvia_(D, 0.6), a, 1.0); put(sfx, cadena_(), a + D * 0.35, 0.9)
+            if n == "entra": put(sfx, lluvia_(D), a, 1.0); put(sfx, susurro(1.4) * 0.12, a + D * 0.45, 0.3)
+            if n == "mensaje": put(sfx, lluvia_(D, 0.7), a, 1.0); put(sfx, vibra_(), a + 0.15, 0.9); put(sfx, ding(), a + 0.3, 0.4)
+            if n == "abrazo": put(sfx, lluvia_(D, 0.6), a, 1.0); put(sfx, sting(1.2) * 0.5, a + D * 0.15, 0.5)
+            if n == "giro":
+                put(sfx, lluvia_(D, 0.4), a, 1.0); put(sfx, riser(D * 0.55), a, 0.4); put(sfx, metal(1.0) * 0.4, a + D * 0.15, 0.4)
+                put(sfx, sting(1.4), a + D * 0.6, 0.9); put(sfx, boom(1.4, 60), a + D * 0.6, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, lluvia_(D, 0.5), a, 1.0)
+            continue
         if os.environ.get("EP") == "3am63":
             def tararea_(d, g=1.0):                       # "la, la, la…": voz de niña aguda, melodía de ronda en bucle
                 notas = [784, 659, 784, 659, 698, 784, 880, 784]
