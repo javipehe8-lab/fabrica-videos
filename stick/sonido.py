@@ -275,6 +275,36 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 12 (La Pisadeira) ----  cuarto de una casa de Minas Gerais en Año Nuevo: fuegos artificiales lejanos, grillos,
+        #      la madera del techo que cruje, uñas que arañan, la respiración ahogada de la abuela. Un solo golpe (su voz); nada repetido
+        if os.environ.get("EP") == "leyenda12":
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.7 * T(d)) > -0.2) * 0.025
+            def fuegos_(d):
+                x = np.zeros(int(SR * d))
+                for j in range(int(d / 0.55)):
+                    tt = T(0.5); c = lp(rng.normal(0, 1, len(tt)), 700) * np.exp(-tt * 9) * 0.25 + hp(rng.normal(0, 1, len(tt)), 3000) * np.exp(-tt * 5) * 0.05 * (rng.random(len(tt)) > 0.9)
+                    i0 = int(SR * (j * 0.55 + 0.3 * rng.random())); x[i0:i0 + len(c)] += c[: len(x) - i0]
+                return x
+            def unas_(d, vol=0.12):                        # arañazos irregulares en la madera
+                x = np.zeros(int(SR * d))
+                for j in range(int(d / 0.4)):
+                    tt = T(0.25); c = bp(rng.normal(0, 1, len(tt)), 2500, 6000) * np.sin(np.pi * tt / 0.25) * vol * (0.6 + 0.6 * rng.random())
+                    i0 = int(SR * (j * 0.4 + 0.15 * rng.random())); x[i0:i0 + len(c)] += c[: len(x) - i0]
+                return x
+            def cruje_(d=1.0):
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 200, 900) * (np.sin(2 * np.pi * 23 * tt) > 0.6) * np.sin(np.pi * tt / d) * 0.12
+            ahogo_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 400, 1800) * np.abs(np.sin(2 * np.pi * 0.9 * T(d))) ** 3 * 0.08
+            if n not in ("giro",): put(sfx, grillos_(D), a, 0.8)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, ahogo_(D), a, 0.8); put(sfx, unas_(D * 0.6, 0.08), a + D * 0.3, 0.6)
+            if n == "cena": put(sfx, fuegos_(D), a, 0.7); put(sfx, campana(2.4), a + D * 0.4, 0.15)
+            if n == "regla": put(sfx, susurro(1.4), a + D * 0.4, 0.35); put(sfx, cruje_(1.2), a + D * 0.5, 0.6)
+            if n == "unas": put(sfx, unas_(D), a + D * 0.3, 1.0); put(sfx, cruje_(1.0), a + D * 0.1, 0.7); put(sfx, violines(1.4), a + D * 0.6, 0.25)
+            if n == "encima":
+                put(sfx, ahogo_(D), a, 1.0); put(sfx, unas_(D * 0.4, 0.06), a, 0.6)
+                put(sfx, impact(), a + D * 0.36, 1.0); put(sfx, coro(1.6), a + D * 0.6, 0.4)
+            if n == "giro": put(sfx, caida(1.8), a + D * 0.45, 0.4); put(sfx, unas_(1.2, 0.07), a + D * 0.55, 0.6); put(sfx, sting(1.2) * 0.6, a + D * 0.8, 0.7)
+            if n == "final": put(sfx, unas_(D, 0.05), a + 0.3, 0.5)
+            continue
         # ---- Leyendas · 11 (La Patasola) ----  finca cafetera de noche: grillos y ranas, viento entre los cafetos, el roce de las
         #      hojas cuando ella se mueve, brincos sueltos en la tierra, el fogón que crepita. Un solo golpe (su voz); nada repetido
         if os.environ.get("EP") == "leyenda11":

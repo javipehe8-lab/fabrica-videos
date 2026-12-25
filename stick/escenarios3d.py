@@ -2720,14 +2720,14 @@ def tijeras(esc, x, y, z, yaw=0.0, s=1.0, abiertas=0.35):
         esc.add(caja(0.06 * s, 0.012 * s, 0.07 * s, (24, 22, 26)), cadena(M, mover(sgn * 0.018 * s, 0, 0.06 * s)), sesgo=0.06)   # ojo
     esc.add(caja(0.02 * s, 0.016 * s, 0.02 * s, (120, 120, 130)), mover(x, y + 0.012, z), sesgo=0.08)
 
-def cuarto_antigua(esc, dia=0.0, atardecer=0.0, vela_on=1.0, t=0.0, ocupada=True, revuelta=0.0, con_tijeras=True):
+def cuarto_antigua(esc, dia=0.0, atardecer=0.0, vela_on=1.0, t=0.0, ocupada=True, revuelta=0.0, con_tijeras=True, pared=PARED_ANT, cielo=None):
     """cuarto de una casa colonial de Antigua: paredes de cal color terracota, vigas de madera, cama colonial, mesita con vela,
     ventana con reja de madera (noche, día o atardecer), crucifijo y espejo. Devuelve (luces, posición de la llama)."""
-    habitacion(esc, -2.4, 2.4, -3.2, 2.4, alto=3.0, col_pared=PARED_ANT, suelo=PISO_ANT, techo=(76, 52, 40), div=6)
+    habitacion(esc, -2.4, 2.4, -3.2, 2.4, alto=3.0, col_pared=pared, suelo=PISO_ANT, techo=(76, 52, 40), div=6)
     for k in range(5): _caja_en(esc, -2.4, 2.8, -3.0 + k * 1.2, 2.4, 2.95, -2.82 + k * 1.2, MADERA_ANT)        # vigas
     _caja_en(esc, -2.39, 0, -3.19, 2.39, 0.22, -3.15, (120, 60, 44))                                          # zócalo
     noche, dorado, claro = np.array((16, 26, 58)), np.array((250, 150, 70)), np.array((206, 226, 246))
-    cielo = noche * (1 - dia) * (1 - atardecer) + claro * dia + dorado * atardecer * (1 - dia)
+    cielo = np.array(cielo, float) if cielo is not None else noche * (1 - dia) * (1 - atardecer) + claro * dia + dorado * atardecer * (1 - dia)
     _caja_en(esc, -2.4, 1.0, -1.7, -2.37, 2.4, -0.3, tuple(int(v) for v in cielo), emite=True)               # ventana
     for k in range(7):                                                                                       # reja de madera
         zk = -1.7 + 0.1 + k * 0.2
@@ -3467,4 +3467,207 @@ def madre_finca(esc, x, z, yaw=0.0, y=0.0, t=0.0, patasola=0.0, una=None, salto=
 def camilo(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0):
     """Camilo (recolector, 25 años): camisa clara, pantalón oscuro, sombrero aguadeño. Devuelve la matriz de la cabeza."""
     cab, _ = campesino(esc, p, x, z, yaw=yaw, cara=cara, y=y, camisa=(206, 198, 180), pantalon=(52, 50, 58), piel=(186, 138, 104))
+    return cab
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 12 (La Pisadeira): casa colonial de Minas Gerais en Año Nuevo, la abuela en la cama y la vieja de uñas largas ----------
+# Reutiliza cuarto_antigua(pared=PARED_MINAS) (cama colonial en CAMA_X, z CAMA_Z0..CAMA_Z1; mesita en MESITA).
+#     abuela_cama(esc, t, ojos=1, susto=1)              # la abuela acostada boca arriba (devuelve el centro de la cara)
+#     criatura_pisadeira(esc, x, y, z, yaw, t=t)        # vieja flaca en cuclillas (y = altura del asiento), uñas largas, ojos que brillan
+#     nieta_minas(esc, p, x, z, yaw, vela_=True, t=t)    # la nieta (veintitantos) en pijama con una vela
+#     abuela_pie(esc, p, x, z, yaw, brillo=0, plato_=True)   # la abuela de pie con un plato enorme
+# =====================================================================================================
+PARED_MINAS = (212, 204, 186)
+PIEL_PISA = (184, 186, 166)
+TRAPO_PISA = (44, 40, 38)
+PELO_PISA = (170, 168, 160)
+UNA_PISA = (150, 128, 70)
+PIEL_CIDA = (190, 142, 112)
+PELO_CIDA = (176, 172, 168)
+CAMISON_CIDA = (214, 206, 226)
+POS_PECHO = (CAMA_X, 0.86, -2.38)          # donde se sienta la Pisadeira (sobre el pecho de la abuela)
+
+BANDERAS["BR"] = ("h", [(0, 156, 59)], [1])
+
+_bandera_prev_br = bandera
+def bandera(img, pais, x, y, w, ondea=0.0, t=0.0):
+    """como antes, con el rombo amarillo y el círculo azul de Brasil"""
+    if pais != "BR": return _bandera_prev_br(img, pais, x, y, w, ondea, t)
+    h = int(w * 2 / 3)
+    from PIL import Image as _I
+    fl = _I.new("RGB", (w, h), (0, 156, 59)); d = ImageDraw.Draw(fl)
+    m = w * 0.085
+    d.polygon([(m, h / 2), (w / 2, m * 0.8), (w - m, h / 2), (w / 2, h - m * 0.8)], fill=(255, 223, 0))
+    r = h * 0.25
+    d.ellipse((w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r), fill=(0, 39, 118))
+    d.arc((w / 2 - r * 1.6, h / 2 - r * 0.35, w / 2 + r * 1.6, h / 2 + r * 2.6), 235, 305, fill=(255, 255, 255), width=max(2, int(h * 0.045)))
+    if ondea:
+        a = np.asarray(fl).copy(); out = np.zeros_like(a)
+        for i in range(w):
+            dy = int(ondea * h * 0.06 * math.sin(i / w * 2 * math.pi + t * 4))
+            out[:, i] = np.roll(a[:, i], dy, axis=0)
+        fl = _I.fromarray(out)
+    img.paste(fl, (int(x), int(y)))
+    ImageDraw.Draw(img).rectangle((x - 3, y - 3, x + w + 3, y + h + 3), outline=(0, 0, 0), width=6)
+    return h
+
+def abuela_cama(esc, t=0.0, ojos=1.0, susto=0.0, x=CAMA_X, gira=0.0, tilt=0.35, tiembla=0.0):
+    """la abuela Cida acostada boca arriba (tapada con la manta), pelo canoso suelto sobre la almohada, arrugas.
+    ojos: 0 dormida, 1 abiertos de par en par (paralizada). susto: boca abierta sin poder gritar. Devuelve el centro de la cara."""
+    cx, cy, cz = x, POS_CARA_CAMA[1], POS_CARA_CAMA[2]
+    g = gira + tiembla * 0.04 * math.sin(t * 37)
+    H_ = cadena(mover(cx, cy, cz), rot_z(-g), rot_x(-math.pi / 2 + tilt))
+    esc.add(esfera(0.1, PIEL_CIDA, 1), cadena(H_, escala(0.9, 1.1, 0.95)))
+    esc.add(esfera(0.106, PELO_CIDA, 1), cadena(H_, mover(0, 0.04, -0.045), escala(0.99, 1.02, 0.85)), sesgo=-0.01)
+    _caja_en(esc, cx - 0.24, 0.7, cz - 0.32, cx + 0.24, 0.72, cz - 0.02, PELO_CIDA, sesgo=0.01)                  # pelo suelto en la almohada
+    esc.add(caja(0.42, 0.11, 0.2, CAMISON_CIDA), mover(cx, 0.69, cz + 0.22), sesgo=0.0)                             # hombros (camisón)
+    rx, ry, rz = 0.09, 0.11, 0.095
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        ox, oy = dx * 0.034, 0.014
+        if ojos < 0.3:
+            add(caja(0.036, 0.008, 0.008, (50, 30, 26)), ox, oy, 0.0)
+        else:
+            add(caja(0.036, 0.016 + 0.014 * ojos, 0.008, (246, 242, 232)), ox, oy, 0.0, sesgo=0.07)                # ojo muy abierto
+            add(caja(0.009, 0.009, 0.008, (14, 10, 8)), ox + 0.004 * math.sin(t * 23), oy, 0.003, sesgo=0.09)       # pupila pequeña que tiembla
+        add(caja(0.038, 0.006, 0.006, (120, 114, 110)), ox, oy + 0.03 + 0.008 * susto, 0.0, rz_=-dx * 0.25 * susto, sesgo=0.07)   # cejas canosas
+        add(caja(0.03, 0.004, 0.004, (150, 100, 84)), ox, oy - 0.022, 0.0, sesgo=0.05)                            # ojeras / arrugas
+        add(caja(0.004, 0.03, 0.004, (150, 100, 84)), dx * 0.045, -0.045, 0.0, rz_=dx * 0.3, sesgo=0.05)             # surcos de la boca
+    add(caja(0.016, 0.034, 0.012, tuple(int(v * 0.93) for v in PIEL_CIDA)), 0, -0.012, 0.006)                       # nariz
+    add(caja(0.032, 0.008 + 0.03 * susto, 0.008, (120, 60, 60) if susto < 0.3 else (34, 10, 10)), 0, -0.056, 0.0)    # boca
+    for k in range(3): add(caja(0.05, 0.003, 0.004, (156, 108, 92)), 0, 0.06 + k * 0.012, 0.0, sesgo=0.05)            # arrugas de la frente
+    return tuple((H_ @ np.array([0, 0, 0.1, 1.0]))[:3])
+
+def criatura_pisadeira(esc, x, y, z, yaw=0.0, alto=1.0, t=0.0, ojos=1.0, sonrisa=0.7, boca=0.0, inclina=0.0, gira=0.0,
+                       manos=None, mira=(0.0, 0.0), dedos=0.0):
+    """La Pisadeira: vieja flaquísima en cuclillas (las rodillas por encima de los hombros), piel gris verdosa, trapo oscuro,
+    pelo canoso largo y ralo, nariz ganchuda, ojos amarillos que brillan y una sonrisa de dientes torcidos; dedos larguísimos
+    con uñas amarillas. (x, y, z) = punto donde se sienta. manos: (mano_izq, mano_der) en el mundo, o None (sobre las rodillas).
+    dedos: 0-1, los dedos se mueven/tamborilean. Devuelve (centro de la cara, matriz de la cabeza)."""
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(alto))
+    def P(a, b, c): return tuple((base @ np.array([a, b, c, 1.0]))[:3])
+    A = alto
+    # piernas en cuclillas: pies a los lados, rodillas altas
+    for lado in (-1, 1):
+        cad, rod, pie = P(lado * 0.09, 0.03, -0.02), P(lado * 0.2, 0.42, 0.2), P(lado * 0.24, -0.12, 0.12)
+        segmento(esc, cad, rod, 0.05 * A, 0.035 * A, PIEL_PISA); segmento(esc, rod, pie, 0.035 * A, 0.025 * A, PIEL_PISA)
+        esc.add(esfera(0.04 * A, tuple(int(v * 0.9) for v in PIEL_PISA), 1), mover(*rod))
+        esc.add(caja(0.07 * A, 0.035 * A, 0.16 * A, tuple(int(v * 0.85) for v in PIEL_PISA)), cadena(base, mover(lado * 0.24, -0.13, 0.17)))
+        for f in range(3): segmento(esc, P(lado * 0.24 + (f - 1) * 0.022, -0.13, 0.24), P(lado * 0.24 + (f - 1) * 0.026, -0.15, 0.3), 0.008 * A, 0.004 * A, UNA_PISA, n=3)
+    # trapo/falda raída y torso encorvado hacia delante
+    esc.add(esfera(0.13 * A, TRAPO_PISA, 1), cadena(base, mover(0, 0.06, -0.02), escala(1.1, 0.6, 1.0)))
+    for k in range(7):
+        a = -1.2 + k * 0.4
+        esc.add(caja(0.06 * A, 0.16 * A, 0.01 * A, TRAPO_PISA), cadena(base, mover(0.13 * math.sin(a), -0.02, -0.02 + 0.12 * math.cos(a)), rot_y(a), rot_x(0.3)))
+    cuello = (0, 0.5, 0.12 + 0.06 * inclina)
+    segmento(esc, P(0, 0.05, -0.03), P(*cuello), 0.09 * A, 0.07 * A, TRAPO_PISA, n=7)
+    for lado in (-1, 1): esc.add(esfera(0.045 * A, TRAPO_PISA, 1), mover(*P(lado * 0.1, 0.45, 0.08)))             # hombros huesudos
+    segmento(esc, P(*cuello), P(0, 0.58, 0.17 + 0.08 * inclina), 0.03 * A, 0.03 * A, PIEL_PISA)
+    H_ = cadena(base, mover(0, 0.66, 0.2 + 0.1 * inclina), rot_y(gira), rot_x(0.25 * inclina), rot_z(0.06 * math.sin(t * 1.1)))
+    esc.add(esfera(0.1, PIEL_PISA, 1), cadena(H_, escala(0.85, 1.12, 0.9)))
+    rx, ry, rz = 0.085, 0.112, 0.09
+    def S(xl, yl): return rz * math.sqrt(max(0.0, 1 - (xl / rx) ** 2 - (yl / ry) ** 2))
+    def add(m, xl, yl, dz=0.0, rz_=0.0, emite=False, sesgo=0.06):
+        esc.add(m, cadena(H_, mover(xl, yl, S(xl, yl) + dz), rot_z(rz_)), emite=emite, sesgo=sesgo)
+    for dx in (-1, 1):
+        ox, oy = dx * 0.033, 0.02
+        add(caja(0.052, 0.044, 0.008, (10, 8, 6)), ox, oy, -0.003, emite=True, sesgo=0.035)                     # cuencas hundidas
+        add(caja(0.036, 0.028, 0.008, tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 226, 90))), ox + mira[0] * 0.006, oy + mira[1] * 0.004, 0.002, emite=True, sesgo=0.07)
+        add(caja(0.01, 0.022, 0.008, (12, 4, 2)), ox + mira[0] * 0.008, oy + mira[1] * 0.004, 0.005, emite=True, sesgo=0.09)   # pupila de gato
+        add(caja(0.05, 0.01, 0.01, (90, 92, 84)), ox, oy + 0.032, 0.002, rz_=dx * 0.4, sesgo=0.08)                # cejas fruncidas
+        add(caja(0.012, 0.045, 0.006, tuple(int(v * 0.72) for v in PIEL_PISA)), dx * 0.058, -0.03, -0.004, sesgo=0.04)   # mejillas hundidas
+        esc.add(caja(0.02, 0.06, 0.02, PIEL_PISA), cadena(H_, mover(dx * 0.088, 0.01, -0.01), rot_z(-dx * 0.25)))       # orejas largas
+        add(caja(0.006, 0.006, 0.006, (70, 60, 40)), dx * 0.02, 0.07, 0.0, sesgo=0.05)                              # verrugas
+    esc.add(caja(0.022, 0.06, 0.03, tuple(int(v * 0.95) for v in PIEL_PISA)), cadena(H_, mover(0, -0.01, rz + 0.012), rot_x(0.35)))   # nariz ganchuda
+    esc.add(caja(0.018, 0.022, 0.03, tuple(int(v * 0.9) for v in PIEL_PISA)), cadena(H_, mover(0, -0.04, rz + 0.026), rot_x(-0.6)))
+    ancho = 0.03 + 0.032 * sonrisa
+    my = -0.066
+    hb = 0.012 + 0.03 * boca
+    add(caja(ancho * 2, hb + 0.01 * sonrisa, 0.008, (24, 6, 6)), 0, my, 0.0, emite=True, sesgo=0.06)                  # boca
+    nd = int(5 + 3 * sonrisa)
+    for i in range(nd):                                                                                      # dientes torcidos y amarillos
+        if i in (1, nd - 2): continue
+        xl = -ancho + (i + 0.5) * 2 * ancho / nd
+        curva = 0.014 * (xl / max(ancho, 1e-3)) ** 2 * sonrisa
+        for dy, hg in ((hb * 0.35, 0.013), (-hb * 0.45, 0.01)):
+            add(caja(2 * ancho / nd * 0.7, hg, 0.008, (220, 206, 150)), xl, my + dy + curva, 0.003, rz_=0.2 * math.sin(i * 2.7), sesgo=0.1)
+    add(caja(0.03, 0.02, 0.008, tuple(int(v * 0.85) for v in PIEL_PISA)), 0, -0.1, -0.003, sesgo=0.04)               # barbilla puntiaguda
+    # pelo canoso largo y ralo: mechones que caen por la espalda y los lados de la cara
+    esc.add(esfera(0.104, PELO_PISA, 1), cadena(H_, mover(0, 0.035, -0.03), escala(0.9, 1.05, 0.9)), sesgo=-0.01)
+    N = 16
+    for i in range(N):
+        a = math.pi + (i / (N - 1) - 0.5) * 2 * 2.0
+        p0 = H_ @ np.array([0.092 * math.sin(a), 0.06, 0.085 * math.cos(a) - 0.02, 1.0])
+        larg = 0.38 + 0.12 * math.sin(i * 2.3)
+        p1 = p0[:3] + np.array([0.06 * math.sin(a) + 0.02 * math.sin(t * 1.5 + i), -larg, 0.05 * math.cos(a) - 0.04])
+        c_ = PELO_PISA if i % 3 else (120, 118, 112)
+        segmento(esc, tuple(p0[:3]), tuple(p1), 0.011, 0.004, c_, n=3)
+    # brazos larguísimos y huesudos, dedos muy largos con uñas amarillas
+    for j, lado in enumerate((-1, 1)):
+        hom = P(lado * 0.12, 0.46, 0.08)
+        if manos is not None:
+            mano = tuple(manos[j])
+            codo = tuple((np.array(hom) + np.array(mano)) / 2 + np.array([0, 0.12, 0]) + (np.array(P(lado, 0, 0)) - np.array(P(0, 0, 0))) * 0.12)
+        else:
+            mano, codo = P(lado * 0.17, 0.45, 0.33), P(lado * 0.27, 0.28, 0.16)
+        segmento(esc, hom, codo, 0.026 * A, 0.02 * A, PIEL_PISA); segmento(esc, codo, mano, 0.02 * A, 0.018 * A, PIEL_PISA)
+        esc.add(esfera(0.025 * A, PIEL_PISA, 1), mover(*codo)); esc.add(esfera(0.03 * A, PIEL_PISA, 1), mover(*mano))
+        dv = np.array(mano) - np.array(codo); dv /= max(1e-6, np.linalg.norm(dv))
+        lat = np.cross(dv, np.array([0, 1.0, 0])); lat /= max(1e-6, np.linalg.norm(lat))
+        for f in range(4):
+            mv = dedos * 0.03 * math.sin(t * 9 + f * 1.4 + lado)
+            off = lat * (f - 1.5) * 0.017 * A
+            p1 = np.array(mano) + off + dv * 0.1 * A + np.array([0, -0.04 + mv, 0])
+            p2 = p1 + dv * 0.08 * A + np.array([0, -0.05 + mv, 0])
+            segmento(esc, tuple(np.array(mano) + off), tuple(p1), 0.008 * A, 0.006 * A, PIEL_PISA, n=3, sesgo=0.06)
+            segmento(esc, tuple(p1), tuple(p2), 0.006 * A, 0.005 * A, PIEL_PISA, n=3, sesgo=0.06)
+            segmento(esc, tuple(p2), tuple(p2 + dv * 0.06 * A + np.array([0, -0.035, 0])), 0.006 * A, 0.0015 * A, UNA_PISA, n=3, sesgo=0.08)   # uña
+    return tuple((H_ @ np.array([0, 0, 0.1, 1.0]))[:3]), H_
+
+def pelo_nieta(col=(34, 22, 18)):
+    """extra_cabeza: melena oscura por los hombros con raya al medio"""
+    def f(e, cab, u):
+        e.add(esfera(u(26), col, 1), cadena(cab, mover(0, u(7), -u(6)), escala(1.02, 0.95, 0.95)), sesgo=-0.01)
+        e.add(caja(u(50), u(40), u(18), col), cadena(cab, mover(0, -u(16), -u(12))), sesgo=-0.01)
+    return f
+
+def nieta_minas(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, vela_=True, t=0.0):
+    """la nieta Bia (unos 25 años): pijama azul claro, melena oscura; con vela_ sostiene una vela delante del pecho.
+    Devuelve (matriz de la cabeza, luz de la vela o None)."""
+    cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(120, 156, 200), piel=(176, 128, 96), pantalon=(96, 126, 170), cara=cara,
+                 extra_cabeza=pelo_nieta())
+    if not vela_: return cab, None
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    pv = tuple((M @ np.array([0.0, 1.05, 0.3, 1.0]))[:3])
+    esc.add(prisma(0.06, 0.06, 0.015, (200, 190, 170), n=10), mover(pv[0], pv[1] - 0.01, pv[2]))                   # platito
+    vela(esc, pv[0], pv[1], pv[2], alto=0.12, r=0.025, llama=1.0, t=t)
+    return cab, Luz((pv[0], pv[1] + 0.18, pv[2]), (255, 180, 110), 3.6, fuerza=0.9)
+
+def plato_comida(esc, x, y, z, s=1.0):
+    """plato hondo enorme lleno: arroz, frijoles negros y un trozo de carne (la comida de Año Nuevo)"""
+    esc.add(prisma(0.2 * s, 0.14 * s, 0.05 * s, (236, 232, 222), n=14), mover(x, y, z), sesgo=0.02)
+    esc.add(esfera(0.15 * s, (240, 236, 220), 1), cadena(mover(x - 0.04 * s, y + 0.05 * s, z), escala(1.0, 0.45, 1.0)), sesgo=0.03)   # arroz
+    esc.add(esfera(0.1 * s, (40, 26, 22), 1), cadena(mover(x + 0.07 * s, y + 0.06 * s, z + 0.03 * s), escala(1.0, 0.5, 1.0)), sesgo=0.04)   # frijoles
+    esc.add(caja(0.1 * s, 0.05 * s, 0.07 * s, (130, 66, 40)), cadena(mover(x - 0.02 * s, y + 0.11 * s, z - 0.05 * s), rot_y(0.4)), sesgo=0.05)
+
+def abuela_pie(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, brillo=0.0, plato_=True):
+    """la abuela Cida de pie: vestido de flores, delantal, pelo canoso en moño. brillo: los ojos se vuelven amarillos y brillan.
+    Con plato_ lleva el plato enorme delante. Devuelve la matriz de la cabeza."""
+    def extra(e, cab, u):
+        e.add(esfera(u(26), PELO_CIDA, 1), cadena(cab, mover(0, u(6), -u(5)), escala(1.0, 0.95, 0.95)), sesgo=-0.01)
+        e.add(esfera(u(12), PELO_CIDA, 1), cadena(cab, mover(0, u(6), -u(26))), sesgo=0.01)
+        if brillo > 0:
+            for dx in (-1, 1):
+                e.add(caja(u(9), u(6), u(3), tuple(int(v * brillo) for v in (255, 220, 80))), cadena(cab, mover(dx * u(12), u(4), u(20))), emite=True, sesgo=0.12)
+    cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(60, 96, 140), piel=PIEL_CIDA, pantalon=(60, 96, 140), cara=cara, extra_cabeza=extra)
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    esc.add(caja(0.36, 0.5, 0.02, (232, 226, 210)), cadena(M, mover(0, 0.62, 0.115)), sesgo=0.03)               # delantal
+    for k in range(9):                                                                                       # flores del vestido
+        esc.add(caja(0.035, 0.035, 0.01, (230, 200, 90) if k % 2 else (220, 90, 110)), cadena(M, mover(-0.13 + (k % 3) * 0.13, 0.95 + (k // 3) * 0.12, 0.105)), sesgo=0.05)
+    if plato_:
+        pp = tuple((M @ np.array([0.0, 0.98, 0.34, 1.0]))[:3])
+        plato_comida(esc, *pp, s=1.0)
     return cab
