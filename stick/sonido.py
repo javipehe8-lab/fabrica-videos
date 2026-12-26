@@ -1577,6 +1577,27 @@ def main(voz, out):
         # ---- 3AM · 64 (Papá llegó seco) ----  lluvia continua contra el vidrio (agudo, sin golpes), un trueno lejano
         #      grave pero suelto (uno solo), la puerta que se abre, el clic metálico de la cadena, el celular que vibra y un
         #      solo golpe en el giro (la cadena sigue puesta)
+        # ---- 3AM · 65 (El reflejo de tu hermanito) ----  el agua de la llave (agudo, continuo), el cepillo raspando los
+        #      dientes a tirones, el zumbido del fluorescente, la toalla, un "shh" y un solo golpe en el giro (tu reflejo)
+        if os.environ.get("EP") == "3am65":
+            def agua_(d, g=1.0): return (hp(rng.normal(0, 1, int(SR * d)), 3000) * 0.04 + bp(rng.normal(0, 1, int(SR * d)), 800, 2500) * 0.02) * g
+            def cepillo_(d, g=1.0):                        # raspado rápido del cepillo (agudo, sin graves)
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 2500, 7000) * (0.5 + 0.5 * np.sin(2 * np.pi * 4.8 * tt) ** 2) * 0.09 * g
+            def tubo_(d, g=1.0):                           # zumbido del fluorescente
+                tt = T(d); return (np.sin(2 * np.pi * 120 * tt) * 0.3 + np.sin(2 * np.pi * 240 * tt) * 0.15) * 0.04 * g
+            def toalla_(d=1.2):                            # roce de la toalla
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 600, 3000) * np.sin(np.pi * tt / d) * 0.06
+            if n == "espejo": put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7); put(sfx, cepillo_(D), a, 0.8); put(sfx, tubo_(D), a, 1.0)
+            if n == "muecas": put(sfx, chime(), a + 0.1, 0.3); put(sfx, whoosh(0.4), a + D * 0.15, 0.3); put(sfx, beep(0.08, 1500), a + D * 0.62, 0.4)
+            if n == "agua": put(sfx, agua_(D), a, 1.0); put(sfx, cepillo_(D, 0.7), a, 0.7); put(sfx, tubo_(D, 1.4), a, 1.0); put(sfx, static(0.1), a + 0.9, 0.3)
+            if n == "seca": put(sfx, cepillo_(D, 0.8), a, 0.8); put(sfx, toalla_(), a + D * 0.25, 0.9); put(sfx, tubo_(D), a, 1.0)
+            if n == "saluda": put(sfx, cepillo_(D, 0.5), a, 0.6); put(sfx, sting(1.2) * 0.5, a + D * 0.4, 0.6); put(sfx, tubo_(D), a, 1.0)
+            if n == "contestas": put(sfx, cepillo_(D, 0.4), a, 0.5); put(sfx, susurro(1.4) * 0.12, a + D * 0.3, 0.3); put(sfx, tubo_(D), a, 1.0)
+            if n == "giro":
+                put(sfx, whoosh(0.4), a, 0.5); put(sfx, riser(3.4), a + 0.2, 0.4)
+                put(sfx, sting(1.4), a + 3.55, 0.9); put(sfx, boom(1.4, 60), a + 3.55, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, tubo_(D), a, 1.0)
+            continue
         if os.environ.get("EP") == "3am64":
             def lluvia_(d, g=1.0): return (hp(rng.normal(0, 1, int(SR * d)), 2500) * 0.045 + lp(rng.normal(0, 1, int(SR * d)), 900) * 0.03) * g
             def trueno_(d=2.2):                            # retumbo lejano que se apaga (un solo trueno, no rítmico)
