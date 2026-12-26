@@ -1232,3 +1232,107 @@ def mas_uno(img, cam, pos, t, p=1.0, texto="+1", col=(255, 220, 40)):
     d.text((q[0] + 30, y), tr(texto), font=fj(78), fill=col + (int(255 * a),), anchor="mm", stroke_width=8, stroke_fill=(30, 16, 6, int(255 * a)))
     img = img.convert("RGBA"); img.alpha_composite(lay)
     return img.convert("RGB")
+
+# =====================================================================================================
+# FOTOS DE BLOQUES (En este pueblo… 8, "Las fotos de grupo", 26/12/2026). Reutilizable:
+#   camara_b(esc, x, y, z, yaw, s, flash=0-1)          # cámara de fotos de bloques (diseño propio) con flash que se enciende
+#   con_camara(esc, av, x, z, yaw, alta=False, flash)    # avatar sujetando la cámara (alta=True: a la cara, haciendo la foto)
+#   banderines_b(esc, x0, x1, z, y, t)                   # guirnalda de banderines de colores (fiesta del pueblo)
+#   cocina_b(esc, t, luz)                                # cocina de bloques (sala_b sin muebles + encimera, fogones, nevera, alacena)
+#   foto_polaroid(img, foto, cx, cy, w, ang, p, pie)     # foto instantánea 2D con marco blanco, sombra y pie escrito
+#   AV_MAMA_OTRA (el doble de mamá: ojos que brillan y sonrisa ancha) · AV_FORASTEROS (los dos de la foto)
+# =====================================================================================================
+AV_MAMA_OTRA = dict(AV_MAMA, cabeza=(226, 196, 176), cara="censo")
+AV_FORASTEROS = [dict(cabeza=(206, 212, 226), torso=(236, 230, 214), brazos=(236, 230, 214), piernas=(60, 58, 80), cara="censo", gorra=(40, 36, 60), mangas=True),
+                 dict(cabeza=(210, 206, 222), torso=(214, 70, 90), brazos=(214, 70, 90), piernas=(236, 230, 214), cara="censo", gorra=None, mangas=True)]
+BANDERINES = [ROSA, AMARILLO, CIAN, LIMA, NARANJA, MORADO]
+
+def camara_b(esc, x, y, z, yaw=0.0, s=1.0, flash=0.0, col=(36, 30, 44), franja=(230, 40, 70)):
+    """cámara de fotos de bloques (mira a +z local): cuerpo, franja de color, objetivo con cristal, visor y flash que se enciende (0-1).
+    Devuelve la posición del flash (para poner una luz)."""
+    M = cadena(mover(x, y, z), rot_y(yaw), escala(s))
+    _bx(esc, M, -0.32, -0.2, -0.12, 0.32, 0.2, 0.12, col, sesgo=0.05)
+    _bx(esc, M, -0.33, -0.05, -0.13, 0.33, 0.05, 0.13, franja, sesgo=0.06)
+    _bx(esc, M, -0.13, -0.13, 0.12, 0.13, 0.13, 0.26, (70, 66, 80), sesgo=0.08)
+    _bx(esc, M, -0.08, -0.08, 0.26, 0.08, 0.08, 0.28, (90, 150, 230), emite=True, sesgo=0.1)
+    _bx(esc, M, 0.14, 0.2, -0.06, 0.26, 0.26, 0.06, (60, 56, 70), sesgo=0.07)                     # disparador
+    fc = _osc((255, 255, 240), 0.35 + 0.65 * flash)
+    _bx(esc, M, -0.3, 0.1, 0.12, -0.16, 0.18, 0.15, fc, emite=True, sesgo=0.1)
+    return _pt(M, -0.23, 0.14, 0.4)
+
+def con_camara(esc, av, x, z, yaw=0.0, alta=False, flash=0.0, alto=1.0, cabeza_yaw=0.0, cabeza_inc=0.0):
+    """avatar sujetando la cámara con las dos manos: al pecho (alta=False) o delante de la cara, haciendo la foto (alta=True).
+    Devuelve (info del avatar, posición del flash)."""
+    inf = avatar_bloque(esc, av, x, z, yaw=yaw, pose=dict(mesa=1.75 if alta else 1.05), alto=alto, cabeza_yaw=cabeza_yaw, cabeza_inc=cabeza_inc)
+    M = cadena(mover(x, 0, z), rot_y(yaw), escala(alto))
+    cp = _pt(M, 0.0, 1.9 if alta else 1.3, 0.78 if alta else 0.78)
+    fp = camara_b(esc, *cp, yaw=yaw, s=alto, flash=flash)
+    return inf, fp
+
+def banderines_b(esc, x0, x1, z, y=3.6, t=0.0, n=None, comba=0.6, cols=BANDERINES):
+    """guirnalda de banderines triangulares (de bloques escalonados) colgada entre (x0, y, z) y (x1, y, z), que se mece con el viento"""
+    n = n or max(4, int(abs(x1 - x0) / 0.7))
+    I = np.eye(4)
+    for i in range(n + 1):
+        u = i / n; bx = lerp(x0, x1, u); by = y - comba * 4 * u * (1 - u)
+        _bx(esc, I, bx - 0.36, by - 0.02, z - 0.02, bx + 0.36, by + 0.02, z + 0.02, (40, 30, 40), sesgo=0.1)
+        if i == n: break
+        c = cols[i % len(cols)]; sw = 0.05 * math.sin(t * 3 + i)
+        for k, w in enumerate((0.26, 0.17, 0.08)):
+            _bx(esc, I, bx + 0.35 - w + sw * k, by - 0.04 - k * 0.14 - 0.14, z - 0.03, bx + 0.35 + w + sw * k, by - 0.04 - k * 0.14, z + 0.03, c, sesgo=0.12)
+
+def cocina_b(esc, t=0.0, luz=1.0, cortina=0.0):
+    """cocina de bloques de noche: el salón de sala_b sin muebles (ventana en z=0, la calle detrás) + al fondo (z≈-5) encimera de azulejos,
+    fogones, nevera, alacena y una bombilla colgando. Devuelve las luces."""
+    L_ = sala_b(esc, cortina=cortina, luz=luz, t=t, muebles=False, col_dentro=(150, 210, 190))
+    I = np.eye(4); zb = SALA_Z0 + 0.2
+    for i in range(6):                                                                         # muebles bajos y encimera
+        x0 = -3.2 + i * 0.85
+        _bx(esc, I, x0, 0, zb, x0 + 0.82, 0.9, zb + 0.7, (240, 236, 226) if i % 2 else (226, 220, 210))
+        _bx(esc, I, x0 + 0.62, 0.55, zb + 0.7, x0 + 0.7, 0.75, zb + 0.74, (60, 56, 70), sesgo=0.08)
+    _bx(esc, I, -3.25, 0.9, zb, 1.95, 1.0, zb + 0.78, (60, 70, 96), sesgo=0.04)
+    for i in range(10):                                                                        # azulejos de dos tonos
+        for j in range(2):
+            _bx(esc, I, -3.2 + i * 0.52, 1.0 + j * 0.45, zb, -3.2 + i * 0.52 + 0.5, 1.43 + j * 0.45, zb + 0.04,
+                (250, 120, 90) if (i + j) % 2 else (255, 214, 120), sesgo=0.02)
+    for k, fx in enumerate((-0.9, -0.4)):                                                      # fogones
+        _bx(esc, I, fx - 0.17, 1.0, zb + 0.25, fx + 0.17, 1.04, zb + 0.55, (30, 26, 34), sesgo=0.06)
+    _bx(esc, I, -1.0, 1.0, zb + 0.33, -0.7, 1.25, zb + 0.6, (200, 60, 50), sesgo=0.06)          # olla
+    _bx(esc, I, 2.0, 0, zb, 3.2, 2.5, zb + 0.9, (236, 240, 250))                               # nevera
+    _bx(esc, I, 2.1, 1.5, zb + 0.9, 2.18, 2.2, zb + 0.94, (120, 126, 140), sesgo=0.06)
+    _bx(esc, I, 2.0, 1.36, zb + 0.9, 3.2, 1.4, zb + 0.93, (180, 186, 200), sesgo=0.06)
+    for i in range(3):                                                                         # alacena
+        _bx(esc, I, -3.2 + i * 1.0, 2.0, zb, -2.24 + i * 1.0, 2.9, zb + 0.45, (110, 190, 170))
+        _bx(esc, I, -2.42 + i * 1.0, 2.3, zb + 0.45, -2.36 + i * 1.0, 2.5, zb + 0.48, (60, 56, 70), sesgo=0.08)
+    _bx(esc, I, -0.03, 2.6, -2.53, 0.03, 3.2, -2.47, (30, 24, 30), sesgo=0.1)                   # bombilla
+    _bx(esc, I, -0.14, 2.4, -2.64, 0.14, 2.6, -2.36, _osc((255, 230, 160), 0.25 + 0.75 * luz), emite=True, sesgo=0.1)
+    if luz > 0.02: L_.append(Luz((0.0, 2.3, -2.5), (255, 220, 160), 6.5, fuerza=0.9 * luz))
+    return L_
+
+def foto_polaroid(img, foto, cx, cy, w, ang=0.0, p=1.0, pie=None, marco=(246, 242, 230), tinte=0.18):
+    """foto instantánea 2D: 'foto' (imagen cuadrada) dentro de un marco blanco con el borde de abajo más ancho, sombra y un pie escrito.
+    ang en grados. Entra con rebote (p 0-1). tinte: viraje cálido de foto vieja."""
+    if p <= 0: return img
+    w = int(w * ease_back(clamp(p, 0, 1)))
+    if w < 8: return img
+    m = int(w * 0.06); fw = w - 2 * m; h = int(w * 1.2)
+    card = Image.new("RGBA", (w, h), marco + (255,))
+    ph = foto.convert("RGB").resize((fw, fw), Image.LANCZOS)
+    if tinte:
+        a = np.asarray(ph).astype(float); g = a.mean(axis=2, keepdims=True)
+        a = a * (1 - tinte) + (g * np.array([1.12, 0.98, 0.8])) * tinte
+        yy, xx = np.mgrid[0:fw, 0:fw] / fw - 0.5
+        a *= (1 - 0.55 * (xx ** 2 + yy ** 2))[..., None]
+        ph = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    card.paste(ph, (m, m))
+    d = ImageDraw.Draw(card)
+    d.rectangle((m, m, m + fw - 1, m + fw - 1), outline=(200, 194, 180), width=max(1, w // 300))
+    if pie:
+        fs = int(w * 0.075)
+        d.text((w / 2, m + fw + (h - m - fw) / 2), tr(pie), font=fj(fs), fill=(50, 44, 80), anchor="mm")
+    sh = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle((30, 40, 30 + w, 40 + h), fill=(0, 0, 0, 150))
+    sh = sh.filter(ImageFilter.GaussianBlur(14)); sh.alpha_composite(card, (30, 30))
+    sh = sh.rotate(ang, Image.BICUBIC, expand=True)
+    out = img.convert("RGB"); out.paste(sh, (int(cx - sh.width / 2), int(cy - sh.height / 2)), sh)
+    return out
