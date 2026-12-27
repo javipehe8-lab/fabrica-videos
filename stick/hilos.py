@@ -822,7 +822,8 @@ PIEL_DOBLE = (196, 196, 194)
 PELO_MAMA = (58, 36, 26)
 SUETER = (170, 28, 36)
 
-def mama(esc, x, z, yaw=0.0, doble=False, sonrisa=1.0, mira=0.0, p=None, y=0.0, alto=0.95, cabeza=0.0, sentada=False):
+def mama(esc, x, z, yaw=0.0, doble=False, sonrisa=1.0, mira=0.0, p=None, y=0.0, alto=0.95, cabeza=0.0, sentada=False,
+         dormida=False, ancha=False):
     """la mamá: melena castaña a los hombros, suéter rojo navideño con franja blanca. sonrisa 0-1.
     doble=True -> la otra: la misma ropa y el mismo peinado, pero piel gris pálida, ojos abiertos de más con la pupila
     diminuta, ojeras y boca recta (no sonríe)."""
@@ -831,6 +832,12 @@ def mama(esc, x, z, yaw=0.0, doble=False, sonrisa=1.0, mira=0.0, p=None, y=0.0, 
         e.add(caja(u(44), u(46), u(14), PELO_MAMA), cadena(cab, mover(0, -u(12), -u(14))))                      # melena por detrás
         for sx in (-1, 1): e.add(caja(u(9), u(40), u(16), PELO_MAMA), cadena(cab, mover(sx * u(21), -u(10), u(4))))
         e.add(esfera(u(HR) * 1.03, PELO_MAMA, 1), cadena(cab, mover(0, u(9), -u(8)), escala(1.06, 0.88, 0.95)))  # pelo arriba
+        if dormida:                                                                                           # (hilo 8) dormida roncando
+            for dx in (-1, 1):
+                e.add(caja(u(11), u(2.6), u(2), (70, 40, 34)), cadena(cab, mover(dx * u(12), u(3), u(HR) * 0.96)))
+                e.add(caja(u(11), u(2), u(2), PELO_MAMA), cadena(cab, mover(dx * u(12), u(10), u(HR) * 0.94)))
+            e.add(caja(u(9), u(8), u(2), (70, 24, 30)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))
+            return
         for dx in (-1, 1):
             if doble:
                 e.add(caja(u(12), u(11), u(2), (120, 110, 116)), cadena(cab, mover(dx * u(12), u(3), u(HR) * 0.92)))   # ojeras
@@ -840,7 +847,11 @@ def mama(esc, x, z, yaw=0.0, doble=False, sonrisa=1.0, mira=0.0, p=None, y=0.0, 
                 e.add(caja(u(9), u(6), u(2), (250, 248, 244)), cadena(cab, mover(dx * u(12), u(4), u(HR) * 0.95)))
                 e.add(caja(u(4), u(5), u(2), (40, 26, 20)), cadena(cab, mover(dx * u(12) + mira * u(2.5), u(4), u(HR) * 0.98)))
             e.add(caja(u(11), u(2), u(2), PELO_MAMA), cadena(cab, mover(dx * u(12), u(11), u(HR) * 0.94)))      # cejas
-        if sonrisa > 0 and not doble:
+        if ancha:                                                                                             # (hilo 8) sonrisa demasiado ancha
+            e.add(caja(u(36), u(6), u(2), (40, 10, 14)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))
+            e.add(caja(u(32), u(3), u(2), (236, 234, 226)), cadena(cab, mover(0, -u(13.5), u(HR) * 0.93)))
+            for sx in (-1, 1): e.add(caja(u(5), u(6), u(2), (40, 10, 14)), cadena(cab, mover(sx * u(19), -u(11), u(HR) * 0.86)))
+        elif sonrisa > 0 and not doble:
             e.add(caja(u(22), u(7) * sonrisa + u(1), u(2), (120, 30, 40)), cadena(cab, mover(0, -u(15), u(HR) * 0.9)))
             e.add(caja(u(18), u(3) * sonrisa, u(2), (246, 242, 234)), cadena(cab, mover(0, -u(13.5), u(HR) * 0.93)))
             for sx in (-1, 1): e.add(caja(u(4), u(4), u(2), (120, 30, 40)), cadena(cab, mover(sx * u(12), -u(12), u(HR) * 0.88)))
@@ -933,3 +944,106 @@ def prueba_foto(img, foto, num="01/40", t=0.0, cx=540, cy=720, ancho=960, p=1.0,
     img.paste(sombra, (int(cx - capa.size[0] / 2 + 14), int(cy - capa.size[1] / 2 + 18)), sombra)
     img.paste(capa, (int(cx - capa.size[0] / 2), int(cy - capa.size[1] / 2)), capa)
     return img
+
+
+# ---------------- hilo 8 (el reflejo de mamá en la tele apagada): pasillo de teles, sala de la tele, celular negro ----------------
+def teles(T, figura=None, faros=1.0, vel=0.9, cada=7):
+    """fondo: un pasillo que no acaba, con repisas de teles viejas a los dos lados (cuatro pisos). Casi todas están
+    apagadas, con la pantalla negra y un piloto rojo; una de cada 'cada' está prendida con una luz cálida de sala.
+    Lámparas de techo de luz ámbar. La cámara avanza despacio por el centro: bucle continuo y simétrico."""
+    dist = T * vel; per = 0.9; idx0 = int(dist // per); off = dist % per
+    esc = Escena(niebla=((16, 10, 8), 3.0, 16.0), amb=0.10); esc.etiquetas = []; L = []; hw = 1.45
+    for i in range(-1, 20):
+        z = -(i * 1.0) + (dist % 1.0) - 0.5
+        esc.add(plano(2 * hw, 1.0, (72, 50, 40) if (int(dist) + i) % 2 else (64, 44, 36)), mover(0, 0, z), fondo=True)      # piso de madera
+        esc.add(caja(2 * hw, 0.04, 1.0, (40, 30, 26)), mover(0, 2.9, z))                                                     # techo
+        for s in (-1, 1): esc.add(pared(1.0, 3.0, (58, 40, 34)), cadena(mover(s * (hw + 0.45), 0, z), rot_y(-s * math.pi / 2)), fondo=True)
+    for k in range(-1, 19):
+        z = -(k * per) + off - 0.45; n = idx0 + k
+        for s in (-1, 1):
+            xr = s * (hw + 0.1)
+            for f in range(4):                                                                                              # repisas
+                yb = 0.12 + f * 0.66
+                esc.add(caja(0.62, 0.04, per, (86, 58, 40)), mover(xr, yb, z))
+                q = n * 8 + f * 2 + (s > 0)
+                esc.add(caja(0.5, 0.46, 0.62, (34, 32, 34)), mover(xr, yb + 0.25, z))                                      # caja de la tele
+                prendida = (q % cada == 0)
+                if prendida:
+                    fl = 0.85 + 0.15 * math.sin(T * 9 + q)
+                    c = tuple(int(v * fl) for v in (255, 196, 130))
+                    esc.add(caja(0.02, 0.34, 0.48, c), mover(xr - s * 0.26, yb + 0.26, z), emite=True)
+                    if -9 < z < 1.5 and f == 1: L.append(Luz((xr - s * 0.6, yb + 0.3, z), (255, 180, 120), 1.8, fuerza=0.55))
+                else:
+                    esc.add(caja(0.02, 0.34, 0.48, (14, 14, 18)), mover(xr - s * 0.26, yb + 0.26, z))                     # pantalla negra
+                    esc.add(caja(0.02, 0.07, 0.42, (40, 44, 56)), mover(xr - s * 0.265, yb + 0.36, z - 0.02))              # brillo del vidrio
+                    on = 1.0 if (q + int(T * 1.5)) % 5 else 0.3
+                    esc.add(caja(0.02, 0.025, 0.025, (int(220 * on), 20, 20)), mover(xr - s * 0.26, yb + 0.06, z + 0.2), emite=True)
+        if n % 3 == 0:                                                                                                      # lámpara de techo
+            esc.add(prisma(0.18, 0.08, 0.12, (255, 190, 110), n=8), mover(0, 2.72, z), emite=True)
+            if -12 < z < 2: L.append(Luz((0, 2.5, z), (255, 186, 120), 4.0, fuerza=0.8))
+    if figura: figura(esc)
+    sway = 0.03 * math.sin(T * 0.4)
+    cam = Camara(ojo=(sway, 1.45 + 0.01 * math.sin(T * 1.5), 0.0), mira=(sway * 0.3, 1.35, -10), fov=64, roll=0.005 * math.sin(T * 0.5))
+    return aclarar(esc.render(cam, L), 1.2, 0.9)
+
+FONDOS["teles"] = teles
+
+def sala_tele(esc, quien="dormida", lampara=1.0):
+    """la sala de mamá de noche, vista desde la tele: sofá de frente, lámpara de pie cálida, arbolito con luces y una
+    ventana oscura. quien: 'dormida' (la mamá de verdad, cabeza caída, roncando), 'mira' (la del reflejo: derecha, ojos
+    abiertos de más, mirando a cámara), 'sonrie' (igual, con la sonrisa demasiado ancha), None (sofá vacío).
+    Devuelve las luces."""
+    esc.add(plano(7, 7, (96, 66, 48)), mover(0, 0, -0.5), fondo=True)
+    esc.add(pared(5, 3.0, (150, 120, 96)), mover(0, 0, -2.2), fondo=True)
+    esc.add(caja(1.0, 1.1, 0.04, (16, 20, 40)), mover(0.95, 1.05, -2.18), emite=True)                                    # ventana a la noche
+    esc.add(caja(1.08, 0.05, 0.08, (230, 226, 216)), mover(0.95, 1.05, -2.16)); esc.add(caja(1.08, 0.05, 0.08, (230, 226, 216)), mover(0.95, 2.13, -2.16))
+    esc.add(caja(0.7, 0.5, 0.03, (90, 60, 40)), mover(-0.9, 1.65, -2.17)); esc.add(caja(0.6, 0.4, 0.02, (170, 140, 110)), mover(-0.9, 1.65, -2.15))
+    esc.add(caja(2.2, 0.45, 0.85, (70, 92, 70), base=True), mover(0, 0, -1.45))                                          # sofá verde
+    esc.add(caja(2.2, 0.62, 0.22, (60, 80, 60), base=True), mover(0, 0.45, -1.8))
+    for sx in (-1, 1): esc.add(caja(0.22, 0.66, 0.9, (56, 76, 56), base=True), mover(sx * 1.1, 0, -1.45))
+    esc.add(caja(0.36, 0.3, 0.12, (200, 170, 110)), mover(0.6, 0.6, -1.66))                                            # cojín
+    esc.add(caja(0.04, 1.5, 0.04, (40, 34, 30), base=True), mover(-1.45, 0, -1.7))                                       # lámpara de pie
+    esc.add(prisma(0.24, 0.16, 0.3, (255, 214, 150), n=8), mover(-1.45, 1.45, -1.7), emite=True)
+    esc.add(prisma(0.02, 0.36, 1.2, (30, 90, 50), n=7), mover(1.55, 0.05, -1.7))                                         # arbolito
+    r = random.Random(8)
+    for k in range(16):
+        a = r.uniform(0, 6.28); hh = r.uniform(0.2, 1.15); rr = 0.36 * (1 - hh / 1.3) + 0.03
+        esc.add(caja(0.05, 0.05, 0.05, LUCES_NAV[k % 4]), mover(1.55 + rr * math.cos(a), 0.05 + hh, -1.7 + rr * math.sin(a)), emite=True)
+    ys = 0.45 - (L["ul"] + L["ll"] + 6) / 100 * (0.95 * 1.75 / 3.06) + 0.04
+    if quien == "dormida":
+        mama(esc, -0.2, -1.38, sentada=True, y=ys, dormida=True, cabeza=16)
+    elif quien in ("mira", "sonrie"):
+        mama(esc, -0.2, -1.38, sentada=True, y=ys, doble=True, ancha=(quien == "sonrie"), cabeza=4)
+    return [Luz((-1.4, 1.5, -1.4), (255, 196, 130), 3.6, fuerza=1.3 * lampara), Luz((1.5, 0.9, -1.4), (255, 170, 120), 2.0, fuerza=0.5),
+            Luz((0, 1.4, 1.2), (190, 200, 240), 4.0, fuerza=0.45)]
+
+def foto_sala_tele(quien="dormida", cerca=0.0, ancho=960, alto=720, lampara=1.0, flash=False):
+    """la sala desde la tele. cerca=0 -> toda la sala; cerca=1 -> plano medio de la mamá (la cara grande)."""
+    tmp = Escena(); tmp.etiquetas = []; Lz = sala_tele(tmp, quien, lampara)
+    ojo = (lerp(0.0, -0.2, cerca), lerp(1.6, 1.2, cerca), lerp(1.9, 0.55, cerca))
+    mira = (lerp(0.0, -0.2, cerca), lerp(0.75, 1.08, cerca), -1.6)
+    Lz = Lz + [Luz((ojo[0] + 0.3, ojo[1] + 0.2, ojo[2] - 0.2), (255, 220, 180), 3.0, fuerza=0.6)]
+    return foto_3d(lambda e: sala_tele(e, quien, lampara), ojo=ojo, mira=mira, fov=lerp(62, 50, cerca), luces=Lz,
+                   niebla=((20, 14, 12), 4.0, 12.0), amb=0.34, flash=flash, ancho=ancho, alto=alto)
+
+def reflejo(foto, k=0.75, azul=0.12):
+    """lo que se ve en una pantalla negra: la imagen apagada, algo azulada y espejada, con un brillo diagonal del vidrio."""
+    f = foto.convert("RGB").transpose(Image.FLIP_LEFT_RIGHT)
+    f = Image.blend(Image.new("RGB", f.size, (6, 8, 14)), f, k)
+    f = Image.blend(f, Image.new("RGB", f.size, (30, 50, 90)), azul)
+    g = Image.new("RGBA", f.size, (0, 0, 0, 0)); dg = ImageDraw.Draw(g); w, h = f.size
+    dg.polygon([(w * 0.55, 0), (w * 0.75, 0), (w * 0.35, h), (w * 0.15, h)], fill=(255, 255, 255, 18))
+    f.paste(g, (0, 0), g)
+    return f
+
+def celular_negro(img, foto, t=0.0, cx=540, cy=1200, ancho=420, p=1.0, k=0.7):
+    """celular con la pantalla apagada: en el vidrio negro se refleja lo que hay en foto (PIL)."""
+    if p <= 0.01: return img
+    img = img.convert("RGB"); capa = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(capa)
+    alto = int(ancho * 2.05); x0, y0 = int(cx - ancho / 2), int(cy - alto / 2)
+    d.rounded_rectangle((x0 - 16, y0 - 16, x0 + ancho + 16, y0 + alto + 16), 56, fill=(10, 10, 12, 255), outline=(90, 90, 96, 255), width=4)
+    f = reflejo(foto.resize((ancho, alto)), k=k)
+    m = Image.new("L", (ancho, alto), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ancho - 1, alto - 1), 44, fill=255)
+    capa.paste(f, (x0, y0), m)
+    d.rounded_rectangle((cx - 50, y0 + 14, cx + 50, y0 + 40), 13, fill=(0, 0, 0, 255))                                  # cámara frontal
+    return _capa_escalada(img, capa, ease_out(p), cy)

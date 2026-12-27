@@ -1377,6 +1377,28 @@ def main(voz, out):
                 put(sfx, boom(2.0, 45), a + 0.1, 1.2)
                 for i in range(3): put(sfx, impact() * 0.5, a + D * 0.35 + i * 0.35, 0.7)             # alguien golpea la puerta de la 0
             continue
+        # ---- Hilos Malditos · 8 (el reflejo de mamá en la tele apagada) ----
+        if os.environ.get("EP") == "hilo8":
+            crt_ = lambda d: np.sin(2 * np.pi * 15734 * T(d)) * 0.006 + bp(rng.normal(0, 1, int(SR * d)), 3000, 8000) * 0.01   # zumbido de tele vieja
+            ronca_ = lambda: lp(rng.normal(0, 1, int(SR * 1.3)), 300) * (np.sin(np.pi * T(1.3) / 1.3) ** 2) * 0.5             # ronquido
+            click_ = lambda: hp(rng.normal(0, 1, int(SR * 0.02)), 2000) * 0.5                                                   # botón del control
+            apaga_ = lambda: np.sin(2 * np.pi * (900 * np.exp(-T(0.5) * 6)) * T(0.5)) * np.exp(-T(0.5) * 5) * 0.4               # la tele se apaga (fiuuu)
+            if n not in ("apagar", "reflejo", "mano", "habla"): put(sfx, crt_(D), a, 0.5)
+            if n == "titulo": put(sfx, inverso(1.4), a, 1.0); put(sfx, violines(1.4) * 0.6, a + 0.1, 0.8); put(sfx, ronca_(), a + 1.6, 0.5)
+            if n == "costumbre":
+                put(sfx, ronca_(), a + 0.4, 0.6); put(sfx, ronca_(), a + 2.2, 0.6)
+            if n == "apagar":
+                put(sfx, crt_(D * 0.25), a, 0.5); put(sfx, click_(), a + D * 0.2, 1.0); put(sfx, apaga_(), a + D * 0.22, 0.9)
+                put(sfx, riser(D * 0.6), a + D * 0.35, 0.3)
+            if n == "reflejo":
+                put(sfx, ronca_(), a + 0.2, 0.6); put(sfx, susurro(1.6) * 0.6, a + D * 0.4, 0.7); put(sfx, coro(1.8) * 0.6, a + D * 0.45, 0.7)
+            if n == "mano": put(sfx, riser(D * 0.6), a, 0.4); put(sfx, inverso(1.4) * 0.8, a + D * 0.66, 1.0); put(sfx, violines(1.4), a + D * 0.68, 1.0)
+            if n == "habla": put(sfx, ronca_(), a + 0.1, 0.5); put(sfx, susurro(1.6) * 0.8, a + D * 0.4, 0.8)
+            if n == "abuela": put(sfx, click_(), a + 0.05, 1.0); put(sfx, campana(2.4) * 0.5, a + D * 0.35, 0.7)
+            if n == "final":
+                put(sfx, boom(2.0, 45), a + 0.1, 1.1); put(sfx, parada_cinta(1.6) * 0.7, a + 0.5, 0.8)
+                put(sfx, coro(1.8) * 0.7, a + D * 0.62, 0.9)
+            continue
         # ---- Hilos Malditos · 7 (la foto familiar: mamá sale dos veces) ----
         if os.environ.get("EP") == "hilo7":
             calle_ = lambda d: lp(rng.normal(0, 1, int(SR * d)), 220) * 0.18                                               # rumor de la calle de noche
