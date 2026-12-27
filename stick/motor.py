@@ -530,3 +530,7 @@ EN.update({"AÑO NUEVO": "NEW YEAR'S", "12:00": "12:00", "la, la, la…": "la, l
            "A LA RONDA…": "TO THE RING DANCE…", "NO DES": "DON'T GIVE", "LA MANO": "YOUR HAND"})
 EN.update({"ANTES DE DORMIR": "BEFORE BED", "…TARDE": "…LATE", "SI A LAS 3 EL REFLEJO": "IF AT 3AM THE REFLECTION",
            "SALUDA PRIMERO…": "WAVES FIRST…", "NO LE CONTESTES": "DON'T WAVE", "EL SALUDO": "BACK", "¿TÚ LE HABRÍAS CONTESTADO?": "WOULD YOU HAVE WAVED BACK?"})
+EN.update({"LA ABUELA SIEMPRE DICE": "GRANDMA ALWAYS SAYS", "NUNCA EN LA MANO": "NEVER HAND TO HAND", "Mamá · Hospital": "Mom · Hospital",
+           "La abuela se queda internada. No le abras a nadie.": "Grandma is staying in the hospital. Don't open for anyone.",
+           "SI A LAS 3 LA ABUELA": "IF AT 3AM GRANDMA", "TE PIDE LA AGUJA…": "ASKS FOR THE NEEDLE…", "NO SE LA": "DON'T HAND",
+           "PASES": "IT OVER", "¿TÚ SE LA HABRÍAS PASADO?": "WOULD YOU HAVE HANDED IT?"})

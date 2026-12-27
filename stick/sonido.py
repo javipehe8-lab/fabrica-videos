@@ -1601,6 +1601,30 @@ def main(voz, out):
         #      solo golpe en el giro (la cadena sigue puesta)
         # ---- 3AM · 65 (El reflejo de tu hermanito) ----  el agua de la llave (agudo, continuo), el cepillo raspando los
         #      dientes a tirones, el zumbido del fluorescente, la toalla, un "shh" y un solo golpe en el giro (tu reflejo)
+        if os.environ.get("EP") == "3am66":
+            def cruje_(d, g=1.0):                          # crujido de madera de la mecedora (suelto, a ratos)
+                tt = T(d); env = np.clip(np.sin(2 * np.pi * 0.37 * tt), 0, 1) ** 8
+                return bp(rng.normal(0, 1, len(tt)), 300, 1400) * env * 0.12 * g
+            def agujas_(d, g=1.0):                         # clic-clic de las agujas
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 3000, 8000) * (np.sin(2 * np.pi * 3.0 * tt) > 0.92) * 0.12 * g
+            def tararea_(d, g=1.0):                        # tarareo lejano, una melodía lenta de cuna
+                tt = T(d); notas_ = [392, 440, 392, 330, 349, 330, 294, 262]
+                f = np.array([notas_[int(x * 1.3) % len(notas_)] for x in tt])
+                ph = np.cumsum(2 * np.pi * f / SR)
+                return lp(np.sin(ph) * 0.5 + np.sin(2 * ph) * 0.15, 1200) * 0.035 * g
+            def rueda_(d=1.6):                             # la aguja rodando por las tablas
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 2000, 6000) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * tt)) * np.exp(-tt * 0.8) * 0.06
+            if n == "teje": put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7); put(sfx, agujas_(D), a, 0.9); put(sfx, cruje_(D), a, 0.8); put(sfx, tararea_(D), a, 0.8)
+            if n == "ensena": put(sfx, chime(), a + 0.1, 0.3); put(sfx, beep(0.06, 1200), a + D * 0.35, 0.3)
+            if n == "audio": put(sfx, beep(0.08, 1500), a + 0.15, 0.5); put(sfx, beep(0.08, 1800), a + 0.3, 0.4)
+            if n == "mece": put(sfx, cruje_(D, 1.4), a, 1.0); put(sfx, tararea_(D, 1.3), a, 1.0); put(sfx, agujas_(D, 0.6), a, 0.6)
+            if n == "aguja": put(sfx, beep(0.04, 2600), a + D * 0.1, 0.4); put(sfx, rueda_(), a + D * 0.12, 0.9); put(sfx, cruje_(D, 0.8), a, 0.7)
+            if n == "pide": put(sfx, cruje_(D, 0.6), a, 0.6); put(sfx, susurro(1.4) * 0.12, a + D * 0.2, 0.3)
+            if n == "giro":
+                put(sfx, riser(3.4), a + 0.2, 0.4); put(sfx, cruje_(D, 1.5), a, 0.9)
+                put(sfx, sting(1.4), a + 3.4, 0.9); put(sfx, boom(1.4, 60), a + 3.4, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, cruje_(D), a, 0.8)
+            continue
         if os.environ.get("EP") == "3am65":
             def agua_(d, g=1.0): return (hp(rng.normal(0, 1, int(SR * d)), 3000) * 0.04 + bp(rng.normal(0, 1, int(SR * d)), 800, 2500) * 0.02) * g
             def cepillo_(d, g=1.0):                        # raspado rápido del cepillo (agudo, sin graves)
