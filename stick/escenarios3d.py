@@ -3349,12 +3349,18 @@ def finca_cafetera(esc, t=0.0, luz=1.0, bombillo=1.0, dia=0.0, puerta=1.0, luna_
     return L_
 
 def madre_finca(esc, x, z, yaw=0.0, y=0.0, t=0.0, patasola=0.0, una=None, salto=0.0, llama=0.0, sonrisa=None, ojos=1.0,
-                gira=0.0, paso=None, susto=0.0, taza=0.0, pelo_vivo=None, alto=1.0):
+                gira=0.0, paso=None, susto=0.0, taza=0.0, pelo_vivo=None, alto=1.0, colores=None, unta=0.0, pote=0.0):
     """doña Inés, la mamá de Camilo: blusa clara, falda azul, delantal blanco, moño canoso y aretes.
     patasola 0-1: la misma cara se tuerce (ojos rojos que brillan, sonrisa enorme con colmillos, piel gris, el pelo suelto y vivo).
     una: una sola pierna en el centro, terminada en pezuña (por defecto, si patasola > 0.5). salto: altura del brinco.
     llama 0-1: la mano derecha arriba, llamando. taza 0-1: ofrece una taza de café con la mano derecha. susto 0-1: cejas y boca.
+    colores: dict opcional (piel, vestido, blusa, delantal, pelo, canas, aretes) para usarla como otra mujer (Leyenda 13).
+    unta 0-1: la mano derecha a la mejilla (untándose crema). pote 0-1: la izquierda sostiene un pote de crema a la altura del pecho.
     Devuelve (centro de la cara, matriz de la cara)."""
+    cl = colores or {}
+    PIEL_INES, VESTIDO_INES, BLUSA_INES = cl.get("piel", globals()["PIEL_INES"]), cl.get("vestido", globals()["VESTIDO_INES"]), cl.get("blusa", globals()["BLUSA_INES"])
+    DELANTAL, PELO_INES = cl.get("delantal", globals()["DELANTAL"]), cl.get("pelo", globals()["PELO_INES"])
+    CANAS, ARETES = cl.get("canas", (150, 146, 140)), cl.get("aretes", (230, 186, 60))
     if una is None: una = patasola > 0.5
     if sonrisa is None: sonrisa = patasola
     if pelo_vivo is None: pelo_vivo = patasola
@@ -3389,7 +3395,14 @@ def madre_finca(esc, x, z, yaw=0.0, y=0.0, t=0.0, patasola=0.0, una=None, salto=
         cd, md = P(0.34, 1.18, 0.12), P(0.42, 0.98, 0.3)
     else:
         ci, mi = P(-0.25, 1.13, 0.05 - 0.08 * sw), P(-0.2, 0.86, 0.13 - 0.12 * sw)
-        if llama > 0:
+        if pote > 0:
+            ci = P(-0.27, lerp(1.13, 1.12, pote), lerp(0.05, 0.16, pote))
+            mi = P(lerp(-0.2, -0.1, pote), lerp(0.86, 1.2, pote), lerp(0.13, 0.36, pote))
+        if unta > 0:
+            ph = math.sin(t * 5.0) * 0.012
+            cd = P(lerp(0.25, 0.27, unta), lerp(1.13, 1.22, unta), lerp(0.05, 0.22, unta))
+            md = P(lerp(0.2, 0.1, unta), lerp(0.86, 1.6 + ph, unta), lerp(0.13, 0.12, unta))
+        elif llama > 0:
             ph = math.sin(t * 7.0)
             cd = P(lerp(0.25, 0.34, llama), lerp(1.13, 1.5, llama), lerp(0.05, 0.16, llama))
             md = P(lerp(0.2, 0.3, llama), lerp(0.86, 1.78 + 0.05 * ph, llama), lerp(0.13, 0.26 + 0.07 * ph, llama))
@@ -3405,6 +3418,9 @@ def madre_finca(esc, x, z, yaw=0.0, y=0.0, t=0.0, patasola=0.0, una=None, salto=
         if patasola > 0.5:                                                               # uñas largas
             for k in (-1, 0, 1):
                 esc.add(caja(0.012, 0.07, 0.012, (40, 32, 28)), cadena(mover(m_[0] + 0.018 * k, m_[1] - 0.06, m_[2] + 0.02)), sesgo=0.04)
+    if pote > 0:                                                                         # pote de vidrio con la crema (tapa de lata)
+        esc.add(prisma(0.05, 0.05, 0.08, (196, 214, 200), n=8), mover(mi[0], mi[1] + 0.03, mi[2] + 0.02), sesgo=0.08)
+        esc.add(prisma(0.052, 0.052, 0.02, (150, 150, 156), n=8), mover(mi[0], mi[1] + 0.11, mi[2] + 0.02), sesgo=0.09)
     if taza > 0:
         esc.add(prisma(0.045, 0.04, 0.09, (240, 238, 230), n=8), mover(md[0], md[1] + 0.08, md[2] + 0.02), sesgo=0.06)
         esc.add(prisma(0.04, 0.04, 0.01, (70, 40, 24), n=8), mover(md[0], md[1] + 0.081, md[2] + 0.02), sesgo=0.07)
@@ -3441,12 +3457,12 @@ def madre_finca(esc, x, z, yaw=0.0, y=0.0, t=0.0, patasola=0.0, una=None, salto=
         hb = 0.008 + 0.022 * susto
         add(caja(0.044, 0.01 + hb, 0.008, (130, 60, 60) if susto < 0.3 else (40, 12, 12)), 0, my, 0.0, sesgo=0.06)
     for dx in (-1, 1):                                                                   # aretes dorados
-        esc.add(esfera(0.014, (230, 186, 60), 0), cadena(H_, mover(dx * 0.1, -0.05, -0.005)), sesgo=0.05)
+        esc.add(esfera(0.014, ARETES, 0), cadena(H_, mover(dx * 0.1, -0.05, -0.005)), sesgo=0.05)
     # pelo canoso recogido en moño (con patasola se suelta: mechones largos que se mueven solos)
     esc.add(esfera(0.118, PELO_INES, 1), cadena(H_, mover(0, 0.035, -0.024), escala(0.97, 0.98, 1.0)), sesgo=-0.01)
     for dx in (-1, 1):
         esc.add(caja(0.09, 0.03, 0.02, PELO_INES), cadena(H_, mover(dx * 0.046, 0.098, 0.066), rot_x(-0.75), rot_z(dx * 0.35)), sesgo=0.02)
-        esc.add(caja(0.012, 0.05, 0.02, (150, 146, 140)), cadena(H_, mover(dx * 0.06, 0.08, 0.075), rot_x(-0.6)), sesgo=0.03)          # canas
+        esc.add(caja(0.012, 0.05, 0.02, CANAS), cadena(H_, mover(dx * 0.06, 0.08, 0.075), rot_x(-0.6)), sesgo=0.03)          # canas
     if pelo_vivo < 0.2:
         esc.add(esfera(0.07, PELO_INES, 1), cadena(H_, mover(0, 0.06, -0.13)), sesgo=0.0)
     else:
@@ -3458,7 +3474,7 @@ def madre_finca(esc, x, z, yaw=0.0, y=0.0, t=0.0, patasola=0.0, una=None, salto=
             M = cadena(H_, mover(hx_, 0.06, hz_), rot_y(a), rot_x(-out))
             Ls = (0.75 + 0.2 * math.sin(i * 2.1)) * pelo_vivo / 3
             for j in range(3):
-                c_ = PELO_INES if (i + j) % 3 else (132, 128, 122)
+                c_ = PELO_INES if (i + j) % 3 else CANAS
                 esc.add(caja(0.035, Ls * 1.04, 0.014, c_), cadena(M, mover(0, -Ls / 2, 0)))
                 M = cadena(M, mover(0, -Ls, 0), rot_x(-0.5 * math.sin(t * 4.0 + i * 0.9 + j * 1.3)), rot_z(0.3 * math.sin(t * 3 + i + j)))
     c = tuple((H_ @ np.array([0, 0.0, 0.1, 1.0]))[:3])
@@ -3671,3 +3687,270 @@ def abuela_pie(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, brillo=0.0, plato_=
         pp = tuple((M @ np.array([0.0, 0.98, 0.34, 1.0]))[:3])
         plato_comida(esc, *pp, s=1.0)
     return cab
+
+
+# =====================================================================================================
+# ---------- LEYENDAS 13 (La Calchona): casa de campo del sur de Chile, la mamá que se unta la crema y la oveja negra ----------
+#     esc = escena(niebla=((12, 10, 10), 7.0, 30.0), amb=0.12); L, pv = cuarto_calchona(esc, t=t)   # dormitorio de tablas
+#         cama en CAMA_CL (x, z0, z1); cómoda con espejo en la pared del fondo (ESPEJO_CL = centro del espejo); ventana este.
+#     mama_calchona(esc, x, z, yaw, unta=1, pote=1)       # la mamá (madre_finca con otros colores): chaleco burdeos, chal rojo
+#     cabeza_oveja(esc, H, ojos=1, boca=0, humanos=0)      # cabeza de oveja negra (H mira a +z): ojos de brasa o los de la mamá
+#     oveja_espejo(esc, t)                                 # la cabeza de oveja "dentro" del espejo (el reflejo de la mamá)
+#     criatura_calchona(esc, x, z, yaw, t=t, chal=0)       # la oveja negra entera (cuatro patas, lana, chal rojo opcional)
+#     casa_campo_cl(esc, luz=1, dia=0, farol=1)            # fuera: casa de adobe encalada con corredor y tejas, álamos, cordillera
+#     matias(esc, p, x, z, yaw)                            # Matías (19 años): chaleco de lana gris, jeans
+# =====================================================================================================
+BANDERAS["CL"] = BANDERAS.get("CL", ("h", [(255, 255, 255), (213, 43, 30)], [1, 1]))
+TABLA_CL = (112, 78, 54)
+TABLA_CL2 = (96, 66, 46)
+PISO_CL = (88, 60, 42)
+CAL_CL = (214, 206, 188)
+TEJA_CL = (150, 62, 42)
+LANA_CL = (30, 27, 28)
+LANA_CL2 = (58, 54, 56)
+CARA_OV = (84, 78, 80)
+CHAL_CL = (176, 30, 40)
+CAMA_CL = (-1.45, -3.1, -1.0)
+COMODA_CL = (0.85, -2.95)
+ESPEJO_CL = (0.85, 1.72, -3.17)
+VEN_CL = (2.4, 1.6, -1.1)                      # centro de la ventana (pared este, x = 2.4)
+MAMA_CL = dict(piel=(204, 160, 128), vestido=(58, 54, 66), blusa=(120, 34, 48), delantal=(96, 90, 100), pelo=(34, 26, 24),
+               canas=(70, 60, 56), aretes=(210, 210, 220))
+
+def cabeza_oveja(esc, H_, t=0.0, ojos=1.0, boca=0.0, humanos=0.0, lagrima=0.0):
+    """cabeza de oveja negra (H_ mira a +z): cara gris oscura de hocico largo, orejas caídas, copete de lana negra y
+    ojos que brillan como brasas con la pupila horizontal; humanos=1: los ojos castaños de la mamá (con lágrima)."""
+    esc.add(esfera(0.11, CARA_OV, 1), cadena(H_, mover(0, 0.03, -0.01), escala(0.86, 0.98, 1.0)))                 # cráneo
+    S_ = cadena(H_, mover(0, 0.0, 0.03), rot_x(0.55))                                                          # eje del hocico
+    esc.add(caja(0.12, 0.11, 0.2, CARA_OV), cadena(S_, mover(0, 0, 0.1)), sesgo=0.02)
+    esc.add(esfera(0.072, tuple(int(v * 0.92) for v in CARA_OV), 1), cadena(S_, mover(0, -0.005, 0.2), escala(1.0, 0.85, 1.0)), sesgo=0.03)   # morro
+    esc.add(caja(0.08, 0.035, 0.03, (20, 16, 18)), cadena(S_, mover(0, 0.025, 0.265)), emite=True, sesgo=0.06)    # nariz
+    ab = 0.012 + 0.06 * boca
+    esc.add(caja(0.085, ab, 0.05, (60, 10, 16)), cadena(S_, mover(0, -0.05 - ab / 2, 0.22)), emite=True, sesgo=0.05)   # boca (bala/llora)
+    if boca > 0.3:
+        for k in range(4):
+            esc.add(caja(0.016, 0.02, 0.012, (226, 220, 196)), cadena(S_, mover(-0.027 + k * 0.018, -0.052, 0.245)), sesgo=0.08)
+    # orejas caídas
+    for dx in (-1, 1):
+        O = cadena(H_, mover(dx * 0.085, 0.07, -0.01), rot_z(dx * (-1.9 + 0.08 * math.sin(t * 2.0 + dx))), rot_y(dx * 0.2))
+        esc.add(caja(0.035, 0.15, 0.065, CARA_OV), cadena(O, mover(0, 0.075, 0)), sesgo=0.02)
+        esc.add(caja(0.012, 0.11, 0.04, (150, 96, 100)), cadena(O, mover(0, 0.075, 0.02)), sesgo=0.04)
+    # copete de lana
+    for i, (lx, ly, lz, r) in enumerate(((0, 0.13, -0.02, 0.07), (-0.06, 0.11, -0.05, 0.06), (0.06, 0.11, -0.05, 0.06), (0, 0.1, -0.1, 0.07),
+                                         (-0.05, 0.14, 0.03, 0.045), (0.05, 0.14, 0.03, 0.045), (0, 0.05, -0.12, 0.08))):
+        esc.add(esfera(r, LANA_CL2 if i % 3 == 0 else LANA_CL, 1), cadena(H_, mover(lx, ly, lz)), sesgo=-0.005)
+    # ojos
+    for dx in (-1, 1):
+        E = cadena(H_, mover(dx * 0.058, 0.045, 0.075), rot_y(dx * 0.42))
+        if humanos > 0.5:
+            esc.add(caja(0.05, 0.03, 0.012, (236, 228, 214)), E, emite=True, sesgo=0.06)
+            esc.add(caja(0.026, 0.026, 0.012, (110, 66, 36)), cadena(E, mover(-dx * 0.004, 0, 0.004)), emite=True, sesgo=0.08)
+            esc.add(caja(0.011, 0.011, 0.012, (6, 4, 4)), cadena(E, mover(-dx * 0.004, 0, 0.008)), emite=True, sesgo=0.1)
+            esc.add(caja(0.054, 0.008, 0.014, (50, 44, 46)), cadena(E, mover(0, 0.022, 0.004), rot_z(dx * 0.25)), sesgo=0.1)   # párpado triste
+            if lagrima > 0:
+                ly_ = -0.03 - 0.06 * lagrima
+                esc.add(caja(0.012, 0.03, 0.012, (170, 210, 255)), cadena(E, mover(dx * 0.01, ly_, 0.006)), emite=True, sesgo=0.1)
+        else:
+            g = tuple(int(v * (0.35 + 0.65 * ojos)) for v in (255, 176, 30))
+            esc.add(caja(0.056, 0.04, 0.012, (24, 8, 6)), E, emite=True, sesgo=0.05)
+            esc.add(caja(0.046, 0.032, 0.012, g), cadena(E, mover(0, 0, 0.004)), emite=True, sesgo=0.07)
+            esc.add(caja(0.032, 0.009, 0.012, (6, 2, 2)), cadena(E, mover(0, 0, 0.008)), emite=True, sesgo=0.09)   # pupila de cabra
+    return tuple((H_ @ np.array([0, 0.03, 0.12, 1.0]))[:3])
+
+def chal_cuello(esc, M, col=CHAL_CL, r=0.16):
+    """chal de lana roja anudado al cuello (M: matriz en la base del cuello, +z adelante) con flecos"""
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        esc.add(caja(0.09, 0.07, 0.04, col if k % 2 else tuple(int(v * 0.85) for v in col)), cadena(M, rot_y(a), mover(0, 0, r)), sesgo=0.03)
+    esc.add(caja(0.16, 0.22, 0.03, col), cadena(M, mover(0, -0.12, r + 0.02), rot_x(0.2)), sesgo=0.04)            # la punta que cuelga
+    for k in range(5):
+        esc.add(caja(0.012, 0.06, 0.012, (220, 200, 150)), cadena(M, mover(-0.06 + k * 0.03, -0.25, r + 0.05)), sesgo=0.05)
+
+def criatura_calchona(esc, x, z, yaw=0.0, y=0.0, t=0.0, ojos=1.0, boca=0.0, gira=0.0, tilt=0.0, humanos=0.0, lagrima=0.0,
+                      chal=0.0, alto=1.15, paso=None):
+    """La Calchona: una oveja negra grande de lana apelmazada, patas flacas y la cabeza de cabeza_oveja.
+    chal: lleva al cuello el chal rojo de la mamá. Devuelve (centro de la cara, matriz de la cabeza)."""
+    import random as _r
+    rr = _r.Random(13)
+    base = cadena(mover(x, y, z), rot_y(yaw), escala(alto))
+    sw = 0.0 if paso is None else math.sin(paso * 2 * math.pi)
+    for i in range(26):                                                                       # cuerpo de lana
+        a = rr.uniform(0, 2 * math.pi); b = rr.uniform(-1, 1)
+        lx, ly, lz = 0.22 * math.cos(a) * math.sqrt(1 - b * b), 0.62 + 0.2 * math.sin(a) * math.sqrt(1 - b * b), 0.4 * b
+        esc.add(esfera(rr.uniform(0.11, 0.16), LANA_CL2 if i % 4 == 0 else LANA_CL, 1), cadena(base, mover(lx, ly, lz)))
+    esc.add(esfera(0.27, LANA_CL, 1), cadena(base, mover(0, 0.63, 0), escala(1.0, 0.85, 1.7)))
+    for sx in (-1, 1):                                                                         # patas
+        for sz, fase in ((0.3, 0.0), (-0.3, 0.5)):
+            d_ = 0.06 * math.sin((paso or 0) * 2 * math.pi + fase * math.pi * 2 + (sx > 0) * math.pi) if paso is not None else 0.0
+            p0 = tuple((base @ np.array([sx * 0.13, 0.5, sz, 1.0]))[:3]); p1 = tuple((base @ np.array([sx * 0.13, 0.04, sz + d_, 1.0]))[:3])
+            segmento(esc, p0, p1, 0.035, 0.025, (44, 40, 42), n=5)
+            esc.add(caja(0.06, 0.05, 0.07, (14, 12, 12)), cadena(base, mover(sx * 0.13, 0.025, sz + d_ + 0.01)), sesgo=0.02)
+    esc.add(esfera(0.06, LANA_CL, 1), cadena(base, mover(0, 0.68, -0.46)))                    # cola
+    cu0 = tuple((base @ np.array([0, 0.72, 0.34, 1.0]))[:3]); cu1 = tuple((base @ np.array([0, 0.9, 0.5, 1.0]))[:3])
+    segmento(esc, cu0, cu1, 0.12, 0.09, LANA_CL, n=6)
+    if chal > 0: chal_cuello(esc, cadena(base, mover(0, 0.86, 0.47), rot_x(-0.5)), r=0.1)
+    H_ = cadena(base, mover(0, 0.98, 0.56), rot_y(gira), rot_x(tilt + 0.05 * math.sin(t * 1.3)), rot_z(0.03 * sw))
+    c = cabeza_oveja(esc, H_, t=t, ojos=ojos, boca=boca, humanos=humanos, lagrima=lagrima)
+    return c, H_
+
+def oveja_espejo(esc, t=0.0, ojos=1.0, boca=0.0, s=1.5, gira=0.0):
+    """la cabeza de la oveja negra 'dentro' del espejo de la cómoda (el reflejo de la mamá): pegada al vidrio y aplanada"""
+    ex, ey, ez = ESPEJO_CL
+    H_ = cadena(mover(ex, ey - 0.08, ez + 0.08), escala(s, s, s * 0.55), rot_y(gira), rot_x(-0.1))
+    return cabeza_oveja(esc, H_, t=t, ojos=ojos, boca=boca)
+
+def cuarto_calchona(esc, t=0.0, vela_on=1.0, dia=0.0, ventana_abierta=0.0, ocupada=False, espejo=True, cortina=0.0):
+    """dormitorio de una casa de campo del sur de Chile: paredes de tablas, piso de madera, cama de la mamá con frazada,
+    cómoda con espejo y vela en la pared del fondo, ventana en la pared este con cortina. Devuelve (luces, posición de la llama)."""
+    habitacion(esc, -2.4, 2.4, -3.2, 2.4, alto=2.7, col_pared=TABLA_CL, suelo=PISO_CL, techo=(70, 50, 36), div=6)
+    for k in range(13):                                                                       # juntas de las tablas
+        xk = -2.35 + k * 0.4
+        _caja_en(esc, xk, 0.0, -3.19, xk + 0.02, 2.7, -3.17, TABLA_CL2, sesgo=0.01)
+    for k in range(14):
+        zk = -3.1 + k * 0.4
+        _caja_en(esc, -2.39, 0.0, zk, -2.37, 2.7, zk + 0.02, TABLA_CL2, sesgo=0.01)
+        _caja_en(esc, 2.37, 0.0, zk, 2.39, 2.7, zk + 0.02, TABLA_CL2, sesgo=0.01)
+    for k in range(4): _caja_en(esc, -2.4, 2.5, -3.0 + k * 1.4, 2.4, 2.65, -2.85 + k * 1.4, (64, 44, 30))        # vigas
+    cama_colonial(esc, x=CAMA_CL[0], z0=CAMA_CL[1], z1=CAMA_CL[2], ocupada=ocupada, revuelta=0.5)
+    # cómoda con espejo
+    cx, cz = COMODA_CL
+    _caja_en(esc, cx - 0.55, 0, cz - 0.25, cx + 0.55, 0.85, cz + 0.25, (84, 54, 36))
+    for k in range(3):
+        _caja_en(esc, cx - 0.5, 0.1 + k * 0.25, cz + 0.25, cx + 0.5, 0.3 + k * 0.25, cz + 0.27, (100, 66, 44), sesgo=0.03)
+        _caja_en(esc, cx - 0.04, 0.18 + k * 0.25, cz + 0.27, cx + 0.04, 0.22 + k * 0.25, cz + 0.3, (190, 170, 110), sesgo=0.05)
+    _caja_en(esc, cx - 0.58, 0.85, cz - 0.27, cx + 0.58, 0.89, cz + 0.27, (110, 74, 50), sesgo=0.02)
+    ex, ey, ez = ESPEJO_CL
+    _caja_en(esc, ex - 0.42, ey - 0.55, -3.19, ex + 0.42, ey + 0.55, -3.15, (70, 46, 30), sesgo=0.02)                    # marco
+    if espejo:
+        _caja_en(esc, ex - 0.35, ey - 0.48, -3.15, ex + 0.35, ey + 0.48, -3.13, (36, 44, 54), emite=True, sesgo=0.03)    # vidrio
+        for k in range(3):                                                                                              # reflejos del vidrio
+            _caja_en(esc, ex + 0.12 + k * 0.06, ey + 0.2 - k * 0.06, -3.13, ex + 0.14 + k * 0.06, ey + 0.42 - k * 0.06, -3.125,
+                     (70, 82, 96), emite=True, sesgo=0.04)
+    pv = vela(esc, cx - 0.35, 0.89, cz + 0.08, alto=0.16, r=0.03, llama=vela_on, t=t)
+    _caja_en(esc, cx + 0.2, 0.89, cz - 0.05, cx + 0.32, 0.92, cz + 0.07, (190, 180, 170), sesgo=0.05)                     # peineta
+    # ventana este con cortina
+    vx, vy, vz = VEN_CL
+    noche, claro = np.array((14, 22, 46)), np.array((200, 214, 236))
+    cielo = noche * (1 - dia) + claro * dia
+    _caja_en(esc, 2.37, vy - 0.6, vz - 0.55, 2.4, vy + 0.6, vz + 0.55, tuple(int(v) for v in cielo), emite=True)
+    _caja_en(esc, 2.32, vy - 0.66, vz - 0.61, 2.38, vy + 0.66, vz - 0.55, (80, 56, 40)); _caja_en(esc, 2.32, vy - 0.66, vz + 0.55, 2.38, vy + 0.66, vz + 0.61, (80, 56, 40))
+    _caja_en(esc, 2.32, vy - 0.66, vz - 0.61, 2.38, vy - 0.6, vz + 0.61, (80, 56, 40)); _caja_en(esc, 2.32, vy + 0.6, vz - 0.61, 2.38, vy + 0.66, vz + 0.61, (80, 56, 40))
+    if ventana_abierta < 0.5:
+        _caja_en(esc, 2.33, vy - 0.6, vz - 0.02, 2.37, vy + 0.6, vz + 0.02, (80, 56, 40)); _caja_en(esc, 2.33, vy - 0.02, vz - 0.55, 2.37, vy + 0.02, vz + 0.55, (80, 56, 40))
+    for k in range(4):                                                                         # cortina (ondea si hay viento)
+        dz = 0.05 * math.sin(t * 3.0 + k) * cortina
+        _caja_en(esc, 2.25 - 0.05 * cortina * k, vy - 0.7, vz - 0.75 + k * 0.1 + dz, 2.3, vy + 0.7, vz - 0.66 + k * 0.1 + dz,
+                 (190, 176, 150) if k % 2 else (176, 160, 136), sesgo=0.04)
+    _caja_en(esc, -0.1, 1.7, -3.17, -0.06, 2.0, -3.15, (60, 40, 28)); _caja_en(esc, -0.17, 1.86, -3.17, 0.01, 1.9, -3.15, (60, 40, 28))   # crucecita
+    L_ = []
+    if vela_on > 0.02: L_.append(Luz((pv[0], pv[1] + 0.12, pv[2] + 0.15), (255, 176, 104), 4.8, fuerza=0.95 * vela_on))
+    L_.append(Luz((2.0, 2.0, -1.1), (120, 150, 235), 4.5, fuerza=0.4 * (1 - dia) + 0.9 * dia))
+    if dia > 0: L_.append(Luz((0.0, 2.4, 0.5), (240, 236, 226), 7.0, fuerza=0.5 * dia))
+    return L_, pv
+
+def mama_calchona(esc, x, z, yaw=0.0, t=0.0, **kw):
+    """la mamá de Matías (cuarenta y tantos): falda oscura, chaleco burdeos, pelo negro en moño y el chal rojo al cuello"""
+    c, H_ = madre_finca(esc, x, z, yaw=yaw, t=t, colores=MAMA_CL, **kw)
+    alto = kw.get("alto", 1.0)
+    chal_cuello(esc, cadena(mover(x, kw.get("y", 0.0), z), rot_y(yaw), escala(alto), mover(0, 1.46, 0.0)), r=0.13)
+    return c, H_
+
+def matias(esc, p, x, z, yaw=0.0, cara="neutral", y=0.0, pote=False):
+    """Matías (19 años): chaleco de lana gris con rombos, jeans, pelo negro corto. pote: lleva el pote de crema en la mano derecha."""
+    def extra(e, cab, u):
+        e.add(esfera(u(25), (22, 18, 16), 1), cadena(cab, mover(0, u(9), -u(6)), escala(1.0, 0.85, 1.0)), sesgo=-0.01)
+    cab = humano(esc, p, x=x, z=z, y=y, yaw=yaw, ropa=(104, 106, 110), piel=(196, 150, 118), pantalon=(48, 62, 96), cara=cara, extra_cabeza=extra)
+    M = cadena(mover(x, y, z), rot_y(yaw))
+    for k in range(3):
+        esc.add(caja(0.06, 0.06, 0.01, (150, 40, 44)), cadena(M, mover(-0.08 + k * 0.08, 1.2, 0.105), rot_z(0.785)), sesgo=0.05)
+    if pote:
+        s = 1.75 / 3.06; u = lambda v: v / 100 * s
+        a = math.radians(p.get("a2u", 0)); al = math.radians(p.get("a2l", 0))
+        hx = u(22)
+        ly = 0.98 + 0.55 * 0.6 * (1 - math.cos(a)) - 0.05 * (1 - math.cos(a + al))
+        hz = 0.32 * math.sin(a) + 0.25 * math.sin(a + al)
+        P = cadena(M, mover(hx, min(1.5, 1.42 - 0.3 * math.cos(a) - 0.25 * math.cos(a + al)), hz + 0.05))
+        esc.add(prisma(0.05, 0.05, 0.08, (196, 214, 200), n=8), P, sesgo=0.1)
+        esc.add(prisma(0.052, 0.052, 0.02, (150, 150, 156), n=8), cadena(P, mover(0, 0.08, 0)), sesgo=0.11)
+    return cab
+
+def alamo(esc, x, z, alto=11.0, semilla=0, col=(22, 26, 20)):
+    """álamo: tronco recto y copa alta y estrecha (los del campo chileno)"""
+    segmento(esc, (x, 0, z), (x, alto * 0.35, z), 0.16, 0.12, (40, 34, 30), n=5)
+    for k in range(3):
+        esc.add(esfera(1.0, col if k % 2 else tuple(int(v * 1.15) for v in col), 1),
+                cadena(mover(x + 0.1 * math.sin(semilla + k), alto * (0.45 + 0.17 * k), z), escala(0.9 - 0.18 * k, alto * 0.2, 0.9 - 0.18 * k)), sesgo=-0.2)
+
+def cordillera(esc, z=-90.0, semilla=5, dia=0.0):
+    """la cordillera de los Andes al fondo: cerros azulados con nieve en las cumbres"""
+    import random as _r
+    rr = _r.Random(semilla)
+    col = tuple(int(a * (1 - dia) + b * dia) for a, b in zip((40, 44, 62), (110, 120, 150)))
+    for k in range(9):
+        cx = -110 + k * 27 + rr.uniform(-6, 6); h = rr.uniform(22, 36); r = rr.uniform(18, 26)
+        esc.add(prisma(r, 0.5, h, col, n=6), mover(cx, 0, z + rr.uniform(-8, 8)), sesgo=-5)
+        esc.add(prisma(r * 0.3, 0.4, h * 0.3, (196, 202, 220), n=6), mover(cx, h * 0.7, z + rr.uniform(-8, 8) * 0), sesgo=-4.5)
+
+def corral_cl(esc, x0, x1, z0, z1, col=(86, 64, 44)):
+    """corral de palos: postes cada metro y dos varas horizontales"""
+    for (a, b, c, d) in ((x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)):
+        n = max(1, int(round(max(abs(c - a), abs(d - b)))))
+        for i in range(n + 1):
+            px, pz = a + (c - a) * i / n, b + (d - b) * i / n
+            _caja_en(esc, px - 0.05, 0, pz - 0.05, px + 0.05, 1.15, pz + 0.05, col)
+        for yy in (0.55, 0.95):
+            esc.add(caja(max(abs(c - a), 0.06), 0.06, max(abs(d - b), 0.06), col), mover((a + c) / 2, yy, (b + d) / 2), sesgo=0.02)
+
+def casa_campo_cl(esc, luz=1.0, dia=0.0, farol=1.0, t=0.0, luna_pos=(-10.0, 16.0, -58.0), semilla=3, corral=True):
+    """casa de campo del sur de Chile (fachada en z=0, puerta x=-1.8..-0.8, ventana VEN_X0..VEN_X1): adobe encalado,
+    tejado de tejas con corredor sobre postes, farol junto a la puerta; pasto, álamos, un corral y la cordillera nevada.
+    Devuelve las luces."""
+    import random as _r
+    rr = _r.Random(semilla)
+    pasto = tuple(int(a * (1 - dia) + b * dia) for a, b in zip((34, 44, 30), (70, 92, 52)))
+    esc.add(subdividir(plano(160, 160, pasto), 32), mover(0, 0, -40), fondo=True)
+    for i in range(12):
+        esc.add(plano(1.6, 1.02, (92, 78, 60)), mover(-1.3 + 0.1 * math.sin(i * 0.9), 0.01, 0.6 + i * 1.0), fondo=True, sesgo=6.0)
+    _frente(esc, -0.25, 0.0, CAL_CL)
+    _caja_en(esc, -3.5, 0, -4.25, 3.5, 2.7, -4.0, CAL_CL)
+    _caja_en(esc, -3.5, 0, -4.25, -3.25, 2.7, 0.0, CAL_CL)
+    _caja_en(esc, 3.25, 0, -4.25, 3.5, 2.7, 0.0, CAL_CL)
+    _caja_en(esc, -3.5, 0, -0.02, 3.5, 0.35, 0.02, (120, 96, 80), sesgo=0.05)                                 # zócalo
+    # interior que se ve por la ventana y la puerta
+    _caja_en(esc, -3.25, 0, -1.2, 3.25, 2.7, -1.15, tuple(int(v * (0.25 + 0.75 * luz)) for v in (150, 100, 60)), emite=luz > 0.05)
+    # tejado a dos aguas (cumbrera a lo largo de x) y alero sobre el corredor
+    for sgn, zc in ((1, 0.55), (-1, -2.6)):
+        esc.add(caja(7.8, 0.14, 3.6, TEJA_CL), cadena(mover(0, 3.4, zc), rot_x(sgn * 0.45)))
+        for k in range(14):
+            esc.add(caja(0.12, 0.1, 3.6, tuple(int(v * 0.8) for v in TEJA_CL)), cadena(mover(-3.6 + k * 0.55, 3.48, zc), rot_x(sgn * 0.45)), sesgo=0.05)
+    for k in range(5):                                                                                      # postes del corredor
+        px = -3.3 + k * 1.65
+        _caja_en(esc, px - 0.07, 0, 1.95, px + 0.07, 2.45, 2.09, (92, 66, 46))
+    _caja_en(esc, -3.6, 2.4, 1.9, 3.6, 2.55, 2.12, (92, 66, 46))
+    # marco de la ventana y puerta de tablas
+    _caja_en(esc, VEN_X0 - 0.1, VEN_Y0 - 0.08, -0.32, VEN_X1 + 0.1, VEN_Y0, 0.15, (70, 92, 110), sesgo=0.1)
+    for vx in (VEN_X0 - 0.12, VEN_X1):
+        _caja_en(esc, vx, VEN_Y0, -0.05, vx + 0.12, VEN_Y1, 0.06, (70, 92, 110), sesgo=0.1)
+    _caja_en(esc, (VEN_X0 + VEN_X1) / 2 - 0.03, VEN_Y0, -0.08, (VEN_X0 + VEN_X1) / 2 + 0.03, VEN_Y1, -0.04, (70, 92, 110), sesgo=0.1)
+    esc.add(caja(1.0, 2.1, 0.08, (88, 64, 44), base=True), mover(-1.3, 0, -0.12), sesgo=0.15)
+    for k in range(4): esc.add(caja(0.04, 2.0, 0.1, (70, 50, 34), base=True), mover(-1.65 + k * 0.24, 0.05, -0.1), sesgo=0.2)
+    # farol junto a la puerta
+    fl = tuple(int(v * max(0.15, farol)) for v in (255, 210, 130))
+    _caja_en(esc, -0.68, 2.0, 0.0, -0.62, 2.06, 0.22, (30, 30, 30), sesgo=0.1)
+    _caja_en(esc, -0.73, 1.78, 0.14, -0.57, 2.0, 0.3, (34, 34, 34), sesgo=0.1)
+    _caja_en(esc, -0.7, 1.8, 0.17, -0.6, 1.97, 0.27, fl, emite=True, sesgo=0.15)
+    # alrededores
+    for k, (ax, az) in enumerate(((-7.0, -6.0), (-9.5, -9.0), (-12.0, -12.0), (8.5, -8.0), (11.0, -11.5), (13.5, -15.0), (-15.0, -16.0))):
+        alamo(esc, ax, az, alto=rr.uniform(10, 13), semilla=k)
+    if corral: corral_cl(esc, 4.2, 8.2, 1.0, 5.0)
+    for k in range(8):
+        mata(esc, (-1 if k % 2 else 1) * rr.uniform(3.0, 16), rr.uniform(-25, 9), r=rr.uniform(0.25, 0.5), col=(30, 40, 28))
+    cordillera(esc, dia=dia)
+    luz_cielo = 1.0 - dia
+    if luz_cielo > 0.3 and luna_pos:
+        luna(esc, *luna_pos, r=3.0); estrellas(esc, luna_pos, semilla=semilla)
+    L_ = [Luz(tuple(np.array(luna_pos, float) * 0.5), (150, 170, 230), 90.0, fuerza=0.65 * luz_cielo + 0.1)]
+    if farol > 0.05: L_.append(Luz((-0.65, 1.85, 0.6), (255, 196, 120), 5.0, fuerza=0.95 * farol))
+    if luz > 0.05: L_.append(Luz(((VEN_X0 + VEN_X1) / 2, 1.3, 0.8), (255, 176, 100), 2.6, fuerza=0.45 * luz))
+    if dia > 0: L_.append(Luz((-20.0, 14.0, 30.0), (250, 200, 160), 80.0, fuerza=0.8 * dia))
+    return L_

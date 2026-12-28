@@ -275,6 +275,35 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- Leyendas · 13 (La Calchona) ----  casa de campo del sur de Chile: viento en los álamos, grillos, la madera que cruje,
+        #      el balido-llanto de la oveja negra en la puerta y sus pezuñas en las tablas. Un solo golpe (su voz); nada repetido
+        if os.environ.get("EP") == "leyenda13":
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 18 * T(d)) > 0.3) * (np.sin(2 * np.pi * 0.6 * T(d)) > -0.2) * 0.022
+            viento_ = lambda d, v=0.06: bp(rng.normal(0, 1, int(SR * d)), 250, 1200) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.25 * T(d))) * v
+            def balido_(d=1.2, f0=330, vol=0.22):          # balido tembloroso, casi un llanto
+                tt = T(d); f = f0 * (1 + 0.06 * np.sin(2 * np.pi * 7 * tt)) * (1 - 0.15 * tt / d)
+                x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * 0.3
+                return bp(x, 300, 2400) * np.sin(np.pi * tt / d) ** 0.6 * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * tt)) * vol
+            def pezunas_(d, vol=0.3):                       # golpecitos sueltos e irregulares en las tablas
+                x = np.zeros(int(SR * d))
+                for j in range(int(d / 0.5)):
+                    tt = T(0.05); c = bp(rng.normal(0, 1, len(tt)), 800, 3000) * np.exp(-tt * 90) * vol
+                    i0 = int(SR * (j * 0.5 + 0.25 * rng.random())); x[i0:i0 + len(c)] += c[: len(x) - i0]
+                return x
+            def cruje_(d=1.0):
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 200, 900) * (np.sin(2 * np.pi * 23 * tt) > 0.6) * np.sin(np.pi * tt / d) * 0.12
+            if n not in ("final",): put(sfx, grillos_(D), a, 0.7)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.8); put(sfx, balido_(1.4, 280, 0.12), a + D * 0.45, 0.6)
+            if n == "crema": put(sfx, cruje_(1.2), a + D * 0.3, 0.6); put(sfx, susurro(1.2), a + D * 0.6, 0.2)
+            if n == "esconde": put(sfx, viento_(D, 0.08), a, 0.9); put(sfx, cruje_(1.0), a + D * 0.4, 0.6)
+            if n == "tres":
+                put(sfx, viento_(D), a, 0.8); put(sfx, balido_(1.5, 300), a + D * 0.35, 0.8); put(sfx, balido_(1.3, 290), a + D * 0.75, 0.7)
+            if n == "ventana":
+                put(sfx, pezunas_(D * 0.4, 0.2), a, 0.6); put(sfx, impact(), a + D * 0.3, 1.0)
+                put(sfx, balido_(1.6, 260, 0.18), a + D * 0.55, 0.7); put(sfx, violines(1.4), a + D * 0.6, 0.3)
+            if n == "giro": put(sfx, viento_(D, 0.04), a, 0.8); put(sfx, balido_(1.6, 340, 0.12), a + D * 0.55, 0.7); put(sfx, caida(1.8), a + D * 0.6, 0.35)
+            if n == "final": put(sfx, balido_(1.4, 280, 0.08), a + 0.4, 0.5)
+            continue
         # ---- Leyendas · 12 (La Pisadeira) ----  cuarto de una casa de Minas Gerais en Año Nuevo: fuegos artificiales lejanos, grillos,
         #      la madera del techo que cruje, uñas que arañan, la respiración ahogada de la abuela. Un solo golpe (su voz); nada repetido
         if os.environ.get("EP") == "leyenda12":
