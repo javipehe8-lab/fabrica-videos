@@ -1632,6 +1632,30 @@ def main(voz, out):
         #      dientes a tirones, el zumbido del fluorescente, la toalla, un "shh" y un solo golpe en el giro (tu reflejo)
         # ---- 3AM · 67 (Papá ronca) ----  ronquidos lejanos al otro lado del pasillo (ruido medio, sin golpes), el colchón
         #      que cruje al hundirse, un susurro cerca, el pie que toca la madera y un solo golpe en el giro (la mano)
+        # ---- 3AM · 68 (Papá maneja) ----  motor y ruedas en la carretera (ruido medio, continuo, sin golpes), el
+        #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
+        if os.environ.get("EP") == "3am68":
+            def ruta_(d, g=1.0):                           # el carro rodando: rumor de ruedas medio-agudo, continuo
+                tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 250, 1400) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.3 * tt))
+                return x / (np.abs(x).max() + 1e-9) * 0.12 * g
+            def vibra_(d, g=1.0):                          # el celular vibrando en la mano (zumbido a ráfagas)
+                tt = T(d); on = (np.sin(2 * np.pi * 0.9 * tt) > -0.2).astype(float)
+                return bp(np.sin(2 * np.pi * 180 * tt) * (1 + 0.5 * rng.normal(0, 1, len(tt))), 150, 900) * on * 0.12 * g
+            def tono_(d):                                  # tono de llamada suave (agudo, sin graves)
+                tt = T(d); on = ((tt % 1.2) < 0.5).astype(float)
+                return (np.sin(2 * np.pi * 880 * tt) + 0.5 * np.sin(2 * np.pi * 1320 * tt)) * on * 0.05
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6); put(sfx, ruta_(D), a, 0.7); put(sfx, vibra_(D), a, 0.8); put(sfx, tono_(D), a, 0.5)
+            if n == "recoge": put(sfx, ruta_(D), a, 0.8); put(sfx, chime() * 0.4, a + 0.1, 0.35)
+            if n == "espejo": put(sfx, ruta_(D, 0.8), a, 0.7); put(sfx, riser(D * 0.8) * 0.4, a + D * 0.2, 0.4)
+            if n == "vibra": put(sfx, ruta_(D, 0.6), a, 0.6); put(sfx, vibra_(D, 1.3), a, 1.0); put(sfx, tono_(D), a, 0.7)
+            if n == "llamada": put(sfx, ruta_(D, 0.6), a, 0.6); put(sfx, beep(0.06, 1400), a + 0.1, 0.4); put(sfx, static(D) * 0.12, a + 0.3, 0.3)
+            if n == "sonrie": put(sfx, ruta_(D, 0.7), a, 0.6); put(sfx, susurro(1.4) * 0.15, a + D * 0.45, 0.35)
+            if n == "giro":
+                tg = a + D * 0.4
+                put(sfx, ruta_(D, 0.6), a, 0.6); put(sfx, whoosh(0.4) * 0.6, tg - 0.3, 0.5)
+                put(sfx, sting(1.4), tg, 0.95); put(sfx, boom(1.4, 60), tg, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, ruta_(D, 0.7), a, 0.6)
+            continue
         if os.environ.get("EP") == "3am67":
             def ronca_(d, g=1.0):                          # ronquidos detrás de una puerta (ruido medio, en ciclos, sin golpes)
                 tt = T(d); ciclo = np.clip(np.sin(2 * np.pi * tt / 2.4), 0, 1) ** 1.5
