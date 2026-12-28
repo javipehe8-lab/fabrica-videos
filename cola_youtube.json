@@ -7,7 +7,8 @@
     "hilos": "21:00",
     "leyendas": "23:00",
     "pueblo": "21:00",
-    "bloques": "21:00"
+    "bloques": "21:00",
+    "doble": "23:00"
   },
   "videos": [
     {
@@ -1160,6 +1161,11 @@
       "vie"
     ],
     "pueblo": [
+      "mar",
+      "jue",
+      "sab"
+    ],
+    "doble": [
       "mar",
       "jue",
       "sab"

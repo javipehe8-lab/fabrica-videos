@@ -3,6 +3,7 @@
 # Español: stick/guionN.py -> videos/El_Sonriente_ParteN.mp4
 # 3AM:     bash hacer_episodio.sh 3am1 -> videos/3am/Si_Oyes_Esto_1.mp4
 # Bloques: bash hacer_episodio.sh bloque1 -> videos/bloques/Bloques_1.mp4
+# ¿Cuál es el de verdad? (23:00 desde el 28/12/2026): bash hacer_episodio.sh doble1 -> videos/doble/Cual_Es_El_De_Verdad_1.mp4
 # Inglés:  stick/guionN_en.py (mismas escenas, texto traducido) -> videos/en/The_Grinner_PartN.mp4
 set -e
 N="$1"; L="${2:-es}"; ROOT="$(cd "$(dirname "$0")" && pwd)"; cd "$ROOT/stick"
@@ -23,6 +24,7 @@ case "$N" in 3am*) K="${N#3am}"
   if [ "$L" = "en" ]; then OUTDIR="$ROOT/videos/turno/en"; OUT="$OUTDIR/Night_Shift_$K.mp4"
   else OUTDIR="$ROOT/videos/turno"; OUT="$OUTDIR/Turno_de_Noche_$K.mp4"; fi;;
   leyenda*) K="${N#leyenda}"; OUTDIR="$ROOT/videos/leyendas"; OUT="$OUTDIR/Leyenda_$K.mp4";;
+  doble*) K="${N#doble}"; OUTDIR="$ROOT/videos/doble"; OUT="$OUTDIR/Cual_Es_El_De_Verdad_$K.mp4";;
   hilo*) K="${N#hilo}"; OUTDIR="$ROOT/videos/hilos"; OUT="$OUTDIR/Hilos_Malditos_$K.mp4";;
   pueblo*) K="${N#pueblo}"; OUTDIR="$ROOT/videos/pueblo"; OUT="$OUTDIR/En_Este_Pueblo_$K.mp4";;
   bloque*) K="${N#bloque}"; OUTDIR="$ROOT/videos/bloques"; OUT="$OUTDIR/Bloques_$K.mp4";;
