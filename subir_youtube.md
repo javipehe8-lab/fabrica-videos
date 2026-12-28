@@ -42,6 +42,8 @@ Carga las herramientas de Claude en Chrome en UNA llamada a ToolSearch (tabs_con
 
 Coordenadas orientativas del diálogo en la ventana de Javi (1568x653): "Siguiente"/"Programar" ≈ (1118, 585); apartado "Programar" ≈ (833, 477); fecha ≈ (517, 405); hora ≈ (642, 405). Si la ventana cambia de tamaño, guíate por una captura.
 
+Notas del 28/12/2026: en la página de Contenido no existe `#upload-icon` (usa "Crear" → menuitem "Subir vídeos" y luego mete el archivo con el mismo JS). **NO pulses Escape en el diálogo de subida: lo cierra** (si pasa, el borrador queda guardado: búscalo en el buscador del canal por el título y ábrelo, NO lo vuelvas a subir); para cerrar sugerencias, clic en una zona vacía. Al pulsar "Programar" puede salir "Aún estamos comprobando tu contenido" → "Entendido". El canal ahora se llama "No Te Gires".
+
 El primer comentario NO se puede programar desde Studio (solo se puede comentar tras publicar): de momento se omite.
 
 - **Segundo 3AM (desde el 4/12/2026)**: "3am" tiene DOS franjas: 19:00 todos los días y además 21:00 los lunes, miércoles y viernes (`cola_youtube.json["dias"]["3am_21"]`). Los "3am" pendientes se reparten por orden en la primera franja libre de las dos (sin dejar huecos a las 19:00). "hilos" solo sale los domingos a las 21:00.
