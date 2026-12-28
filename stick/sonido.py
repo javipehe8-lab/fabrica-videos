@@ -1630,6 +1630,29 @@ def main(voz, out):
         #      solo golpe en el giro (la cadena sigue puesta)
         # ---- 3AM · 65 (El reflejo de tu hermanito) ----  el agua de la llave (agudo, continuo), el cepillo raspando los
         #      dientes a tirones, el zumbido del fluorescente, la toalla, un "shh" y un solo golpe en el giro (tu reflejo)
+        # ---- 3AM · 67 (Papá ronca) ----  ronquidos lejanos al otro lado del pasillo (ruido medio, sin golpes), el colchón
+        #      que cruje al hundirse, un susurro cerca, el pie que toca la madera y un solo golpe en el giro (la mano)
+        if os.environ.get("EP") == "3am67":
+            def ronca_(d, g=1.0):                          # ronquidos detrás de una puerta (ruido medio, en ciclos, sin golpes)
+                tt = T(d); ciclo = np.clip(np.sin(2 * np.pi * tt / 2.4), 0, 1) ** 1.5
+                x = bp(rng.normal(0, 1, len(tt)) * (1 + 0.6 * np.sin(2 * np.pi * 36 * tt)), 200, 900)
+                return x / (np.abs(x).max() + 1e-9) * ciclo * 0.3 * g
+            def colchon_(d=1.0):                           # muelles del colchón que crujen al hundirse
+                tt = T(d); f = 900 + 300 * np.sin(2 * np.pi * 7 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.6 * rng.normal(0, 1, len(tt))), 600, 3500) * np.sin(np.pi * tt / d) * 0.12
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6); put(sfx, ronca_(D), a, 0.6)
+            if n == "promesa": put(sfx, chime() * 0.4, a + 0.1, 0.4)
+            if n == "ronca": put(sfx, ronca_(D, 1.3), a, 0.9)
+            if n == "hunde": put(sfx, ronca_(D), a, 0.5); put(sfx, colchon_(1.0), a + D * 0.1, 0.9)
+            if n == "mira": put(sfx, ronca_(D, 0.8), a, 0.5); put(sfx, riser(D * 0.8) * 0.4, a + D * 0.2, 0.4)
+            if n == "pide": put(sfx, ronca_(D, 0.6), a, 0.4); put(sfx, susurro(1.4) * 0.15, a + D * 0.4, 0.35)
+            if n == "giro":
+                tg = a + D * 0.42
+                put(sfx, step() * 0.6, tg - 0.25, 0.6)
+                put(sfx, sting(1.4), tg, 0.95); put(sfx, boom(1.4, 60), tg, 0.45)
+                put(sfx, ronca_(D * 0.55, 1.2), tg + D * 0.12, 0.8)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, ronca_(D), a, 0.5)
+            continue
         if os.environ.get("EP") == "3am66":
             def cruje_(d, g=1.0):                          # crujido de madera de la mecedora (suelto, a ratos)
                 tt = T(d); env = np.clip(np.sin(2 * np.pi * 0.37 * tt), 0, 1) ** 8

@@ -534,3 +534,6 @@ EN.update({"LA ABUELA SIEMPRE DICE": "GRANDMA ALWAYS SAYS", "NUNCA EN LA MANO": 
            "La abuela se queda internada. No le abras a nadie.": "Grandma is staying in the hospital. Don't open for anyone.",
            "SI A LAS 3 LA ABUELA": "IF AT 3AM GRANDMA", "TE PIDE LA AGUJA…": "ASKS FOR THE NEEDLE…", "NO SE LA": "DON'T HAND",
            "PASES": "IT OVER", "¿TÚ SE LA HABRÍAS PASADO?": "WOULD YOU HAVE HANDED IT?"})
+EN.update({"EN TU CAMA": "IN YOUR BED", "NADA TE TOCA": "NOTHING CAN TOUCH YOU", "NO PARPADEA": "HE DOESN'T BLINK",
+           "SI A LAS 3 PAPÁ": "IF AT 3AM DAD", "RONCA Y TE MIRA…": "SNORES AND WATCHES YOU…", "NO TE": "DON'T",
+           "LEVANTES": "GET UP", "¿TÚ TE HABRÍAS LEVANTADO?": "WOULD YOU HAVE GOTTEN UP?"})
