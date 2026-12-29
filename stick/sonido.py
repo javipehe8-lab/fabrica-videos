@@ -1686,6 +1686,34 @@ def main(voz, out):
         #      que cruje al hundirse, un susurro cerca, el pie que toca la madera y un solo golpe en el giro (la mano)
         # ---- 3AM · 68 (Papá maneja) ----  motor y ruedas en la carretera (ruido medio, continuo, sin golpes), el
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
+        # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
+        #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        if os.environ.get("EP") == "3am69":
+            def risita_(d=1.4, g=1.0, f0=430):              # risa bajita de mujer: "ji-ji-ji" ahogado, con aire
+                tt = T(d); f = f0 + 60 * np.sin(2 * np.pi * 0.5 * tt)
+                x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.6 + 0.5 * bp(rng.normal(0, 1, len(tt)), 900, 3800)
+                return x * (np.sin(2 * np.pi * 5.5 * tt) > 0.2) * np.sin(np.pi * tt / d) * 0.22 * g
+            def zumbido_(d, g=1.0):                         # la bombilla de la lamparita (agudo, continuo)
+                tt = T(d); return (np.sin(2 * np.pi * 120 * tt) * 0.3 + bp(rng.normal(0, 1, len(tt)), 2500, 6000) * 0.4) * 0.025 * g
+            def tictac_(d):                                 # reloj de pared: clics agudos y secos, nada grave
+                out = np.zeros(int(SR * d)); c = bp(rng.normal(0, 1, int(SR * 0.02)), 3000, 8000) * np.exp(-T(0.02) * 300) * 0.12
+                for i in range(int(d)):
+                    j = int(SR * (i + 0.1)); out[j:j + len(c)] += c[:max(0, len(out) - j)]
+                return out
+            if n != "final": put(sfx, zumbido_(D), a, 0.6)
+            if n in ("dos", "risa", "ladea", "levanta"): put(sfx, tictac_(D), a, 0.5)
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6); put(sfx, risita_(1.6), a + 1.9, 0.6)
+            if n == "dice": put(sfx, chime() * 0.4, a + 0.1, 0.4)
+            if n == "risa": put(sfx, risita_(D * 0.7, 0.8), a + D * 0.25, 0.7)
+            if n == "ladea": put(sfx, riser(D * 0.6) * 0.35, a + D * 0.4, 0.4); put(sfx, risita_(1.0, 0.6), a + D * 0.1, 0.4)
+            if n == "levanta": put(sfx, riser(D * 0.8) * 0.4, a + D * 0.2, 0.45)
+            if n == "gira": put(sfx, susurro(1.4) * 0.18, a + D * 0.35, 0.35); put(sfx, risita_(1.2, 0.7, 380), a + 0.1, 0.5)
+            if n == "giro":
+                tg = a + D * 0.45
+                put(sfx, sting(1.4), tg, 0.95); put(sfx, boom(1.4, 60), tg, 0.45)
+                put(sfx, risita_(D * 0.5, 1.2, 330), tg + 0.1, 0.85)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, risita_(1.6, 0.8), a + D * 0.3, 0.5)
+            continue
         if os.environ.get("EP") == "3am68":
             def ruta_(d, g=1.0):                           # el carro rodando: rumor de ruedas medio-agudo, continuo
                 tt = T(d); x = bp(rng.normal(0, 1, len(tt)), 250, 1400) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.3 * tt))
