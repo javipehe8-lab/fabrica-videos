@@ -429,8 +429,25 @@ def suelo_b(esc, x0=-26, x1=26, z0=14, z1=-58, calle=(-CALLE_X + 0.4, CALLE_X - 
             for i in range(n):
                 esc.add(plano(cw / n, 2.0, PIEDRA[(i + j) % 2]), mover(calle[0] + cw / n * (i + 0.5), 0.0, z0 - j * 2 - 1), False, True, 1.0)
 
+DIA = dict(on=False, sol=(26, 34, -70), cerros=(24, 40, 46))     # modo_dia(True): cielo_b pone sol y nubes en vez de luna y estrellas
+
+def modo_dia(on=True, sol=(26, 34, -70), cerros=(46, 130, 70)):
+    """cambia cielo_b (y todo lo que lo usa: calle_b, plaza_b, sala_b…) a cielo de día/atardecer: sol de bloques, nubes y cerros verdes"""
+    DIA.update(on=on, sol=sol, cerros=cerros if on else (24, 40, 46))
+
 def cielo_b(esc, semilla=5, luna_pos=(-16, 26, -72)):
     r = np.random.default_rng(semilla)
+    if DIA["on"]:
+        sx, sy, sz = DIA["sol"]
+        esc.add(caja(8, 8, 0.5, (255, 236, 120)), cadena(mover(sx, sy, sz), rot_y(-0.2)), "cielo", True)
+        esc.add(caja(5.6, 5.6, 0.5, (255, 250, 200)), cadena(mover(sx, sy, sz + 0.4), rot_y(-0.2)), "cielo", True)
+        for k in range(7):                                                                     # nubes de bloques
+            nx, ny, nz = r.uniform(-60, 60), r.uniform(22, 38), r.uniform(-80, -66)
+            for j in range(3): esc.add(caja(5 - j, 1.6, 2.0, (250, 250, 255) if j % 2 == 0 else (230, 236, 255)),
+                                       mover(nx + j * 2.6 - 2.6, ny + (j == 1) * 0.9, nz), "cielo", True)
+        for k in range(6):
+            esc.add(caja(14, 6 + 3 * (k % 3), 8, _osc(DIA["cerros"], 0.85 + 0.1 * (k % 2))), mover(-45 + k * 18, 2 + 1.5 * (k % 3), -78), False, True)
+        return
     lx, ly, lz = luna_pos
     esc.add(caja(7, 7, 0.5, (250, 246, 220)), cadena(mover(lx, ly, lz), rot_y(0.2)), "cielo", True)
     _cubo(esc, lx - 1.5, ly + 1.0, lz + 0.5, 1.3, (220, 214, 186), emite="cielo", sz=0.6)
@@ -1336,3 +1353,65 @@ def foto_polaroid(img, foto, cx, cy, w, ang=0.0, p=1.0, pie=None, marco=(246, 24
     sh = sh.rotate(ang, Image.BICUBIC, expand=True)
     out = img.convert("RGB"); out.paste(sh, (int(cx - sh.width / 2), int(cy - sh.height / 2)), sh)
     return out
+
+# =====================================================================================================
+# SOMBRAS DE BLOQUES (En este pueblo… 9, "La sombra del mediodía", 29/12/2026). Reutilizable:
+#   modo_dia(True)                                        # cielo de día (sol, nubes, cerros verdes) en calle_b / plaza_b / sala_b
+#   L = luces_dia(L, sol)                                 # añade el sol (luz fuerte y lejana) a las luces de una escena
+#   sombra_b(esc, x, z, ang, largo, brazo=0, cabeza=0)    # sombra plana de un avatar en el suelo (ang: hacia dónde cae), puede levantar el brazo
+#   sombra_caja_b(esc, x0, z0, x1, z1)                    # sombra rectangular (de una casa) en el suelo
+#   marca_b(esc, x, z, r, t)                              # anillo cuadrado rojo del juego en el suelo (señala algo), late
+#   bolsa_b(esc, x, y, z, yaw)                            # bolsa del mercado de bloques con verduras
+#   AV_SOMBRA (una sombra de pie: negra, ojos que brillan) · flecha_juego(img, x, y, texto)   # flecha 2D del juego con texto
+# =====================================================================================================
+CIELO_DIA = ((36, 104, 250), (130, 206, 255))
+CIELO_TARDE = ((60, 54, 190), (255, 140, 90))
+NIEBLA_DIA = ((150, 200, 255), 32.0, 95.0)
+NIEBLA_TARDE = ((240, 150, 130), 30.0, 90.0)
+COL_SOMBRA = (26, 30, 62)
+AV_SOMBRA = dict(cabeza=(14, 12, 24), torso=(14, 12, 24), brazos=(14, 12, 24), piernas=(14, 12, 24), cara="mirada", gorra=None)
+
+def luces_dia(L, sol=(40, 60, 40), col=(255, 246, 225), fuerza=0.95):
+    return list(L) + [Luz(sol, col, 260.0, fuerza=fuerza)]
+
+def sombra_b(esc, x, z, ang, largo=1.0, alto=1.0, brazo=0.0, brazo_izq=0.0, cabeza=0.0, col=COL_SOMBRA, sesgo=6.0, y=0.015):
+    """sombra plana de un avatar de bloques: sale de sus pies (x, z) y cae hacia 'ang' (rot_y: 0 = hacia +z). largo estira la sombra.
+    brazo / brazo_izq: 0-1 levanta el brazo de la sombra (por su cuenta). cabeza: desplaza la cabeza de lado (la sombra mira)."""
+    M = cadena(mover(x, y, z), rot_y(ang), escala(alto, 1.0, alto * largo))
+    def r(x0, z0, x1, z1, MM=M): esc.add(plano(x1 - x0, z1 - z0, col), cadena(MM, mover((x0 + x1) / 2, 0, (z0 + z1) / 2)), False, True, sesgo)
+    for lado in (-1, 1): r(lado * 0.21 - 0.19, 0.0, lado * 0.21 + 0.19, 0.84)
+    r(-0.42, 0.82, 0.42, 1.66)
+    r(-0.33 + cabeza, 1.64, 0.33 + cabeza, 2.32)
+    for lado, b in ((1, brazo), (-1, brazo_izq)):
+        Ma = cadena(M, mover(lado * 0.61, 0, 1.56), rot_y(-lado * 2.6 * b), mover(0, 0, -0.4))
+        r(-0.18, -0.4, 0.18, 0.4, Ma)
+
+def sombra_caja_b(esc, x0, z0, x1, z1, col=COL_SOMBRA, sesgo=5.0):
+    esc.add(plano(abs(x1 - x0), abs(z1 - z0), col), mover((x0 + x1) / 2, 0.012, (z0 + z1) / 2), False, True, sesgo)
+
+def marca_b(esc, x, z, r=0.8, t=0.0, col=(255, 40, 70)):
+    """anillo cuadrado del juego en el suelo, que late (señala a alguien)"""
+    k = r * (1 + 0.08 * math.sin(t * 8)); g = 0.12; I = np.eye(4)
+    for (a0, b0, a1, b1) in ((-k, -k, k, -k + g), (-k, k - g, k, k), (-k, -k, -k + g, k), (k - g, -k, k, k)):
+        _bx(esc, I, x + a0, 0.02, z + b0, x + a1, 0.06, z + b1, col, emite=True, sesgo=0.2)
+
+def bolsa_b(esc, x, y, z, yaw=0.0, s=1.0):
+    """bolsa del mercado de bloques (tela a rayas) con verduras asomando"""
+    M = cadena(mover(x, y, z), rot_y(yaw), escala(s))
+    _bx(esc, M, -0.28, -0.3, -0.18, 0.28, 0.25, 0.18, (230, 200, 120), sesgo=0.05)
+    _bx(esc, M, -0.285, -0.1, -0.185, 0.285, 0.0, 0.185, (220, 60, 60), sesgo=0.06)
+    _bx(esc, M, -0.2, 0.25, -0.08, -0.04, 0.45, 0.08, (120, 200, 60), sesgo=0.07)
+    _bx(esc, M, 0.02, 0.25, -0.06, 0.18, 0.38, 0.1, (250, 130, 30), sesgo=0.07)
+    _bx(esc, M, -0.04, 0.25, -0.02, 0.04, 0.6, 0.02, (60, 40, 30), sesgo=0.07)
+
+def flecha_juego(img, x, y, texto, t=0.0, p=1.0, col=(255, 40, 70), arriba=True):
+    """flecha 2D del juego que apunta hacia abajo (a x, y) con un texto encima, y que bota"""
+    if p <= 0: return img
+    d = ImageDraw.Draw(img); b = 14 * math.sin(t * 7); s = ease_back(clamp(p, 0, 1))
+    yy = y - 30 - b
+    pts = [(x, yy), (x - 46 * s, yy - 56 * s), (x - 18 * s, yy - 56 * s), (x - 18 * s, yy - 120 * s), (x + 18 * s, yy - 120 * s), (x + 18 * s, yy - 56 * s), (x + 46 * s, yy - 56 * s)]
+    d.polygon(pts, fill=col, outline=(255, 255, 255), width=6)
+    if texto:
+        fs = int(62 * s) + 1; tw = d.textlength(tr(texto), font=font(fs))
+        d.text((clamp(x, tw / 2 + 30, W - tw / 2 - 30), yy - 160 * s), tr(texto), font=font(fs), fill=(255, 255, 255), anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
+    return img

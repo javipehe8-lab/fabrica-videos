@@ -430,6 +430,58 @@ def main(voz, out):
             if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.74, 0.7)
             if n == "final": put(sfx, rasgueo_(), a + 0.3, 0.5); put(sfx, coro(1.6), a + 0.6, 0.35)
             continue
+        # ---- En este pueblo… · 9 (La sombra del mediodía) ----  sin música y de día: viento suave, pájaros (pitidos propios), dos campanadas
+        #      lejanas a las doce, cortinas que se cierran (roce), el "pop" de número del juego, tres toquecitos en el vidrio y un solo golpe (el giro)
+        if os.environ.get("EP") == "pueblo9":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * T(d))) * 0.08
+            def pajaros_(d):
+                x = np.zeros(int(SR * d)); r_ = np.random.default_rng(int(d * 100) + 9)
+                for _ in range(max(1, int(d * 1.3))):
+                    i0 = int(r_.uniform(0, max(0.01, d - 0.4)) * SR); f0 = r_.uniform(2600, 3800)
+                    for j in range(r_.integers(2, 4)):
+                        tt = T(0.07); f = f0 + 900 * tt / 0.07 * (1 if j % 2 == 0 else -1)
+                        y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.07) * 0.05
+                        k0 = i0 + int(j * 0.1 * SR); x[k0:k0 + len(y)] += y[:max(0, len(x) - k0)]
+                return x
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            roce_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 1500, 5000) * np.sin(np.pi * T(d) / d) * 0.06
+            def toc_():                                                                               # nudillos en el vidrio: tres toquecitos
+                x = np.zeros(int(SR * 0.6))
+                for i0 in (0, int(SR * 0.18), int(SR * 0.36)):
+                    tt = T(0.05); y = bp(rng.normal(0, 1, len(tt)), 900, 3500) * np.exp(-tt * 90) * 0.5
+                    x[i0:i0 + len(y)] += y
+                return x
+            try: fr_ = [f["start"] + 0.12 for f in json.load(open(os.path.join(voz, "tiempos.json"), encoding="utf-8"))[s.get("voz", k)]["frases"]]
+            except Exception: fr_ = []
+            dentro = n in ("giro", "razon")
+            if n != "final": put(sfx, viento_(D), a, 0.35 if dentro else 0.8)
+            if n not in ("final", "razon", "verde"): put(sfx, pajaros_(D), a, 0.25 if dentro else 0.6)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7)
+            if n in ("uno", "dos", "tres"): put(sfx, pop_(), a + 0.05, 0.6)
+            if n == "uno": put(sfx, campana(2.4), a + 0.4, 0.4); put(sfx, campana(2.4), a + 1.6, 0.3)
+            if n == "dos":
+                for j in range(4): put(sfx, roce_(0.5), a + D * (0.3 + 0.15 * j), 0.45)
+            if n == "verde":
+                put(sfx, viento_(D), a, 0.5)
+                if len(fr_) > 1: put(sfx, sting(1.4) * 0.5, a + fr_[1] - 0.1, 0.55)
+            if n == "tres" and len(fr_) > 1:
+                put(sfx, inverso(1.0), a + fr_[0] + 0.9, 0.35); put(sfx, susurro(1.4), a + fr_[1] - 0.1, 0.45); put(sfx, glitch(0.3), a + fr_[1], 0.2)
+            if n == "mercado":
+                for j in range(3): put(sfx, roce_(0.5), a + D * (0.5 + 0.12 * j), 0.4)
+                if len(fr_) > 1: put(sfx, pop_(False), a + fr_[1] + 0.3, 0.5)
+            if n == "giro":
+                put(sfx, toc_(), a + 0.3, 0.7)
+                if len(fr_) > 1: put(sfx, toc_(), a + fr_[1] + 1.3, 0.5)
+            if n == "razon":
+                tn = (fr_[2] if len(fr_) > 2 else 3.0) + 0.9
+                put(sfx, caida(1.8), a + tn - 1.8, 0.35); put(sfx, susurro(1.4), a + tn - 0.8, 0.6)
+                put(sfx, impact(), a + tn, 0.8); put(sfx, sting(1.4) * 0.7, a + tn, 0.8)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.5)
+            continue
         # ---- En este pueblo… · 8 (Las fotos de grupo) ----  sin música: viento, grillos, campana lejana, el obturador y la carga del
         #      flash de una cámara inventada, el "¡hola!" del juego (dos notas propias), un aliento y un solo golpe (el giro); nada repetido
         if os.environ.get("EP") == "pueblo8":
