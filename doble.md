@@ -34,7 +34,7 @@ Cada episodio enseña a **un familiar y a su doble** (dos mamás, dos abuelas, d
 - `bash hacer_episodio.sh dobleK` → `videos/doble/Cual_Es_El_De_Verdad_K.mp4`.
 
 ## Banco de ideas (usa la primera sin [HECHA]; marca [HECHA] al usarla) — "real" = dónde está el de verdad
-1. **Dos mamás** (real: B) — A: mamá en la puerta de tu cuarto, en bata. B: mamá en la cocina, al fondo del pasillo, con la taza. Las dos te llaman. Pistas: A te llama por tu nombre completo (mamá nunca); bajo la lámpara A no tiene sombra; le preguntas el nombre del perro y A dice el del perro que murió.
+1. [HECHA] **Dos mamás** (real: B) — A: mamá en la puerta de tu cuarto, en bata. B: mamá en la cocina, al fondo del pasillo, con la taza. Las dos te llaman. Pistas: A te llama por tu nombre completo (mamá nunca); bajo la lámpara A no tiene sombra; le preguntas el nombre del perro y A dice el del perro que murió.
 2. **La abuela llegó dos veces** (real: A) — Cena de Año Nuevo: la abuela ya está sentada (A) y tocan: es la abuela otra vez, con el mismo chal (B). Pistas: B no se empaña los lentes al entrar del frío; B se come las 12 uvas sin masticar; el perro se esconde de B.
 3. **Dos papás** (real: A) — A: papá en videollamada desde el hotel de su viaje. B: papá en el sofá, con la tele apagada. Pistas: en la pantalla negra de la tele B no se refleja; B tiene el reloj en la muñeca equivocada; B no sabe el apodo con el que papá te dice buenas noches.
 4. **Dos hermanitas** (real: B) — En la litera hay dos hermanitas idénticas, arriba (A) y abajo (B). Pistas: tu hermanita perdió un diente hoy y A tiene todos; A no tiene la curita de la rodilla; A canta la canción de la escuela con otra letra.
@@ -48,4 +48,4 @@ Cada episodio enseña a **un familiar y a su doble** (dos mamás, dos abuelas, d
 12. **Dos abuelos en la foto de Navidad** (real: A) — Tu abuelo está en el sillón (A) y en la puerta del patio (B), los dos con el suéter de renos. Pistas: los renos del suéter de B miran al otro lado; B no tiene la cicatriz de la ceja; el gato le bufa a B.
 
 ## Emitidos
-(vacío)
+- **1 · Dos mamás** (30/12/2026, `doble1`, 37,2 s, música piano) — real: **B** (la de la cocina con la taza; sorteado B). Pistas contra A: 1) A te llama "¡José Manuel!" (nombre completo) y B "¡Mijo!"; 2) bajo la lámpara A no tiene sombra (visible desde el fotograma 0); 3) preguntas por el perro: B dice "Toby" (dormido a sus pies) y A dice "Canela", la perrita que murió (su foto con moño negro en la pared). Respuesta para el episodio 2: "EL ANTERIOR ERA: B" (A no tenía sombra).

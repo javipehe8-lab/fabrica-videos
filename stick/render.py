@@ -60,7 +60,7 @@ def tarjeta_eleccion(t, fi):
     if c > 0:
         d.text((540, 1260), tr("COMENTA A O B") + " ↓", font=font(76 * c + 1), fill=(255, 214, 0), anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
         d.rounded_rectangle((250, 1360, 830, 1480), 30, fill=(230, 30, 50))
-        d.text((540, 1420), f"{tr('PARTE')} {PARTE + 1} · {tr('SÍGUEME →').replace(' →', '')}", font=font(56), fill=(255, 255, 255), anchor="mm")
+        d.text((540, 1420), (f"{tr('PARTE')} {PARTE + 1} · " if PARTE else "") + tr('SÍGUEME →').replace(' →', ''), font=font(56), fill=(255, 255, 255), anchor="mm")
     return post(img, fi, glitch=0.25 if fi % 9 == 0 else 0.0, grain=6)
 G_DUR = 1.2
 _e = importlib.import_module("escenas" + EP); ESCENA_FN, PAUSA = _e.ESCENA_FN, _e.PAUSA
@@ -100,6 +100,7 @@ def render_frame(tl, fi):
                    anchor="mm", stroke_width=int(13 * s_), stroke_fill=(0, 0, 0))
         return img
     if sc["name"] == "final" and ELECCION:
+        if hasattr(_e, "TARJETA"): return _e.TARJETA(t, sc["D"], fi)     # tarjeta propia de la serie (p. ej. doble)
         return tarjeta_eleccion(t, fi)
     img, fx = ESCENA_FN[sc["name"]](t, sc["D"], fi)
     pz = 0.07 * (1 - ease_out(seg(t, 0, 0.18)))   # "punch" de zoom en cada corte

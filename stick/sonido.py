@@ -275,6 +275,39 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- ¿Cuál es el de verdad? · 1 (Dos mamás) ----  casa a las 3: zumbido de las lámparas, reloj de la cocina, la cuchara
+        #      en la taza de B, Toby que gimotea al oír "Canela". Un solo golpe (el paso hacia ti); nada repetido
+        if os.environ.get("EP") == "doble1":
+            def zumb_(d, g=1.0):                            # zumbido agudo de las lámparas de techo
+                tt = T(d); return (np.sin(2 * np.pi * 120 * tt) * 0.3 + bp(rng.normal(0, 1, len(tt)), 2500, 6000) * 0.4) * 0.02 * g
+            def tic_(d):                                    # reloj de la cocina: clics secos y agudos
+                out = np.zeros(int(SR * d)); c = bp(rng.normal(0, 1, int(SR * 0.02)), 3000, 8000) * np.exp(-T(0.02) * 300) * 0.1
+                for i in range(int(d)):
+                    j = int(SR * (i + 0.1)); out[j:j + len(c)] += c[:max(0, len(out) - j)]
+                return out
+            def cuchara_(n_=3):                             # la cucharita contra la taza
+                out = np.zeros(int(SR * 0.6 * n_))
+                for i in range(n_):
+                    tt = T(0.25); c = np.sin(2 * np.pi * 2600 * tt) * np.exp(-tt * 40) * 0.08
+                    j = int(SR * i * 0.22); out[j:j + len(c)] += c[: len(out) - j]
+                return out
+            def gemido_(d=1.0):                             # gimoteo del perrito
+                tt = T(d); f = 900 + 300 * np.sin(np.pi * tt / d)
+                return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / d) ** 2 * 0.07
+            def parpadeo_(d=0.5):
+                return bp(rng.normal(0, 1, int(SR * d)), 1500, 6000) * (rng.random(int(SR * d)) > 0.7) * 0.06
+            if n != "final": put(sfx, zumb_(D), a, 0.7)
+            if n in ("dos", "nombre", "perro"): put(sfx, tic_(D), a, 0.6)
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6); put(sfx, cuchara_(3), a + D * 0.6, 0.6)
+            if n == "nombre": put(sfx, chime() * 0.3, a + D * 0.55, 0.35)
+            if n == "sombra": put(sfx, parpadeo_(0.5), a + D * 0.45, 0.8); put(sfx, riser(D * 0.6) * 0.3, a + D * 0.3, 0.4)
+            if n == "perro": put(sfx, gemido_(1.0), a + D * 0.45, 0.8); put(sfx, violines(1.4) * 0.6, a + D * 0.7, 0.35)
+            if n == "ven": put(sfx, susurro(1.4) * 0.2, a + D * 0.1, 0.35); put(sfx, riser(D * 0.8) * 0.35, a + D * 0.2, 0.4)
+            if n == "luz":
+                put(sfx, parpadeo_(D * 0.9), a + 0.3, 0.7)
+                put(sfx, sting(1.4), a + D * 0.5, 0.9); put(sfx, boom(1.2, 60), a + D * 0.5, 0.4)
+            if n == "final": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.6)
+            continue
         # ---- Leyendas · 13 (La Calchona) ----  casa de campo del sur de Chile: viento en los álamos, grillos, la madera que cruje,
         #      el balido-llanto de la oveja negra en la puerta y sus pezuñas en las tablas. Un solo golpe (su voz); nada repetido
         if os.environ.get("EP") == "leyenda13":
