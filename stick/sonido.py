@@ -1721,6 +1721,28 @@ def main(voz, out):
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
         # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
         #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        if os.environ.get("EP") == "3am71":
+            def zumbido_(d, g=1.0):                         # el foco del pasillo (agudo, continuo)
+                tt = T(d); return (np.sin(2 * np.pi * 120 * tt) * 0.25 + bp(rng.normal(0, 1, len(tt)), 2500, 6000) * 0.4) * 0.025 * g
+            def roce_(d, g=1.0):                            # la cobija que se arrastra: roce de tela, sin graves
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 1500, 6000) * np.sin(np.pi * tt / d) * 0.09 * g
+            def clic_():                                    # el interruptor: clic seco y agudo
+                tt = T(0.08); return bp(rng.normal(0, 1, len(tt)), 2500, 9000) * np.exp(-tt * 120) * 0.35
+            if n in ("dos", "nunca", "brazos", "arropa", "ojos"): put(sfx, zumbido_(D), a, 0.6)
+            if n == "apaga": put(sfx, zumbido_(D * 0.62), a, 0.6)
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6)
+            if n == "nunca": put(sfx, chime() * 0.4, a + 0.1, 0.35)
+            if n == "brazos": put(sfx, ding() * 0.5, a + 0.12, 0.3); put(sfx, riser(D * 0.7) * 0.35, a + D * 0.15, 0.4)
+            if n == "arropa": put(sfx, roce_(D * 0.5), a + D * 0.1, 0.8)
+            if n == "ojos": put(sfx, susurro(1.4) * 0.18, a + D * 0.3, 0.35); put(sfx, roce_(D * 0.6, 0.5), a + D * 0.1, 0.5)
+            if n == "apaga": put(sfx, clic_(), a + D * 0.62, 0.9)
+            if n == "giro":
+                tg = a + D * 0.42
+                put(sfx, riser(D * 0.4) * 0.3, a, 0.35)
+                put(sfx, sting(1.4), tg, 0.95); put(sfx, boom(1.4, 60), tg, 0.45)
+                put(sfx, susurro(1.6) * 0.2, tg + 0.3, 0.4)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7)
+            continue
         if os.environ.get("EP") == "3am70":
             def reza_(d, g=1.0):                           # rezo en susurros (ruido de voz, sin tono grave)
                 tt = T(d); return bp(rng.normal(0, 1, len(tt)), 900, 3200) * (0.5 + 0.5 * np.sin(2 * np.pi * 3.1 * tt) ** 2) * 0.035 * g
