@@ -1721,6 +1721,30 @@ def main(voz, out):
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
         # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
         #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        if os.environ.get("EP") == "3am70":
+            def reza_(d, g=1.0):                           # rezo en susurros (ruido de voz, sin tono grave)
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 900, 3200) * (0.5 + 0.5 * np.sin(2 * np.pi * 3.1 * tt) ** 2) * 0.035 * g
+            def uva_():                                    # la uva que cae en el plato: tintineo corto de loza
+                tt = T(0.4); return (np.sin(2 * np.pi * 2600 * tt) + 0.6 * np.sin(2 * np.pi * 4100 * tt)) * np.exp(-tt * 18) * 0.1
+            def mastica_(d):                               # masticar húmedo (agudo, sin graves)
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 1200, 5000) * np.clip(np.sin(2 * np.pi * 1.45 * tt), 0, 1) ** 3 * 0.09
+            def cohetes_(d):                               # fuegos artificiales lejanos: chisporroteo suave
+                x = hp(rng.normal(0, 1, int(SR * d)), 3000) * (rng.random(int(SR * d)) > 0.97) * 0.12
+                return x
+            if n == "ventana": put(sfx, sting(1.2) * 0.6, a + 0.02, 0.7); put(sfx, reza_(D), a, 0.8)
+            if n == "doce": put(sfx, chime(), a + 0.1, 0.3); put(sfx, cohetes_(D), a, 0.6); put(sfx, whoosh(0.5), a + D * 0.6, 0.4)
+            if n == "bajas": put(sfx, reza_(D), a, 0.9); put(sfx, ding() * 0.5, a + 0.15, 0.3)
+            if n == "cuenta":
+                put(sfx, reza_(D, 0.7), a, 0.6)
+                for q in (0.62, 0.75, 0.88): put(sfx, uva_() * 0.6, a + D * q, 0.4)
+            if n == "trece": put(sfx, susurro(1.2) * 0.12, a + D * 0.2, 0.3); put(sfx, sting(1.3) * 0.6, a + D * 0.73, 0.7)
+            if n == "plato": put(sfx, uva_(), a + D * 0.4, 0.8); put(sfx, reza_(D, 0.5), a, 0.5)
+            if n == "giro":
+                put(sfx, reza_(D, 0.5), a, 0.5); put(sfx, riser(D * 0.4), a, 0.35)
+                put(sfx, sting(1.4), a + D * 0.42, 0.9); put(sfx, boom(1.4, 60), a + D * 0.42, 0.45)
+                put(sfx, mastica_(D * 0.55), a + D * 0.45, 0.8)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, mastica_(D), a, 0.5)
+            continue
         if os.environ.get("EP") == "3am69":
             def risita_(d=1.4, g=1.0, f0=430):              # risa bajita de mujer: "ji-ji-ji" ahogado, con aire
                 tt = T(d); f = f0 + 60 * np.sin(2 * np.pi * 0.5 * tt)
