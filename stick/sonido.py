@@ -1772,6 +1772,33 @@ def main(voz, out):
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
         # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
         #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        if os.environ.get("EP") == "3am72":
+            def ronquido_(d, g=1.0):                        # ronquido suave: aire nasal, sin graves
+                tt = T(d); env = np.clip(np.sin(2 * np.pi * 0.41 * tt), 0, 1) ** 2
+                return bp(rng.normal(0, 1, len(tt)), 350, 1400) * env * 0.08 * g
+            def shh_(d=1.2):                                # "shhh" que sale del vidrio
+                tt = T(d); return hp(rng.normal(0, 1, len(tt)), 2800) * np.sin(np.pi * tt / d) ** 0.7 * 0.12
+            def reloj_(d, g=1.0):                           # tic-tac de la sala (agudo)
+                x = np.zeros(int(SR * d))
+                for i in range(int(d)):
+                    k = int(SR * i); n_ = min(len(x) - k, int(SR * 0.02))
+                    if n_ > 0: x[k:k + n_] += hp(rng.normal(0, 1, n_), 4000) * np.exp(-np.arange(n_) / SR * 300) * 0.12 * g
+                return x
+            if n == "dos": put(sfx, sting(1.2) * 0.55, a + 0.02, 0.6); put(sfx, ronquido_(D, 0.6), a, 0.6); put(sfx, shh_(1.0) * 0.5, a + 0.5, 0.4)
+            if n == "dijo": put(sfx, chime() * 0.4, a + 0.1, 0.35); put(sfx, shh_(0.8) * 0.4, a + D * 0.5, 0.35)
+            if n == "ronca":
+                put(sfx, ronquido_(D), a, 0.9); put(sfx, reloj_(D), a, 0.4)
+                put(sfx, sting(1.2) * 0.6, a + D * 0.56, 0.6)
+            if n == "shhh": put(sfx, ronquido_(D, 0.4), a, 0.5); put(sfx, riser(D * 0.6) * 0.3, a, 0.35); put(sfx, shh_(1.4), a + D * 0.72, 0.8)
+            if n == "mensaje": put(sfx, ding(), a + 0.3, 0.6); put(sfx, ronquido_(D, 0.4), a, 0.5)
+            if n == "vacio": put(sfx, reloj_(D, 1.3), a, 0.6); put(sfx, whoosh(0.5) * 0.5, a + 0.1, 0.3)
+            if n == "giro":
+                tf, tg = a + D * 0.24, a + D * 0.6
+                put(sfx, reloj_(D * 0.24), a, 0.5); put(sfx, riser(D * 0.24) * 0.3, a, 0.35)
+                put(sfx, sting(1.4), tf, 0.9); put(sfx, boom(1.4, 60), tf, 0.45)
+                put(sfx, sting(1.2) * 0.7, tg, 0.8); put(sfx, shh_(1.4), tg + 0.2, 0.6)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, shh_(1.5) * 0.5, a + D * 0.5, 0.4)
+            continue
         if os.environ.get("EP") == "3am71":
             def zumbido_(d, g=1.0):                         # el foco del pasillo (agudo, continuo)
                 tt = T(d); return (np.sin(2 * np.pi * 120 * tt) * 0.25 + bp(rng.normal(0, 1, len(tt)), 2500, 6000) * 0.4) * 0.025 * g

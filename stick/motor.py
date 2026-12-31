@@ -543,3 +543,7 @@ EN.update({"TU SOMBRA": "YOUR SHADOW", "HACE LO QUE TÚ HACES": "DOES WHAT YOU D
 EN.update({"CUENTA LA UVA 13…": "COUNTS THE 13TH GRAPE…", "NO TE LA": "DON'T", "COMAS": "EAT IT",
            "¿TÚ LA HABRÍAS PROBADO?": "WOULD YOU HAVE TASTED IT?", "MEDIANOCHE": "MIDNIGHT", "12 UVAS": "12 GRAPES",
            "LA 13 ES PARA LOS MUERTOS": "THE 13TH IS FOR THE DEAD"})
+EN.update({"SI A LAS 3 UN REFLEJO": "IF AT 3AM A REFLECTION", "TE PIDE SILENCIO…": "TELLS YOU TO BE QUIET…", "GRITA": "SCREAM",
+           "¿TÚ HABRÍAS GRITADO?": "WOULD YOU HAVE SCREAMED?", "AQUÍ NADIE GRITA": "NOBODY SCREAMS HERE",
+           "en la fiesta": "at the party", "¿Ya se fue la niñera?": "Did the babysitter leave?",
+           "Nos dijo que se iba": "She told us she'd leave", "a las 11.": "at 11."})
