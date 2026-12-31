@@ -151,6 +151,9 @@ def avatar_bloque(esc, av, x=0.0, z=0.0, y=0.0, yaw=0.0, pose=None, alto=1.0, ca
         if c == "sonrisa":
             esc.add(caja(0.5, 0.05, 0.03, oscuro), cadena(HC, mover(0, -0.15, 0.34)))
             for dx in (-0.25, 0.25): esc.add(caja(0.05, 0.12, 0.03, oscuro), cadena(HC, mover(dx, -0.1, 0.34)))
+    if c == "dormida":                    # dormido: ojos cerrados (rayitas) y boca pequeña entreabierta
+        for dx in (-0.15, 0.15): esc.add(caja(0.16, 0.035, 0.03, oscuro), cadena(HC, mover(dx, 0.03, 0.34)))
+        esc.add(caja(0.1, 0.07, 0.03, oscuro), cadena(HC, mover(0, -0.15, 0.34)))
     if c in ("mirada", "censo"):          # vecino que te mira: ojos blancos que brillan en la oscuridad, sin boca
         for dx in (-0.15, 0.15):
             esc.add(caja(0.18, 0.16, 0.03, (255, 255, 240)), cadena(HC, mover(dx, 0.05, 0.34)), True, sesgo=0.02)
@@ -558,10 +561,10 @@ def plaza_b(esc, t=0.0, sil_alto=True, luz=1.0):
 SALA_X0, SALA_X1, SALA_Z0 = -3.4, 3.4, -5.0
 VEN_B = (-1.0, 1.0, 1.0, 2.5)             # ventana del salón (x0, x1, y0, y1) en la pared z=0
 
-def sala_b(esc, cortina=0.0, velas=0, luz=1.0, fuera=(), t=0.0, enfrente=True, muebles=True, col_fachada=(50, 160, 230), col_dentro=(240, 210, 150)):
+def sala_b(esc, cortina=0.0, velas=0, luz=1.0, fuera=(), t=0.0, enfrente=True, muebles=True, col_fachada=(50, 160, 230), col_dentro=(240, 210, 150), ven=None):
     """tu salón de bloques: pared delantera (z=-0.4..0) con la ventana VEN_B; fuera la calle (z>0) y casas de enfrente en z=+10.
     cortina: 0 abierta - 1 cerrada (por dentro). velas en el alféizar de dentro. fuera: [(x, z, yaw, kw de vecino_b)]. Devuelve las luces."""
-    x0, x1, y0, y1 = VEN_B; I = np.eye(4); H_ = 3.2
+    x0, x1, y0, y1 = ven or VEN_B; I = np.eye(4); H_ = 3.2          # ven: otra ventana (x0, x1, y0, y1), p. ej. más grande
     for zz0, zz1, c in ((-0.1, 0.0, col_fachada), (-0.4, -0.1, col_dentro)):
         _bx(esc, I, SALA_X0, 0, zz0, x0, H_, zz1, c); _bx(esc, I, x1, 0, zz0, SALA_X1, H_, zz1, c)
         _bx(esc, I, x0, 0, zz0, x1, y0, zz1, c); _bx(esc, I, x0, y1, zz0, x1, H_, zz1, c)
@@ -581,10 +584,10 @@ def sala_b(esc, cortina=0.0, velas=0, luz=1.0, fuera=(), t=0.0, enfrente=True, m
         for s in (-1, 1): _bx(esc, I, s * 1.4 - 0.15 * (1 + s) + 0.0, 0, -3.8, s * 1.4 + 0.15 * (1 - s), 0.8, -2.9, (170, 40, 76))
         _bx(esc, I, -3.0, 0, -4.6, -2.4, 0.7, -4.0, (110, 70, 40))
         _bx(esc, I, -2.85, 0.7, -4.45, -2.55, 1.4, -4.15, _osc((255, 220, 150), 0.2 + 0.8 * luz), emite=luz > 0.05)
-    cw = lerp(0.6, (x1 - x0) / 2 + 0.05, cortina)                                              # cortinas por dentro
+    cw = lerp(0.6, (x1 - x0) / 2 + 0.05, cortina)                                              # cortinas por dentro (cortina > 1: del todo)
     _bx(esc, I, x0 - 0.8, y1 + 0.2, -0.62, x1 + 0.8, y1 + 0.28, -0.55, (40, 30, 24), sesgo=0.2)
     for s in (-1, 1):
-        a = s * (x1 + 0.7); b = a - s * cw
+        a = (x0 + x1) / 2 + s * ((x1 - x0) / 2 + 0.7); b = a - s * cw
         _bx(esc, I, min(a, b), 0.6, -0.6, max(a, b), y1 + 0.2, -0.5, CORT_CERRADA, sesgo=0.25)
         for kk in range(3):
             fx = a - s * cw * (0.2 + 0.3 * kk)
@@ -1414,4 +1417,49 @@ def flecha_juego(img, x, y, texto, t=0.0, p=1.0, col=(255, 40, 70), arriba=True)
     if texto:
         fs = int(62 * s) + 1; tw = d.textlength(tr(texto), font=font(fs))
         d.text((clamp(x, tw / 2 + 30, W - tw / 2 - 30), yy - 160 * s), tr(texto), font=font(fs), fill=(255, 255, 255), anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
+    return img
+
+# =====================================================================================================
+# SIESTA DE BLOQUES (En este pueblo… 10, "La mamá de la ventana", 31/12/2026). Reutilizable:
+#   sofa_b(esc, x, z, yaw, col)                      # sofá de bloques (asiento a +z local, respaldo en -z); sentar: avatar_bloque(..., y=SENT_Y, pose=dict(sentado=1))
+#   cara "dormida" de avatar_bloque                  # ojos cerrados y boquita abierta
+#   zzz_juego(img, x, y, t, p=1.0, s=1.0)            # "Z z z" del juego (2D) que sube flotando sobre alguien dormido
+#   reloj_juego(img, texto, t, p=1.0, y=300)         # reloj digital del juego (2D), p. ej. "3:00 PM"
+#   AV_MAMA_DORMIDA, AV_MAMA_OJOS                    # mamá dormida / mamá con los ojos que brillan y la sonrisa ancha
+#   sala_b(..., ven=(x0, x1, y0, y1))                # el salón con otra ventana (más grande)
+# =====================================================================================================
+AV_MAMA_DORMIDA = dict(AV_MAMA, cara="dormida")
+AV_MAMA_OJOS = dict(AV_MAMA, cara="censo")
+
+def sofa_b(esc, x, z, yaw=0.0, col=(230, 90, 60), ancho=2.6, fondo=0.95, cojines=((255, 200, 80), (90, 200, 220))):
+    """sofá de bloques: asiento a +z local (alto 0.55, como silla_b), respaldo en -z, brazos a los lados y dos cojines"""
+    M = cadena(mover(x, 0, z), rot_y(yaw)); osc = _osc(col, 0.75); w = ancho / 2
+    _bx(esc, M, -w, 0.0, -fondo / 2, w, 0.42, fondo / 2, osc)                                  # base
+    _bx(esc, M, -w + 0.25, 0.42, -fondo / 2 + 0.3, w - 0.25, 0.55, fondo / 2, col, sesgo=0.02)  # asiento
+    _bx(esc, M, -w, 0.42, -fondo / 2, w, 1.1, -fondo / 2 + 0.3, col, sesgo=0.01)                # respaldo
+    for sx in (-1, 1): _bx(esc, M, sx * w - 0.25 * (sx > 0), 0.42, -fondo / 2, sx * w + 0.25 * (sx < 0), 0.78, fondo / 2, osc, sesgo=0.03)
+    for i, cc in enumerate(cojines):
+        cx = (-1 if i == 0 else 1) * (w - 0.6)
+        esc.add(caja(0.5, 0.45, 0.16, cc), cadena(M, mover(cx, 0.82, -fondo / 2 + 0.38), rot_x(-0.25), rot_z(0.12 * (1 if i else -1))), False, False, 0.05)
+    return M
+
+def zzz_juego(img, x, y, t, p=1.0, s=1.0, col=(150, 220, 255)):
+    """tres zetas del juego que suben flotando y se desvanecen (sobre la cabeza de alguien dormido)"""
+    if p <= 0: return img
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
+    for i in range(3):
+        ph = (t * 0.55 + i / 3.0) % 1.0
+        a = int(255 * p * math.sin(math.pi * ph)); fs = int(s * (46 + 40 * ph))
+        xx = x + s * (30 * i + 40 * ph + 12 * math.sin(t * 3 + i)); yy = y - s * (150 * ph + 30 * i)
+        dl.text((xx, yy), "Z", font=font(max(10, fs)), fill=col + (a,), anchor="mm", stroke_width=max(2, fs // 9), stroke_fill=(20, 20, 60, a))
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")
+
+def reloj_juego(img, texto, t, p=1.0, y=300, col=(80, 255, 140)):
+    """reloj digital del juego dentro de un panel oscuro (entra con rebote)"""
+    k = ease_back(clamp(p, 0, 1))
+    if k <= 0: return img
+    d = ImageDraw.Draw(img); fs = int(92 * k) + 1; tw = d.textlength(texto, font=fj(fs))
+    img = _panel(img, (W / 2 - tw / 2 - 40, y - 70 * k, W / 2 + tw / 2 + 40, y + 70 * k), 26, fill=(8, 4, 20, 200), outline=col + (255,), width=5)
+    ImageDraw.Draw(img).text((W / 2, y), texto, font=fj(fs), fill=col, anchor="mm")
     return img
