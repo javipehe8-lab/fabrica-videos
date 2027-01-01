@@ -1803,6 +1803,41 @@ def main(voz, out):
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
         # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
         #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        # ---- 3AM · 74 (El retrato del abuelo) ----  tic-tac agudo del reloj de la sala, ronquido suave del abuelo, el
+        #      vidrio del cuadro que cruje, palmas contra el vidrio (toques secos y agudos) y un solo golpe en el giro final
+        if os.environ.get("EP") == "3am74":
+            def tictac_(d, g=1.0):                         # reloj de pared de la sala (agudo, sin graves)
+                out = np.zeros(int(SR * d)); k = 0
+                while k * 0.5 < d - 0.05:
+                    c = bp(rng.normal(0, 1, int(SR * 0.03)), 2500 if k % 2 else 3200, 6000) * np.exp(-T(0.03) * 160) * 0.12 * g
+                    i = int(k * 0.5 * SR); out[i:i + len(c)] += c[:len(out) - i]; k += 1
+                return out
+            def ronca_(d, g=1.0):                          # ronquido suave del abuelo: aire nasal, sin graves
+                tt = T(d); e = np.clip(np.sin(2 * np.pi * 0.38 * tt), 0, 1) ** 2
+                return bp(rng.normal(0, 1, len(tt)), 380, 1500) * e * 0.07 * g
+            def cruje_(d=0.7):                             # el vidrio del cuadro que se agrieta
+                tt = T(d); x = hp(rng.normal(0, 1, len(tt)), 3000) * (rng.random(len(tt)) > 0.93)
+                return x * np.exp(-tt * 5) * 0.5
+            def toc_(g=1.0):                               # palma contra el vidrio (toque seco y agudo, no grave)
+                return bp(rng.normal(0, 1, int(SR * 0.09)), 900, 5000) * np.exp(-T(0.09) * 55) * 0.5 * g
+            if n in ("dos", "sigue", "serio", "muneca", "espalda"):
+                put(sfx, tictac_(D), a, 0.6)
+                put(sfx, ronca_(D), a, {"dos": 0.9, "sigue": 0.7, "serio": 0.4, "muneca": 0.6, "espalda": 0.5}[n])
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6)
+            if n == "sigue": put(sfx, chime() * 0.35, a + 0.1, 0.3); put(sfx, riser(1.6) * 0.25, a + 1.9, 0.3)
+            if n == "serio": put(sfx, sting(1.0) * 0.6, a + D * 0.86, 0.7)
+            if n == "muneca": put(sfx, whoosh(0.3), a + 0.9, 0.5); put(sfx, susurro(1.6) * 0.12, a + 2.8, 0.3)
+            if n == "espalda": put(sfx, riser(D * 0.6) * 0.3, a + 1.2, 0.35); put(sfx, cruje_(0.9), a + 4.1, 0.9)
+            if n == "giro":
+                put(sfx, whoosh(0.35), a + 0.15, 0.7); put(sfx, sting(1.3), a + 0.4, 0.8)
+                for i in range(4): put(sfx, toc_(), a + 3.0 + i * 0.6, 0.8)
+                put(sfx, cruje_(0.6), a + 3.6, 0.6)
+            if n == "sillon":
+                put(sfx, riser(1.8) * 0.3, a + 0.2, 0.35)
+                for i in range(3): put(sfx, toc_(0.6), a + 0.3 + i * 0.6, 0.5)
+                put(sfx, sting(1.4), a + 2.05, 0.95); put(sfx, boom(1.4, 60), a + 2.05, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, tictac_(D), a, 0.4)
+            continue
         # ---- 3AM · 73 (Tu hermana canta en la ducha) ----  la ducha corriendo (ruido agudo, continuo), una voz de chica
         #      que canta sin pausas para respirar (melodía ligada, sin graves), el dedo que chirría en el vidrio empañado,
         #      la palma que se pega, el roce de tu mano al limpiar y un solo golpe en el giro (ella detrás de ti)
