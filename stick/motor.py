@@ -547,3 +547,5 @@ EN.update({"SI A LAS 3 UN REFLEJO": "IF AT 3AM A REFLECTION", "TE PIDE SILENCIO�
            "¿TÚ HABRÍAS GRITADO?": "WOULD YOU HAVE SCREAMED?", "AQUÍ NADIE GRITA": "NOBODY SCREAMS HERE",
            "en la fiesta": "at the party", "¿Ya se fue la niñera?": "Did the babysitter leave?",
            "Nos dijo que se iba": "She told us she'd leave", "a las 11.": "at 11."})
+EN.update({"NO SOY YO": "IT'S NOT ME", "SIN TOMAR AIRE": "WITHOUT A BREATH", "SI A LAS 3 EL ESPEJO": "IF AT 3AM THE MIRROR",
+           "TE ESCRIBE…": "WRITES TO YOU…", "NO LO": "DON'T", "LIMPIES": "WIPE IT", "¿TÚ LO HABRÍAS LIMPIADO?": "WOULD YOU HAVE WIPED IT?"})

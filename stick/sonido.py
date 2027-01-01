@@ -1803,6 +1803,43 @@ def main(voz, out):
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
         # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
         #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        # ---- 3AM · 73 (Tu hermana canta en la ducha) ----  la ducha corriendo (ruido agudo, continuo), una voz de chica
+        #      que canta sin pausas para respirar (melodía ligada, sin graves), el dedo que chirría en el vidrio empañado,
+        #      la palma que se pega, el roce de tu mano al limpiar y un solo golpe en el giro (ella detrás de ti)
+        if os.environ.get("EP") == "3am73":
+            def ducha_(d, g=1.0):                          # agua de la regadera: ruido agudo continuo
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 1800, 7000) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.7 * tt)) * 0.05 * g
+            def canta_(d, g=1.0):                          # "la-la-la" ligado, sin ninguna pausa para tomar aire
+                notas = [659, 784, 880, 784, 659, 587, 659, 523]
+                dn = 0.42; tt = T(d)
+                idx = (tt / dn).astype(int) % len(notas)
+                f = np.array(notas, float)[idx]
+                f = (lp(f - f[0], 12) + f[0]) * (1 + 0.006 * np.sin(2 * np.pi * 5.5 * tt))         # glissando y vibrato
+                ph = 2 * np.pi * np.cumsum(f) / SR
+                v = np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
+                return bp(v, 400, 3200) * 0.05 * g
+            def chirrido_(d=0.9):                          # el dedo arrastrándose en el vidrio mojado
+                tt = T(d); f = 1500 + 400 * np.sin(2 * np.pi * 3 * tt)
+                return bp(np.sin(2 * np.pi * np.cumsum(f) / SR) * (rng.random(len(tt)) > 0.25), 900, 4000) * np.sin(np.pi * tt / d) * 0.06
+            def roce_(d, g=1.0):                           # la mano que limpia el vidrio (roce agudo)
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 1500, 6000) * np.sin(np.pi * tt / d) * 0.1 * g
+            if n in ("dos", "aire", "letras", "nosoy", "susurro", "mano"):
+                put(sfx, ducha_(D), a, 0.7)
+                put(sfx, canta_(D), a, {"dos": 0.8, "aire": 1.0, "letras": 0.55, "nosoy": 0.5, "susurro": 0.3, "mano": 0.45}[n])
+            if n == "dos": put(sfx, sting(1.2) * 0.55, a + 0.02, 0.6); put(sfx, chirrido_(1.2), a + 0.3, 0.5)
+            if n == "aire": put(sfx, chime() * 0.35, a + 0.1, 0.3)
+            if n == "letras":
+                for i in range(3): put(sfx, chirrido_(0.8), a + D * (0.15 + i * 0.24), 0.7)
+            if n == "nosoy": put(sfx, riser(D * 0.6) * 0.3, a + D * 0.2, 0.35)
+            if n == "susurro": put(sfx, chirrido_(0.4) * 0.6, a + D * 0.3, 0.5); put(sfx, susurro(1.4) * 0.12, a + D * 0.45, 0.3)
+            if n == "mano": put(sfx, roce_(D * 0.5), a + D * 0.35, 0.9)
+            if n == "giro":
+                tb = a + D * 0.62
+                put(sfx, ducha_(D), a, 0.8); put(sfx, canta_(D), a, 0.9)
+                put(sfx, riser(D * 0.55) * 0.3, a + D * 0.05, 0.35)
+                put(sfx, sting(1.4), tb, 0.95); put(sfx, boom(1.4, 60), tb, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7); put(sfx, canta_(D) * 0.5, a, 0.5)
+            continue
         if os.environ.get("EP") == "3am72":
             def ronquido_(d, g=1.0):                        # ronquido suave: aire nasal, sin graves
                 tt = T(d); env = np.clip(np.sin(2 * np.pi * 0.41 * tt), 0, 1) ** 2
