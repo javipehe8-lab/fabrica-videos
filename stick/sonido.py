@@ -275,6 +275,37 @@ def main(voz, out):
         sr, w = wavfile.read(os.path.join(voz, f"{s.get('voz', k):02d}.wav"))
         put(mixv, w.astype(np.float64) / (np.abs(w).max() + 1e-9) * 0.9, s["start"] + 0.12)
         if k and not (os.environ.get("EP") == "3am25" and n in ("nada", "mensaje", "pasillo", "puerta", "escribes")): put(sfx, whoosh(0.35), a - 0.12, 0.6)
+        # ---- ¿Cuál es el de verdad? · 2 (La abuela llegó dos veces) ----  cena de Año Nuevo: viento de nevada por la puerta
+        #      abierta, velas, las 12 campanadas (campanitas agudas, sin golpes graves), el "glup" de B, el gimoteo de Toby y
+        #      fuegos artificiales lejanos. Un solo golpe (las dos sonríen); nada repetido grave
+        if os.environ.get("EP") == "doble2":
+            def viento_(d):                                 # viento de nevada que entra por la puerta
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 250, 1500) * (0.55 + 0.45 * np.sin(2 * np.pi * 0.2 * tt)) * 0.1
+            def campanita_(g=1.0):                          # campanada aguda (reloj de Año Nuevo)
+                tt = T(1.0); return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * k) for f, k in ((880, 3), (1320, 4), (1760, 6))) * 0.05 * g
+            def glup_():                                    # tragar una uva entera: tono que cae, corto
+                tt = T(0.18); f = 420 * np.exp(-tt * 9) + 120
+                return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.18) * 0.12
+            def gemido_(d=1.0):                             # gimoteo del perrito
+                tt = T(d); f = 950 + 320 * np.sin(np.pi * tt / d)
+                return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / d) ** 2 * 0.07
+            def cohetes_(d):                                # fuegos artificiales lejanos: chisporroteo agudo
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 3000, 9000) * (rng.random(len(tt)) > 0.97) * 0.5
+            def parpadeo_(d=0.5):
+                return bp(rng.normal(0, 1, int(SR * d)), 1500, 6000) * (rng.random(int(SR * d)) > 0.7) * 0.05
+            if n in ("dos", "lentes"): put(sfx, viento_(D), a, 0.8)
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6); put(sfx, chime() * 0.25, a + D * 0.55, 0.35)
+            if n == "lentes": put(sfx, chime() * 0.35, a + D * 0.5, 0.4)
+            if n == "uvas":
+                for i in range(12): put(sfx, campanita_(), a + 0.1 + i * (D * 0.85 / 12), 0.6)
+                put(sfx, glup_(), a + D * 0.6, 0.8); put(sfx, glup_(), a + D * 0.75, 0.7)
+            if n == "perro": put(sfx, gemido_(1.1), a + D * 0.3, 0.8); put(sfx, gemido_(0.8), a + D * 0.7, 0.6)
+            if n == "ven": put(sfx, susurro(1.4) * 0.2, a + D * 0.1, 0.35); put(sfx, riser(D * 0.8) * 0.35, a + D * 0.2, 0.4)
+            if n == "luz":
+                put(sfx, parpadeo_(D * 0.9), a + 0.3, 0.7); put(sfx, cohetes_(D), a, 0.4)
+                put(sfx, sting(1.4), a + D * 0.5, 0.9); put(sfx, boom(1.2, 60), a + D * 0.5, 0.4)
+            if n == "final": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.6)
+            continue
         # ---- ¿Cuál es el de verdad? · 1 (Dos mamás) ----  casa a las 3: zumbido de las lámparas, reloj de la cocina, la cuchara
         #      en la taza de B, Toby que gimotea al oír "Canela". Un solo golpe (el paso hacia ti); nada repetido
         if os.environ.get("EP") == "doble1":

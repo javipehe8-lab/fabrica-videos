@@ -3,7 +3,7 @@
 # Español: stick/guionN.py -> videos/El_Sonriente_ParteN.mp4
 # 3AM:     bash hacer_episodio.sh 3am1 -> videos/3am/Si_Oyes_Esto_1.mp4
 # Bloques: bash hacer_episodio.sh bloque1 -> videos/bloques/Bloques_1.mp4
-# ¿Cuál es el de verdad? (23:00 desde el 28/12/2026): bash hacer_episodio.sh doble1 -> videos/doble/Cual_Es_El_De_Verdad_1.mp4
+# ¿Cuál es el de verdad? (23:00 desde el 28/12/2026): bash hacer_episodio.sh dobleK -> videos/doble/Cual_Es_El_De_Verdad_K.mp4
 # Inglés:  stick/guionN_en.py (mismas escenas, texto traducido) -> videos/en/The_Grinner_PartN.mp4
 set -e
 N="$1"; L="${2:-es}"; ROOT="$(cd "$(dirname "$0")" && pwd)"; cd "$ROOT/stick"
