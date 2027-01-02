@@ -1463,3 +1463,143 @@ def reloj_juego(img, texto, t, p=1.0, y=300, col=(80, 255, 140)):
     img = _panel(img, (W / 2 - tw / 2 - 40, y - 70 * k, W / 2 + tw / 2 + 40, y + 70 * k), 26, fill=(8, 4, 20, 200), outline=col + (255,), width=5)
     ImageDraw.Draw(img).text((W / 2, y), texto, font=fj(fs), fill=col, anchor="mm")
     return img
+
+# =====================================================================================================
+# ESPEJOS DE BLOQUES (En este pueblo… 11, "Los espejos tapados", 02/01/2027). Reutilizable:
+#   cuarto_espejo_b(esc, esp=ESP_B, tela=1.0, gente=(), ...)  # cuarto con un espejo de cuerpo entero en la pared z=0. Truco: el espejo es un
+#                                                             # hueco y detrás se construye el cuarto reflejado (z>0) con el reflejo de cada
+#                                                             # persona (x, -z, yaw -> pi - yaw). gente = [dict(av, x, z, yaw, pose, cabeza_yaw,
+#                                                             # cabeza_inc, y, refl=dict(...)|None|False)]: refl cambia el reflejo (otra cara,
+#                                                             # otra pose, otra posición = la anomalía); refl=False: sin reflejo; solo=True:
+#                                                             # solo existe dentro del espejo. Devuelve (luces, info) con info[i] = (cabeza, cabeza_reflejo)
+#   sabana_b(esc, x0, x1, y0, y1, z, tela, t)                # sábana blanca que tapa el espejo (tela 1) y se desliza al suelo (tela 0)
+#   sabana_mano_b(esc, av_M..)                                # ver con_sabana(): avatar con una sábana doblada en los brazos
+#   brillo_espejo(img, cam, esp)                              # 2D: reflejos diagonales del vidrio sobre el espejo (para que se lea "espejo")
+#   AV_HERMANA_OTRA, AV_HERMANA_MIEDO                          # la hermana con los ojos que brillan y sonrisa ancha / con cara de miedo
+# =====================================================================================================
+ESP_B = (-0.8, 0.8, 0.25, 2.75)                  # espejo (x0, x1, y0, y1) en la pared z=0
+COL_MARCO = (226, 168, 40)
+AV_HERMANA_OTRA = dict(AV_HERMANA, cara="censo")
+AV_HERMANA_MIEDO = dict(AV_HERMANA, cara="miedo")
+AV_HERMANA_NORMAL = dict(AV_HERMANA)
+
+def _bxs(esc, x0, y0, z0, x1, y1, z1, col, emite=False, sesgo=0.0):
+    _bx(esc, np.eye(4), min(x0, x1), min(y0, y1), min(z0, z1), max(x0, x1), max(y0, y1), max(z0, z1), col, emite, sesgo)
+
+def sabana_b(esc, x0, x1, y0, y1, z, tela=1.0, t=0.0, col=(246, 244, 236)):
+    """sábana que cuelga delante del espejo (en z) desde arriba; tela 0-1: 1 lo tapa entero, al bajar se desliza y se amontona en el suelo"""
+    tela = clamp(tela, 0.0, 1.0)
+    arriba = lerp(0.12, y1 + 0.25, tela)
+    if arriba > 0.2:
+        _bxs(esc, x0 - 0.2, 0.08, z - 0.03, x1 + 0.2, arriba, z + 0.03, col, sesgo=0.1)
+        for i in range(5):                                                               # pliegues
+            fx = lerp(x0 - 0.1, x1 + 0.1, (i + 0.5) / 5) + 0.03 * math.sin(t * 2 + i)
+            _bxs(esc, fx - 0.05, 0.08, z - 0.06, fx + 0.05, arriba - 0.05, z - 0.02, _osc(col, 0.82), sesgo=0.12)
+    m = 1.0 - tela
+    if m > 0.02:                                                                         # montón en el suelo
+        _bxs(esc, x0 - 0.35, 0.0, z - 0.2 - 0.6 * m, x1 + 0.35, 0.06 + 0.18 * m, z + 0.02, col, sesgo=0.1)
+        _bxs(esc, x0 + 0.1, 0.0, z - 0.3 - 0.8 * m, x0 + 0.6, 0.04 + 0.12 * m, z - 0.1, _osc(col, 0.9), sesgo=0.11)
+
+def _cuarto(esc, sz, col_pared, col_suelo, muebles, luz):
+    """paredes, suelo y muebles del cuarto; sz=-1 el de verdad (z<0), sz=+1 el reflejado (z>0)"""
+    H_ = 3.2; X0, X1, Z = -3.4, 3.4, 5.0
+    _bxs(esc, X0, 0, sz * Z, X1, H_, sz * (Z - 0.2), col_pared)                             # pared del fondo
+    for xx in (X0, X1): _bxs(esc, xx - 0.2 * (xx < 0) + 0.0, 0, sz * 0.2, xx + 0.2 * (xx > 0), H_, sz * Z, _osc(col_pared, 0.88))
+    _bxs(esc, X0 - 0.2, H_, 0.0, X1 + 0.2, H_ + 0.2, sz * Z, _osc(col_pared, 0.7))           # techo
+    _bxs(esc, X0, 0, sz * Z, X1, 0.25, sz * (Z - 0.25), _osc(col_pared, 0.6))                 # zócalo
+    for i in range(7):                                                                      # suelo de tablones
+        for j in range(5):
+            zc = sz * (0.5 + j * 0.92)
+            esc.add(plano(1.0, 0.92, col_suelo if (i + j) % 2 else _osc(col_suelo, 0.86)), mover(X0 + 0.5 + i * 0.97, 0.0, zc), False, True)
+    for (k, m) in enumerate(muebles):
+        tipo = m[0]
+        if tipo == "cama":
+            _, x, z, c = m; zz = sz * abs(z)
+            _bxs(esc, x - 0.8, 0, zz - 1.2, x + 0.8, 0.5, zz + 1.2, (120, 74, 44))
+            _bxs(esc, x - 0.75, 0.5, zz - 1.15, x + 0.75, 0.7, zz + 1.15, c, sesgo=0.02)
+            zc = sz * (abs(z) + 1.0)
+            _bxs(esc, x - 0.6, 0.7, zc - 0.2, x + 0.6, 0.85, zc + 0.2, (250, 250, 245), sesgo=0.03)
+            _bxs(esc, x - 0.8, 0, sz * (abs(z) + 1.2), x + 0.8, 1.2, sz * (abs(z) + 1.35), (100, 60, 36))
+        if tipo == "lampara":
+            _, x, z = m; zz = sz * abs(z)
+            _bxs(esc, x - 0.3, 0, zz - 0.3, x + 0.3, 0.7, zz + 0.3, (110, 70, 40))
+            _bxs(esc, x - 0.15, 0.7, zz - 0.15, x + 0.15, 1.35, zz + 0.15, _osc((255, 220, 150), 0.3 + 0.7 * luz), emite=luz > 0.05)
+        if tipo == "cuadro":
+            _, x, y, c = m; zz = sz * (Z - 0.22)
+            _bxs(esc, x - 0.5, y - 0.4, zz, x + 0.5, y + 0.4, zz - sz * 0.05, (60, 40, 30))
+            _bxs(esc, x - 0.4, y - 0.3, zz - sz * 0.05, x + 0.4, y + 0.3, zz - sz * 0.07, c)
+        if tipo == "silla":
+            _, x, z, yaw = m
+            silla_b(esc, x, sz * abs(z), yaw if sz < 0 else math.pi - yaw)
+        if tipo == "alfombra":
+            _, x, z, c = m; zz = sz * abs(z)
+            _bxs(esc, x - 1.4, 0, zz - 0.9, x + 1.4, 0.04, zz + 0.9, c)
+
+def cuarto_espejo_b(esc, esp=ESP_B, tela=1.0, gente=(), t=0.0, luz=1.0, col_pared=(60, 190, 200), col_suelo=(150, 90, 50),
+                    muebles=(("cama", 2.2, -3.2, (255, 110, 170)), ("lampara", -2.7, -4.3)), ven_tarde=True):
+    """cuarto de bloques con un espejo de cuerpo entero en la pared z=0 (ver la cabecera de la sección). Devuelve (luces, info)."""
+    x0, x1, y0, y1 = esp; H_ = 3.2
+    # pared del espejo (z -0.15..0) con el hueco
+    for (a0, b0, a1, b1) in ((-3.6, 0, x0, H_), (x1, 0, 3.6, H_), (x0, 0, x1, y0), (x0, y1, x1, H_)):
+        _bxs(esc, a0, b0, -0.15, a1, b1, 0.0, col_pared)
+    # marco dorado (por delante) con copete arriba
+    for (a0, b0, a1, b1) in ((x0 - 0.16, y0 - 0.16, x0, y1 + 0.16), (x1, y0 - 0.16, x1 + 0.16, y1 + 0.16),
+                             (x0 - 0.16, y1, x1 + 0.16, y1 + 0.16), (x0 - 0.16, y0 - 0.16, x1 + 0.16, y0)):
+        _bxs(esc, a0, b0, -0.26, a1, b1, -0.1, COL_MARCO, sesgo=0.15)
+    cx = (x0 + x1) / 2
+    _bxs(esc, cx - 0.35, y1 + 0.16, -0.24, cx + 0.35, y1 + 0.34, -0.12, COL_MARCO, sesgo=0.15)
+    _bxs(esc, cx - 0.12, y1 + 0.34, -0.22, cx + 0.12, y1 + 0.46, -0.14, (255, 60, 90), emite=True, sesgo=0.16)
+    # ventana del atardecer en la pared, a un lado del espejo (cristal que emite: se ve el cielo naranja)
+    if ven_tarde:
+        vx0, vx1 = 1.6, 2.9
+        _bxs(esc, vx0, 1.2, -0.2, vx1, 2.6, -0.16, (255, 150, 90), emite=True, sesgo=0.1)
+        _bxs(esc, vx0, 1.2 + 0.7, -0.22, vx1, 2.6, -0.2, (255, 110, 120), emite=True, sesgo=0.11)
+        _bxs(esc, (vx0 + vx1) / 2 - 0.04, 1.2, -0.24, (vx0 + vx1) / 2 + 0.04, 2.6, -0.2, (60, 36, 30), sesgo=0.12)
+        for (a0, b0, a1, b1) in ((vx0 - 0.1, 1.1, vx0, 2.7), (vx1, 1.1, vx1 + 0.1, 2.7), (vx0 - 0.1, 2.6, vx1 + 0.1, 2.7), (vx0 - 0.1, 1.1, vx1 + 0.1, 1.2)):
+            _bxs(esc, a0, b0, -0.26, a1, b1, -0.15, (60, 36, 30), sesgo=0.12)
+    _cuarto(esc, -1, col_pared, col_suelo, muebles, luz)
+    _cuarto(esc, +1, _osc(col_pared, 0.92), _osc(col_suelo, 0.92), [m for m in muebles], luz)
+    sabana_b(esc, x0, x1, y0, y1, -0.34, tela, t)
+    info = []
+    for g in gente:
+        g = dict(g); refl = g.pop("refl", None); solo = g.pop("solo", False)
+        av = g["av"]; x = g.get("x", 0.0); z = g.get("z", -1.0); yaw = g.get("yaw", math.pi)
+        kw = dict(pose=g.get("pose"), cabeza_yaw=g.get("cabeza_yaw", 0.0), cabeza_inc=g.get("cabeza_inc", 0.0), alto=g.get("alto", 1.0))
+        h = None
+        if not solo:
+            h = avatar_bloque(esc, av, x, z, g.get("y", 0.0), yaw=yaw, **kw)["cabeza"]
+        hr = None
+        if refl is not False:
+            r = dict(av=av, x=x, z=-z, yaw=math.pi - yaw, y=g.get("y", 0.0), pose=kw["pose"], cabeza_yaw=-kw["cabeza_yaw"], cabeza_inc=kw["cabeza_inc"], alto=kw["alto"])
+            if solo: r.update(z=abs(z), yaw=yaw, cabeza_yaw=kw["cabeza_yaw"])
+            r.update(refl or {})
+            hr = avatar_bloque(esc, r["av"], r["x"], r["z"], r["y"], yaw=r["yaw"], pose=r["pose"], cabeza_yaw=r["cabeza_yaw"], cabeza_inc=r["cabeza_inc"], alto=r["alto"])["cabeza"]
+        info.append((h, hr))
+    L = [Luz((-2.7, 2.2, -4.0), (255, 200, 140), 7.0, fuerza=0.55 * luz), Luz((-2.7, 2.2, 4.0), (255, 200, 140), 7.0, fuerza=0.45 * luz),
+         Luz((2.2, 2.0, -1.2), (255, 150, 110), 4.0, fuerza=0.35), Luz((2.2, 2.0, 1.2), (255, 150, 110), 4.0, fuerza=0.3)]
+    return L, info
+
+def brillo_espejo(img, cam, esp=ESP_B, a=0.18, t=0.0, tinte=(150, 200, 255)):
+    """2D: tinte frío y dos reflejos diagonales del vidrio sobre el hueco del espejo"""
+    x0, x1, y0, y1 = esp
+    qs = [proyectar(cam, p) for p in ((x0, y1, 0.0), (x1, y1, 0.0), (x1, y0, 0.0), (x0, y0, 0.0))]
+    if any(q is None for q in qs): return img
+    poly = [(q[0], q[1]) for q in qs]
+    mask = Image.new("L", img.size, 0); ImageDraw.Draw(mask).polygon(poly, fill=255)
+    lay = Image.new("RGBA", img.size, tinte + (int(255 * a * 0.5),)); dl = ImageDraw.Draw(lay)
+    xs = [p[0] for p in poly]; ys = [p[1] for p in poly]; w = max(xs) - min(xs); h = max(ys) - min(ys)
+    for k, (f, g) in enumerate(((0.15, 0.10), (0.42, 0.05))):
+        bx = min(xs) + w * (f + 0.05 * math.sin(t * 0.7 + k))
+        dl.polygon([(bx, min(ys)), (bx + w * g * 2.2, min(ys)), (bx + w * g * 2.2 - h * 0.45, max(ys)), (bx - h * 0.45, max(ys))], fill=(255, 255, 255, int(255 * a)))
+    al = Image.new("L", img.size, 0); al.paste(lay.getchannel("A"), mask=mask)
+    lay.putalpha(al)
+    img = img.convert("RGBA"); img.alpha_composite(lay)
+    return img.convert("RGB")
+
+def con_sabana(esc, av, x, z, yaw=0.0, alto=1.0, cabeza_yaw=0.0, cabeza_inc=0.0, col=(246, 244, 236)):
+    """avatar con una sábana blanca doblada en los brazos"""
+    inf = avatar_bloque(esc, av, x, z, yaw=yaw, pose=dict(mesa=0.9), alto=alto, cabeza_yaw=cabeza_yaw, cabeza_inc=cabeza_inc)
+    M = cadena(mover(x, 0, z), rot_y(yaw), escala(alto))
+    _bx(esc, M, -0.5, 1.05, 0.45, 0.5, 1.4, 0.95, col, sesgo=0.05)
+    _bx(esc, M, -0.5, 1.2, 0.44, 0.5, 1.26, 0.96, _osc(col, 0.85), sesgo=0.06)
+    return inf

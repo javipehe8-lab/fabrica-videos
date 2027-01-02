@@ -494,6 +494,54 @@ def main(voz, out):
             if n == "giro": put(sfx, caida(1.8), a + 0.2, 0.4); put(sfx, susurro(1.4), a + D * 0.55, 0.45); put(sfx, sting(1.2) * 0.6, a + D * 0.74, 0.7)
             if n == "final": put(sfx, rasgueo_(), a + 0.3, 0.5); put(sfx, coro(1.6), a + 0.6, 0.35)
             continue
+        # ---- En este pueblo… · 11 (Los espejos tapados) ----  sin música y al atardecer: viento suave, grillos lejanos, una campana
+        #      lejana en la calle, el "pop" de número del juego, el "tin" del reloj del juego, el roce de la sábana al caer o al tapar,
+        #      golpecitos en el vidrio del espejo y un solo golpe (el giro); nada repetido de fondo
+        if os.environ.get("EP") == "pueblo11":
+            viento_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * T(d))) * 0.07
+            grillos_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 4200, 5200) * (np.sin(2 * np.pi * 22 * T(d)) > 0.3) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * T(d)) ** 2) * 0.03
+            def pop_(sube=True):
+                xs = []
+                for f in ((880, 1318.5) if sube else (1318.5, 659.3)):
+                    tt = T(0.09); xs.append((np.sin(2 * np.pi * f * tt) + 0.3 * np.sign(np.sin(2 * np.pi * f * tt))) * np.exp(-tt * 25) * 0.4)
+                return np.concatenate(xs)
+            def tin_():
+                xs = []
+                for f, d in ((1567.98, 0.07), (2093.0, 0.22)):
+                    tt = T(d); xs.append(np.sin(2 * np.pi * f * tt) * np.exp(-tt * 14) * 0.25)
+                return np.concatenate(xs)
+            def cristal_():                                                                           # "ting" del espejo del juego
+                tt = T(0.9); return sum(np.sin(2 * np.pi * f * tt) for f in (2637, 3520, 4186)) * np.exp(-tt * 6) * 0.06
+            tela_ = lambda d: bp(rng.normal(0, 1, int(SR * d)), 1200, 6000) * np.sin(np.pi * T(d) / d) ** 0.7 * 0.08
+            def toc_(n=3):                                                                            # palmas en el vidrio
+                x = np.zeros(int(SR * (0.2 * n + 0.1)))
+                for j in range(n):
+                    i0 = int(SR * 0.18 * j); tt = T(0.05); y = bp(rng.normal(0, 1, len(tt)), 900, 3500) * np.exp(-tt * 90) * 0.5
+                    x[i0:i0 + len(y)] += y
+                return x
+            try: fr_ = [f["start"] + 0.12 for f in json.load(open(os.path.join(voz, "tiempos.json"), encoding="utf-8"))[s.get("voz", k)]["frases"]]
+            except Exception: fr_ = []
+            dentro = n not in ("uno", "final")
+            if n != "final": put(sfx, viento_(D), a, 0.3 if dentro else 0.8)
+            if n not in ("final", "razon"): put(sfx, grillos_(D), a, 0.3 if dentro else 0.7)
+            if n == "arranque": put(sfx, sting(1.4) * 0.6, a + 0.05, 0.7); put(sfx, toc_(2), a + 1.0, 0.35); put(sfx, cristal_(), a + 0.1, 0.6)
+            if n in ("uno", "dos", "tres"): put(sfx, pop_(), a + 0.05, 0.6)
+            if n == "uno": put(sfx, tin_(), a + 0.9, 0.6); put(sfx, campana(2.4), a + 1.5, 0.25)
+            if n == "dos" and len(fr_) > 2:
+                put(sfx, tela_(1.2), a + fr_[1], 0.7); put(sfx, susurro(1.2), a + fr_[2] - 0.2, 0.35); put(sfx, pop_(False), a + fr_[2] + 0.3, 0.45)
+            if n == "verde" and len(fr_) > 1: put(sfx, cristal_(), a + 0.2, 0.5); put(sfx, toc_(3), a + fr_[1] + 0.3, 0.45); put(sfx, sting(1.4) * 0.5, a + fr_[1] - 0.1, 0.6)
+            if n == "tres" and len(fr_) > 2:
+                put(sfx, susurro(1.4), a + fr_[1] + 0.8, 0.45); put(sfx, tela_(1.0), a + fr_[2] - 0.2, 0.7); put(sfx, glitch(0.3), a + fr_[2], 0.2)
+            if n == "tarde": put(sfx, tela_(1.4), a + 1.2, 0.8); put(sfx, cristal_(), a + 2.6, 0.5)
+            if n == "giro" and len(fr_) > 3:
+                put(sfx, toc_(3), a + fr_[2], 0.6); put(sfx, toc_(4), a + fr_[3] + 0.2, 0.8)
+            if n == "razon":
+                put(sfx, tela_(1.2), a + 0.4, 0.8)
+                tn = (fr_[2] if len(fr_) > 2 else 4.5) + 0.2
+                put(sfx, toc_(3), a + 1.8, 0.3); put(sfx, caida(1.8), a + tn - 1.8, 0.3); put(sfx, susurro(1.4), a + tn - 0.8, 0.5)
+                put(sfx, impact(), a + tn, 0.8); put(sfx, sting(1.4) * 0.7, a + tn, 0.8)
+            if n == "final": put(sfx, campana(2.4), a + 0.2, 0.5)
+            continue
         # ---- En este pueblo… · 10 (La mamá de la ventana) ----  sin música y de día, a la hora de la siesta: viento suave, cigarras
         #      (siseo propio), la respiración lenta de mamá dormida, el "pop" de número del juego, un "tin" de reloj del juego, unos
         #      golpecitos en el vidrio, el roce de la cortina y un solo golpe (el giro); nada repetido de fondo
