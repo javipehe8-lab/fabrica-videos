@@ -1851,6 +1851,32 @@ def main(voz, out):
         #      celular que vibra y suena, la estática de la llamada, un susurro y un solo golpe en el giro (nadie maneja)
         # ---- 3AM · 69 (La sombra de mamá se ríe) ----  el tic-tac suave de un reloj de pared (agudo, sin golpes), el
         #      zumbido de la lamparita, la risita bajita que no sale de mamá, un susurro y un solo golpe en el giro (tu sombra)
+        # ---- 3AM · 75 (Mamá cuenta hasta diez) ----  la respiración tranquila de mamá dormida (aire suave, sin graves), tu
+        #      respiración rápida (soplidos agudos), el roce de la cobija, el chirrido de la puerta del armario y un solo golpe
+        #      en el giro (te encontré)
+        if os.environ.get("EP") == "3am75":
+            def respira_(d, f=0.3, g=1.0):                 # respiración: aire filtrado, sin graves
+                tt = T(d); e = np.clip(np.sin(2 * np.pi * f * tt), 0, 1) ** 2
+                return bp(rng.normal(0, 1, len(tt)), 500, 2500) * e * 0.06 * g
+            def roce_(d=0.8):                              # la cobija que se arrastra
+                tt = T(d); return bp(rng.normal(0, 1, len(tt)), 1500, 6000) * np.sin(np.pi * tt / d) * 0.12
+            def chirria_(d=1.6):                           # bisagra del armario (agudo, sin golpe)
+                tt = T(d); f = 700 + 250 * np.sin(2 * np.pi * 0.7 * tt)
+                return bp(_saw(f) * (0.5 + 0.5 * (rng.random(len(tt)) > 0.5)), 600, 3000) * np.sin(np.pi * tt / d) * 0.12
+            if n in ("dos", "cuenta", "sacude", "bajo", "diez"):
+                put(sfx, respira_(D, 0.25), a, 0.7)
+            if n in ("sacude", "bajo", "diez"): put(sfx, respira_(D, 1.1, 0.8), a, 0.6)
+            if n == "dos": put(sfx, sting(1.2) * 0.5, a + 0.02, 0.6); put(sfx, susurro(1.4) * 0.12, a + 2.2, 0.3)
+            if n == "cuenta": put(sfx, riser(D * 0.8) * 0.25, a + 0.2, 0.3)
+            if n == "juego": put(sfx, chime() * 0.35, a + 0.2, 0.3); put(sfx, chime() * 0.3, a + D * 0.5, 0.3)
+            if n == "sacude": put(sfx, roce_(1.0), a + 0.2, 0.6); put(sfx, sting(1.0) * 0.5, a + D * 0.5, 0.6)
+            if n == "bajo": put(sfx, roce_(1.2), a + D * 0.15, 0.8); put(sfx, whoosh(0.35), a + D * 0.4, 0.4)
+            if n == "diez": put(sfx, riser(D * 0.45) * 0.3, a, 0.35); put(sfx, chirria_(1.6), a + D * 0.5, 0.9)
+            if n == "giro":
+                put(sfx, riser(1.6) * 0.3, a + 0.2, 0.35); put(sfx, susurro(1.2) * 0.2, a + D * 0.45, 0.4)
+                put(sfx, sting(1.4), a + D * 0.5, 0.95); put(sfx, boom(1.4, 60), a + D * 0.5, 0.45)
+            if n == "final": put(sfx, sting(1.4), a + D * 0.05, 0.7)
+            continue
         # ---- 3AM · 74 (El retrato del abuelo) ----  tic-tac agudo del reloj de la sala, ronquido suave del abuelo, el
         #      vidrio del cuadro que cruje, palmas contra el vidrio (toques secos y agudos) y un solo golpe en el giro final
         if os.environ.get("EP") == "3am74":
